@@ -1,16 +1,16 @@
 ## What it was
 
-In 1992 an engineer at Shimizu, one of the largest building firms in Japan, published a paper on a pyramid 2,004 metres high to be built in Tokyo Bay. The number was also the date by which, in the firm's more hopeful moments, that sort of future was supposed to have arrived.
+In 1992 an engineer at Shimizu, one of the largest building firms in Japan, published a paper on a pyramid 2,004 metres high to be built in Tokyo Bay.
 
 It is not a pyramid in the Egyptian sense, because it has no faces. It is a frame, and the wind blows through it. Eight layers of octahedra, each made of struts about 350 metres long, are stacked to a point over a square nearly three kilometres on a side. Glass spheres fifty metres across sit at the joints and serve as stations, where people change from one travelling tube to another. The buildings are hung inside. Each cell can hold towers, fixed to the joints above and below, so that a block of flats need only carry its own weight and leaves the frame to deal with earthquakes and the wind. The lower layers were for homes and offices, and the upper ones for hotels, leisure and research. The figure most often given is 750,000 residents. Other accounts say a quarter of a million, with working space for many more.
 
-The struts were to be of something like carbon fibre. The Italian architect Dante Bini, who had made his name by raising concrete domes on inflated balloons, proposed to lift the frame into place in the same way, layer by layer, on bags of air.
+The struts were to be of a material that did not exist yet, by later accounts one made of carbon nanotubes. The Italian architect Dante Bini, who had made his name by raising concrete domes on inflated balloons, proposed to lift the frame into place in the same way, layer by layer, on bags of air.
 
 ## Why it failed
 
 Japanese contractors published several such schemes in the years around 1990. Taisei had a mountain of 4,000 metres and Takenaka a city of 1,000. They were done partly as research and partly as advertising, when land in Tokyo cost so much that a second Tokyo, stacked, could be made to look like a saving. The price of land collapsed as the paper was going to press.
 
-The struts are the technical obstacle. A steel member 350 metres long, lying at a slope, sags under its own weight before anything is hung from it. The frame therefore waits for a material that is much lighter for its strength and can be had by the million tonnes. Carbon fibre has the strength. It is still made in quantities that suit aircraft and wind turbines.
+The struts are the technical obstacle. A steel member 350 metres long, lying at a slope, sags under its own weight before anything is hung from it. The frame therefore waits for a material that is much lighter for its strength and can be had by the million tonnes. Carbon fibre, the nearest thing there is, has the strength. It is still made in quantities that suit aircraft and wind turbines.
 
 ## What-if
 

@@ -186,7 +186,7 @@ def babel_sheets(rec: Record, m: Model) -> list[Sheet]:
     s.dim(v, (0, 0, 0), (0, 0, h), (302, 0), "height", "about {:.0f} m, by its figures")
     s.note(v, "Brick core", 470, 108, (3 + 18.7 * math.cos(-0.9) - 0.05 * 0.75 * h, 2 + 18.7 * math.sin(-0.9), 0.75 * h))
     s.note(v, "Ramp", 96, 176, (*_edge(rec, 3.02), _ramp(rec, 3.02)[1] + 0.1), "start")
-    s.note(v, "Uncut rock", 500, 446, (53.1, -66.0, 5.9))
+    s.note(v, "Uncut rock", 500, 446, (74 * math.cos(math.radians(281)) - 0.05 * 24 + 4.2, -73 - 5.2, 20))
     s.note(v, "The king", 96, 452, None)
     return [s]
 

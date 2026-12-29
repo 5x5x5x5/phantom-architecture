@@ -20,7 +20,7 @@ export const stops = [
   { t: 60, title: "January", text: "In the cold months the panels were to close and hold the warmth. It was to be a covered city, for a place where people spend much of the year hurrying between doors." },
   { t: 72, title: "July", text: "In summer they were to open, and the air would rise through. The streaks show the way it was meant to go." },
   { t: 83, title: "300 metres", text: "There were to be decks for looking out at 150 and 300 metres. The Kremlin is 7.5 km away, in front of us." },
-  { t: 93, title: "October 2008", text: "Moscow’s boom depended on borrowed money. A few weeks after Lehman Brothers failed, the city withdrew the developer’s rights to the site. No work had been done on the ground." },
+  { t: 93, title: "October 2008", text: "Moscow’s boom depended on borrowed money. A few weeks after Lehman Brothers failed, the city withdrew the developer’s rights to the site. We have found no report that work had begun." },
   { t: 104, title: "Dream Island", text: "An amusement park opened on part of the site in February 2020, with glass domes and a façade of fairy-tale castles. Both schemes were for a warm place to spend money in the winter. This one has rides." },
   { t: 114, title: "Neither indoors nor out", text: "Nobody has much experience of a public room on that scale. The nearest thing is Khan Shatyr, a tent a third as high that the same office finished in Astana in 2010. It has shops, and near the top a beach with sand from the Maldives." },
 ];

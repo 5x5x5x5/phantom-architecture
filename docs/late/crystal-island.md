@@ -8,9 +8,9 @@ The practical argument was about the climate. The skin is a second one, wrapped 
 
 ## Why it failed
 
-The project had permission in outline and nothing more, and the date tells the rest. Moscow's building boom depended on borrowed money. In October 2008, a few weeks after Lehman Brothers failed, the city withdrew the rights to the site that it had granted the developer, Shalva Chigirinsky, some years before. The finance had not been found. No work had been done on the ground, although it is sometimes said that a foundation pit was dug.
+The project had permission in outline and nothing more, and the date tells the rest. Moscow's building boom depended on borrowed money. In October 2008, a few weeks after Lehman Brothers failed, the city withdrew the rights to the site that it had granted the developer, Shalva Chigirinsky, some years before. A city official put it down partly to the shortage of credit. We have found no report of work on the ground, although it is sometimes said that a foundation pit was dug.
 
-Several very large projects stopped in the same months. Foster + Partners had another in Moscow, the Russia Tower, which was to have been the tallest in Europe. Work on it had only just begun.
+Several very large projects stopped in the same months. Foster + Partners had another in Moscow, the Russia Tower, which was to have been the tallest in Europe. Work on it had begun the year before.
 
 ## What-if
 

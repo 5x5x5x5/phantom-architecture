@@ -33,7 +33,7 @@ A drawing can be exact and still be wrong, so it matters what each model rests o
 
 - **Plans or sections with a scale** survive for the Plan for Tokyo Bay, the Fun Palace, the Volkshalle, the Mile-High, Broadacre City, Plan Voisin and the part of Chaux that was built.
 - **Published elevations or views**, measured and scaled from one known figure, were used for Tatlin's Monument, the Palace of the Soviets, the Tribune Column, the Hotel Attraction, Ferriss's Business Center, Newton's cenotaph, the Mega-City Pyramid, Crystal Island and the Cardiff opera house.
-- **A single picture or a text** is all there is for Babel, Sforzinda, Leonardo's city, Soane's palace, the Città Nuova, the Walking City, the Plug-in City, the Continuous Monument and the Dome over Manhattan. The sides that nobody drew are ours.
+- **A single picture or a text**, or not much more, is all there is for Babel, Sforzinda, Leonardo's city, Soane's palace, the Città Nuova, the Walking City, the Plug-in City, the Continuous Monument and the Dome over Manhattan. The sides that nobody drew are ours.
 
 Captions say which parts are conjecture. Dimensions written on a sheet are checked against the model when it is drawn, so a drawing that disagreed with its own figures would not be made. That says nothing about whether the figures are right, which is what the sources are for.
 

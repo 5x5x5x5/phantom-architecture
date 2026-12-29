@@ -170,7 +170,7 @@ def sheets() -> list[Sheet]:
     city.bodies = whole.bodies
     put(city, 616, 92)
     put(_plain(_model("plan-voisin"), "o e"), 408, 262)
-    b0, layers = size["base"] / 2, 8
+    b0, layers = rec["mega-city-pyramid"].assumed["base"] / 2, 8
     roof = Model()
     for k in range(layers):
         q = b0 * (1 - k / layers)

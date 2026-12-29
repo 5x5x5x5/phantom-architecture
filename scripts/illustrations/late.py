@@ -22,7 +22,7 @@ LAYERS = 8
 def pyramid(rec: Record) -> Model:
     """Eight layers of octahedra; every member is the same length."""
     m = Model()
-    edge = rec.size["base"] / LAYERS
+    edge = rec.assumed["base"] / LAYERS
     rise = rec.size["height"] / LAYERS
 
     def node(k: int, i: int, j: int) -> V:
@@ -64,7 +64,7 @@ def pyramid(rec: Record) -> Model:
                     tower((x, y, z), z - 0.8 * rise, z - 32)
                 elif k in (4, 5) and inner:
                     tower((x, y, z), z - 0.7 * rise, z - 32)
-    b = rec.size["base"] / 2 + 90
+    b = rec.assumed["base"] / 2 + 90
     m.line([(-b, -b, 0), (b, -b, 0), (b, b, 0), (-b, b, 0), (-b, -b, 0)], "f")
     return m
 
@@ -77,7 +77,7 @@ def pyramid_sheets(rec: Record, m: Model) -> list[Sheet]:
     g = 230.3 / 2
     at = (-1700, -1150)
     scene.prism([(at[0] - g, at[1] - g), (at[0] + g, at[1] - g), (at[0] + g, at[1] + g), (at[0] - g, at[1] + g)], 0, 139, top=0, style="c")
-    h, b = rec.size["height"], rec.size["base"] / 2
+    h, b = rec.size["height"], rec.assumed["base"] / 2
     v = s.view(scene, Ortho(-24, 11, 0.155, (0, 0, 0), (356, 374)), sun=sun(35.5, 10, 9.3))
     s.dim(v, (0, 0, 0), (0, 0, h), (300, 0), "height", "{:,.0f} m")
     s.dim(v, (-b, -b, 0), (b, -b, 0), (0, 26), "base", "{:,.0f} m", side=-1)

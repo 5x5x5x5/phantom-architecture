@@ -16,7 +16,7 @@ export const stops = [
   { t: 61, title: "The argument", text: "Every building loses heat through its own walls. Under the dome only the dome would. Fuller gave its surface as one eighty-fifth of theirs. By our count of the city’s survey it is about half." },
   { t: 74, title: "Air", text: "A volume this large makes its own weather. In 1960 the buildings below burned oil and coal and their own rubbish, and the streets were full of cars. All of that would have had to go somewhere." },
   { t: 85, title: "Nobody to ask", text: "The edge crosses streets, piers, two rivers and a park. No office in New York could have ordered it, paid for it or answered for it." },
-  { t: 96, title: "The one that was built", text: "Fuller’s largest finished dome was the American pavilion at Montreal in 1967, {small} m across. We have set it down in Central Park. In 1976 its plastic skin burned away in minutes. The frame still stands." },
+  { t: 96, title: "The one that was built", text: "Fuller’s best known finished dome was the American pavilion at Montreal in 1967, {small} m across. We have set it down in Central Park. In 1976 its plastic skin burned away in minutes. The frame still stands." },
   { t: 109, title: "One at a time", text: "The point about surface was a good one. Cities now deal with it by district heating, thicker walls and better windows, which can be fitted one building at a time." },
 ];
 

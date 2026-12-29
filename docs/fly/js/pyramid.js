@@ -11,10 +11,10 @@ import { shores } from "./newyork.js";
 import { Water } from "./water.js";
 
 export const stops = [
-  { t: 0, title: "Two kilometres high", text: "In 1992 an engineer at Shimizu, one of the largest building firms in Japan, published a paper on a pyramid {height} m high, to be built in Tokyo Bay on a base {base} m square." },
+  { t: 0, title: "Two kilometres high", text: "In 1992 an engineer at Shimizu, one of the largest building firms in Japan, published a paper on a pyramid {height} m high, to be built in Tokyo Bay. Its base works out at {base} m square." },
   { t: 12, title: "It has no faces", text: "It is a frame, and the wind blows through it. Eight layers of octahedra are stacked to a point, each made of struts about 350 m long. The Great Pyramid would fit inside one cell of the lowest layer." },
   { t: 24, title: "On bags of air", text: "The Italian architect Dante Bini had made his name by raising concrete domes on inflated balloons. He proposed to lift the frame into place in the same way, layer by layer." },
-  { t: 38, title: "Inside a strut", text: "The struts are the obstacle. A steel member this long, lying at a slope, sags under its own weight before anything is hung from it. The frame waits for something like carbon fibre, by the million tonnes." },
+  { t: 38, title: "Inside a strut", text: "The struts are the obstacle. A steel member this long, lying at a slope, sags under its own weight before anything is hung from it. The frame waits for something like carbon nanotubes, by the million tonnes." },
   { t: 49, title: "A station at every joint", text: "Glass spheres fifty metres across sit at the joints. People change there from one travelling tube to another." },
   { t: 58, title: "Hung, not standing", text: "Each cell can hold towers, fixed to the joints above and below. A block of flats need only carry its own weight, and leaves the frame to deal with earthquakes and the wind." },
   { t: 69, title: "The frame shakes for it", text: "A building in an earthquake is in trouble because it stands on what is shaking. A building hung in a frame has the frame to shake for it. The movement here is many times too large." },

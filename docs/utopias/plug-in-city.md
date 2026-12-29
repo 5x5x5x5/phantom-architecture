@@ -9,6 +9,7 @@ Cook's most original drawing may be a table. It gives the life of each element:
 | Element | Replaced after |
 |---|---|
 | Sales space in a shop | 6 months |
+| Shopping premises | 3–6 years |
 | Bathroom, kitchen, living-room floor | 3 years |
 | Workplaces, computers | 4 years |
 | Living rooms, bedrooms | 5–8 years |

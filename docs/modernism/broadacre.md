@@ -1,6 +1,6 @@
 ## What it was
 
-Frank Lloyd Wright thought that the car, the telephone and electric power had made the big city unnecessary. He said so in a book of 1932, *The Disappearing City*, and in the winter of 1934 his apprentices, camped at Chandler in Arizona, made a model to show what would come instead. It was about twelve feet square and represented four square miles. Edgar Kaufmann, who was soon to commission Fallingwater, paid for it.
+Frank Lloyd Wright thought that the car, the telephone and electric power had made the big city unnecessary. He said so in a book of 1932, *The Disappearing City*, and in the winter of 1934–35 his apprentices, staying at Chandler in Arizona, made a model to show what would come instead. It was about twelve feet square and represented four square miles. Edgar Kaufmann, who was soon to commission Fallingwater, paid for it.
 
 The unit is the acre. Every family has at least one, held for as long as it is used, and larger families have more. About 1,400 families live on the four square miles. Their houses are graded by the number of cars they own, from one to five. Between the houses lie small farms, small factories and workshops. Along one edge runs the arterial road, twelve lanes wide with a monorail down the middle and lorries underneath, and it takes the place of the railway. Schools stand at the centre, where children can reach them without crossing traffic. Local government has a single tall building beside a lake. There is a stadium, a temple for all faiths, and a field for "aerotors", which are personal aircraft that rise straight up.
 
@@ -8,7 +8,7 @@ The model was shown first at Rockefeller Center in New York in the spring of 193
 
 ## Why it failed
 
-No one was in a position to carry it out. The plan needs land to be taken from its owners and handed out again by the county, on principles that no American county had ever adopted, and Wright's own politics made it unclear who was to do the taking. He distrusted governments, landlords and banks about equally. The county architect in his scheme decides a great deal. How that official is chosen is not explained.
+No one was in a position to carry it out. The plan needs land to be taken from its owners and handed out again by the county, on principles that no American county had ever adopted, and Wright's own politics made it unclear who was to do the taking. He distrusted governments, landlords and banks about equally. The county architect in his scheme decides a great deal. Wright says only that the county chooses its architect.
 
 Nor was the timing helpful. The New Deal had its own programme of small new towns. They were compact and close to existing cities, much as European planners would have built them.
 

@@ -9,11 +9,11 @@ import { Water } from "./water.js";
 export const stops = [
   { t: 0, title: "New York, 1908", text: "Two businessmen are said to have asked Antoni Gaudí for a hotel in New York. No client is named and no site is known. Later writers put it in lower Manhattan, so we have too, on blocks near the Hudson." },
   { t: 14, title: "One witness", text: "All of this comes from Joan Matamala, a sculptor whose father had worked for Gaudí. He was about fifteen in 1908. He wrote the story down in 1956, and drew what you see here." },
-  { t: 27, title: "Guest rooms", text: "The rooms fill the outer buildings, whose fronts ripple like that of the Casa Milà. The colour is ours. We have borrowed it from the broken tile on Gaudí’s own roofs." },
-  { t: 41, title: "A shell, not a cage", text: "The usual figure for the height is {height} m, though labels on one drawing come to about 310. The skyscrapers around it are frames of steel hung with stone. This would have stood as a shell in compression." },
-  { t: 54, title: "The public middle", text: "Five dining halls stand one above another, each fourteen metres high and each devoted to a continent. Over them come an exhibition floor and a theatre." },
+  { t: 27, title: "Guest rooms", text: "The rooms fill the outer buildings, whose fronts ripple like that of the Casa Milà. Matamala says the colour grew stronger with height, from earth and green at the foot to glazed domes. The tiles are ours, after Gaudí’s own roofs." },
+  { t: 41, title: "A shell, not a cage", text: "The usual figure for the height is {height} m, though labels on one drawing come to about 310. The skyscrapers around it are frames of steel hung with stone. The shape of this one suggests a shell in compression, though one account says it was to be built in the American way." },
+  { t: 54, title: "The public middle", text: "Five dining halls stand one above another, each fourteen metres high, for America, Europe, the Orient, Australia and Africa. Over them come an exhibition floor and a theatre." },
   { t: 68, title: "Homage to America", text: "Above the theatre is a hall 125 m high with a Statue of Liberty in it. The drawing gives the statue no size that we could find. Ours is a guess." },
-  { t: 82, title: "Nothing to fail", text: "No letter, contract or invoice survives, and Gaudí’s colleagues never mention the hotel. The architect Luis Gueilburt calls it invented. What we have for certain is some ten drawings by Matamala, one of them dated 1952." },
+  { t: 82, title: "Nothing to fail", text: "No letter, contract or invoice survives, and Gaudí’s early biographers do not mention the hotel. The architect Luis Gueilburt calls it invented. What we have for certain is some ten drawings by Matamala, one of them dated 1952." },
   { t: 95, title: "The star", text: "The Singer Tower, finished that year, was the tallest building in the world at 187 m. Whoever first thought of this one, New York built nothing as high until 1931." },
 ];
 
@@ -168,7 +168,7 @@ export async function make({ facts, load, stage }) {
   const uniforms = { uGone };
   // where a side tower runs into the main one, its wall stops
   const joined = `if (length(vLocal.xy) < ${MAIN_R}.0 * sqrt(max(1.0 - (vLocal.z - ${BASE.toFixed(1)}) / ${TOP.toFixed(1)}, 0.0)) - 1.5) discard;`;
-  const mosaic = `${ghost} ${joined} { vec2 g = q * vec2(1.5, 1.7); vec2 id = floor(g + 0.6 * vec2(vnoise(g * 0.7), vnoise(g * 0.7 + 9.0))); float near_ = ss(0.45, 0.06, px); float t = hash1(id); c *= mix(1.0, 0.72 + 0.56 * t, 0.5 * near_ + 0.12); }`;
+  const mosaic = `${ghost} ${joined} { float grey_ = 1.0 - ss(0.05, 0.16, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)) - 0.08); vec3 tint_ = mix(vec3(0.84, 0.94, 0.66), vec3(1.14, 0.88, 0.80), ss(24.0, 150.0, vLocal.z)); c *= mix(vec3(1.0), tint_, grey_); } { vec2 g = q * vec2(1.5, 1.7); vec2 id = floor(g + 0.6 * vec2(vnoise(g * 0.7), vnoise(g * 0.7 + 9.0))); float near_ = ss(0.45, 0.06, px); float t = hash1(id); c *= mix(1.0, 0.72 + 0.56 * t, 0.5 * near_ + 0.12); }`;
   const outer = shell.mesh(stuff({ key: "attraction", rough: 0.3, grain: 0.7, grime: 0.12, head, uniforms, color: mosaic, side: T.DoubleSide }));
   const lights = panes.mesh(stuff({ key: "attrpanes", gloss: 0.8, head, uniforms, color: ghost + joined }), { cast: false });
   const stars = star.mesh(stuff({ key: "star", gloss: 0.3, rough: 0, head: `${head} uniform float uStar;`, uniforms: { ...uniforms, uStar: { value: 1 } }, color: ghost, glow: "outgoingLight += vec3(2.6, 1.8, 0.8) * uNight * 1.6 + diffuseColor.rgb * 0.25;" }));

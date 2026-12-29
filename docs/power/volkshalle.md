@@ -1,6 +1,6 @@
 ## What it was
 
-From 1937 Albert Speer planned the rebuilding of Berlin as a capital for the empire Hitler expected to win. An avenue seven kilometres long was to run from a new southern station to a hall at the bend of the Spree. Hitler had sketched the hall himself in 1925. It was his version of the Pantheon.
+From 1937 Albert Speer planned the rebuilding of Berlin as a capital for the empire Hitler expected to win. An avenue five to seven kilometres long, by different accounts, was to run from a new southern station to a hall at the bend of the Spree. Hitler had sketched the hall himself in 1925. It was his version of the Pantheon.
 
 The base is a granite block 315 metres square and 74 high. The dome springs a little above that and is 250 metres across inside, nearly six times the span of the Pantheon or of St Peter's. The hole at its top, 46 metres wide, is larger than the whole of the Pantheon's dome. A lantern was later put over it. On top of the lantern sat an eagle, holding first a swastika and then, on Hitler's instructions, a globe.
 
@@ -12,9 +12,9 @@ The Reichstag was to be kept, as a library. Beside the hall it would have looked
 
 ## Why it failed
 
-The war stopped it. Clearance of the site, a built-up district called the Alsenviertel, began before 1939, and work on the plan ended in 1943. The final design was a steel dome with an inner shell hung from it, and the engineer who has studied it most closely thinks the structure would have served.
+The war stopped it. Clearance of the site, a built-up district called the Alsenviertel, began before 1939, and work on the plan ended in 1943. The final design was a steel dome with an inner shell hung from it, and a diploma thesis on the engineering concludes that both the dome and its foundation slab could have served.
 
-The ground is less certain. In 1941 Speer's office cast a concrete cylinder of more than 12,000 tonnes in the south of Berlin to test the soil for the triumphal arch on the same avenue. It sank nineteen centimetres in two and a half years. It is still there.
+The ground was still a worry. In 1941 Speer's office cast a concrete cylinder of more than 12,000 tonnes in the south of Berlin to test the soil for the triumphal arch on the same avenue. It sank nineteen centimetres in two and a half years. It is still there.
 
 What was carried out was the clearance. Speer's office decided who lost their homes, and to rehouse tenants from the demolished streets it took flats from Berlin's Jews. The historian Susanne Willems has traced how those evictions led on to the deportations. The granite was to come partly from quarries worked by prisoners of the concentration camps. The hall was never built, and people died for it.
 

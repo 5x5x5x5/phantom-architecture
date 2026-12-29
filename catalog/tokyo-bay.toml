@@ -24,8 +24,12 @@ core = 32.66
 pitch = 203.67
 
 [[sources]]
-text = "Kenzo Tange Team, \"A Plan for Tokyo, 1960\", *The Japan Architect*, April 1961, 8–38."
+text = "Kenzo Tange Team, \"A Plan for Tokyo, 1960\", *The Japan Architect*, April 1961, 8–38. The link is to the abridgement in *Ekistics*, which leaves out the sizes of the housing."
 url = "https://architecture-history.org/library/AJ/A%20PLAN%20FOR%20TOKYO,%201960.pdf"
+
+[[sources]]
+text = "Casa de la Arquitectura, Madrid, *Metabolism*, on the broadcast of 1 January 1961."
+url = "https://lacasadelaarquitectura.es/en/resource/metabolism/8c734c8a-b0ff-468d-92ff-e141d679285f"
 
 [[sources]]
 text = "Hyunjung Cho, \"Kenzo Tange's A Plan for Tokyo, 1960: a plan for urban mobility\", *arq* 22.2 (2018), 139–150."

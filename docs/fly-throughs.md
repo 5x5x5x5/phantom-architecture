@@ -55,13 +55,13 @@ He never drew the district. The flight repeats the one sheet along both sides of
 
 ## Hotel Attraction
 
-The towers follow Joan Matamala's section and exterior view, which do not agree with each other in detail. The colours, the vaults inside the dining halls, the order of the continents and the size of the statue are ours. The record leaves the site open, and we have used the blocks near the Hudson that were later cleared for the World Trade Center.
+The towers follow Joan Matamala's section and exterior view, which do not agree with each other in detail. The tiles, the vaults inside the dining halls and the size of the statue are ours. Matamala says only that the colour grew stronger with height, and gives the order of the halls. The record leaves the site open, and we have used the blocks near the Hudson that were later cleared for the World Trade Center.
 
 The city around it is New York's own survey of its buildings, less everything dated after 1908. Where something has been built since, a plain block of its neighbours' height stands on the lot. The shore is drawn at West Street, before the landfill. Piers, ships and traffic are generic.
 
 ## Chicago Tribune Column
 
-The outside is worked up from Loos's published drawings, at the height the rules allowed. He drew no office floor that we have found. The one shown, with twelve rooms round a core, is our arrangement of a disc that size.
+The outside is worked up from Loos's published drawings, at the height the rules allowed. A typical floor plan by Loos is in the Albertina in Vienna. We know of it only at second hand and have not worked from it. The floor shown, with twelve rooms round a core, is our arrangement of a disc that size.
 
 The streets are from the city's survey of its buildings, less everything dated after 1922, with plain blocks on some of the lots built on since. The Wrigley Building and the tower that won, by Howells and Hood, are simplified. The columns from Rome and Paris are there for comparison and were not part of the scheme.
 
@@ -75,13 +75,13 @@ The rivets, the glazing, the lifts and everything seen inside the rooms are ours
 
 The picture is finished in grey, on a toothed paper, because Ferriss worked in charcoal and that is how the city is known. The four stages of the zoning law are drawn on one block of our own, after his plates of 1922, and the mass changes from each to the next.
 
-The Business Center follows his plate and his figures. The low city, the other towers and the detail of the three planes of traffic are filled in by us from his description. The crowd of towers near the end is not in the book. It shows what the land law might have done to his plan.
+The Business Center follows his plate and his figures. The low city, the other towers and the detail of the three planes of traffic are filled in by us from his description. The roads along the setbacks and the tower with shelves for aeroplanes follow the plate called "Overhead Traffic-ways" in the book's second part. The crowd of towers near the end is no part of his imaginary city. It shows what the land law might have done to it. The book has a plate of crowding towers too, as a warning.
 
 ## Plan Voisin
 
 The city that is cleared is the real street plan of Paris, taken from OpenStreetMap without the Centre Pompidou and the Forum des Halles, which are later. The heights are partly estimated, and the shops in the rue Saint-Denis are ours. We laid the plan on the map with its axis along the boulevard de Sébastopol and its southern edge on the rue de Rivoli. It then ends at the Gare de l'Est, as Le Corbusier said it should. The count of buildings to be cleared follows from that placing and from today's map.
 
-The towers have his plan, height and spacing. Which churches stay is our guess, since he gave no full list, and two or three stand where a tower would. The aeroplane comes from the drawings of his earlier city for three million people. The view at the end shows La Défense as a rough outline.
+The towers have his plan, height and spacing. His coloured plan marks the old buildings he would have kept. We have not followed it one by one: every church on the map stays unless a tower would stand on it. The aeroplane comes from the drawings of his earlier city for three million people. The view at the end shows La Défense as a rough outline.
 
 ## Broadacre City
 
@@ -135,15 +135,15 @@ Manhattan is the city of 1960 from the survey also used for the dome, and the de
 
 ## Plug-in City
 
-The tubes are Cook's: nine feet thick, at 45 degrees, meeting every 144 feet. The heights are scaled from his section of 1964, and the depth behind it is ours. The lives of the parts come from his table. The plaza, the arrangement of the shops and offices, the colours, the fields and the village are ours. So are the last two scenes, the heap behind the city and the line across the Channel, though the record does mention a version that crosses it.
+The tubes are Cook's: nine feet thick, at 45 degrees, meeting every 144 feet. The heights are scaled from his section of 1964, and the depth behind it is ours. The lives of the parts come from his table. The look of the plaza, the arrangement of the shops and offices, the colours, the fields and the village are ours. So are the last two scenes, the heap behind the city and the line across the Channel, though the record does mention a version that crosses it.
 
 A crane on the roof of a tower that widens upwards can reach only the topmost homes once the tower is full. The flight shows it doing that. In the scene where a year takes a second the other homes are exchanged as well, and nothing in the drawings we have seen explains how. The Nakagin tower is a simplified model with the right number of rooms.
 
 ## The Continuous Monument
 
-There is nothing here to measure. The monument was a series of collages, and the squares were deliberately given no size. The wall on the cliff is counted off in squares from the coastal collage of 1969, with each square taken as eight metres. The desert, the river and New York follow descriptions of the other pictures and not the pictures themselves. The New York is that of about 1960.
+There is nothing here to measure. The monument was a series of collages, and the squares were deliberately given no size. The wall on the cliff is counted off in squares from the coastal collage of 1969, with each square taken as eight metres. The desert, the river and New York follow the other pictures loosely. The blocks cross our river, where in the picture they only step out into it, and the gap with the old skyscrapers has been moved to Midtown from the tip of the island. The New York is that of about 1960.
 
-The table, the jewel and the city use one model at three sizes, to show what Gian Piero Frassinelli said about the squares: three centimetres, three millimetres and thirty metres. What stands beside each is ours. So are the caravan and the park among the old skyscrapers, and so is the moment when the building sinks into the ground. Superstudio's later pictures show only the grid that was left.
+The table, the jewel and the city use one model at three sizes, to show what Gian Piero Frassinelli said about the squares: three centimetres, three millimetres and thirty metres. What stands beside each is ours. So are the caravan and the park among the old skyscrapers, and so is the moment when the building goes into the ground and leaves the grid. Frassinelli once drew it sinking into a swamp, because he was tired of it. The later pictures show only the grid.
 
 ## Mega-City Pyramid
 

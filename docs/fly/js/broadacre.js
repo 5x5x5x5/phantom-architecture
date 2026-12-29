@@ -12,10 +12,10 @@ export const stops = [
   { t: 23, title: "The arterial road", text: "It runs along one edge and takes the place of the railway. There are twelve lanes with a monorail down the middle, and lorries underneath." },
   { t: 36, title: "One car to five", text: "Wright graded the houses by the number of cars that the family owned. Each family was to raise part of what it ate, and would be harder to dismiss or evict because of it." },
   { t: 49, title: "The school at the centre", text: "He put the schools in the middle, where children could reach them without crossing traffic." },
-  { t: 60, title: "One tall building", text: "Local government has a tower by the lake. The county architect decides a great deal, and Wright did not explain how that official is chosen." },
+  { t: 60, title: "One tall building", text: "Local government has a tower by the lake. The county architect decides a great deal, and Wright says only that the county chooses its architect." },
   { t: 72, title: "The aerotor", text: "He gave the city a field for personal aircraft that rise straight up. Their shape here is a guess from his later drawings." },
   { t: 85, title: "What was built", text: "A new American house now stands on about a fifth of an acre. That is too much ground to walk across and too little to grow food on, and the land had been the point." },
-  { t: 98, title: "The model", text: "His apprentices made it in Arizona in the winter of 1934. It was about twelve feet square, and it was shown first at Rockefeller Center in New York. He kept it, and went on revising the idea until he died." },
+  { t: 98, title: "The model", text: "His apprentices made it in Arizona in the winter of 1934–35. It was about twelve feet square, and it was shown first at Rockefeller Center in New York. He kept it, and went on revising the idea until he died." },
 ];
 
 const [COLS, ROWS] = [40, 64]; // acres of 264 by 165 ft

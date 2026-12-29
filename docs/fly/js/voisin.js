@@ -8,7 +8,7 @@ import { Water } from "./water.js";
 
 export const stops = [
   { t: 0, title: "The Right Bank", text: "Paris north of the Seine, close to what it was in 1925. Le Corbusier wanted 240 hectares of it, from the rue de Rivoli to the Gare de l’Est." },
-  { t: 14, title: "The rue Saint-Denis", text: "Shops at the pavement, workshops in the courts and lodgings above. He thought that the quarter was already dead." },
+  { t: 14, title: "The rue Saint-Denis", text: "Shops at the pavement, workshops in the courts and lodgings above. He thought that the quarter was diseased." },
   { t: 26, title: "Cleared", text: "In our placing of the plan, about {cleared} of the buildings on today’s map have to go. The owners were not asked." },
   { t: 38, title: "Eighteen towers", text: "They are offices of glass and steel on a cross-shaped plan. Each has sixty storeys, stands {height} m high and holds twenty to forty thousand people. Lower housing steps in and out among the trees." },
   { t: 52, title: "Five minutes’ walk", text: "The towers are {spacing} m apart, and nearly all of the ground is open. A clerk who wanted lunch or a shoemaker would have crossed a park to find another tower." },

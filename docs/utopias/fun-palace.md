@@ -16,6 +16,6 @@ In 1975 he declared the design obsolete.
 
 ## What-if
 
-Two buildings carry it on. Price himself put up a reduced version in Kentish Town, the Inter-Action Centre, finished in 1976: a steel frame with cabins placed in it. It was demolished in the early 2000s. The other is the Centre Pompidou in Paris, which opened in 1977 with its frame, its escalators and its floors free of columns. It has been a great success, and has twice had to close for years of expensive repair. The competition design had floors that could be raised and lowered. They were given up before it was built.
+Two buildings carry it on. Price himself put up a reduced version in Kentish Town, the Inter-Action Centre, opened in 1977: a steel frame with cabins placed in it. It was demolished in the early 2000s. The other is the Centre Pompidou in Paris, which opened in 1977 with its frame, its escalators and its floors free of columns. It has been a great success, and has twice had to close for years of expensive repair. The competition design had floors that could be raised and lowered. They were given up before it was built.
 
 That may be the lesson. The cranes at the Fun Palace were not decoration. They would have needed drivers, and a budget, and somebody each week willing to take down what had been popular the week before. Institutions find it easier to keep things. Littlewood and Price were asking for a public building with the habits of a theatre between shows, when the set is struck and the stage is swept and nothing is up yet.

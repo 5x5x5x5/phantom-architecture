@@ -13,10 +13,12 @@ form = "The frame is exact geometry from the published height and layers. The to
 Designer = "Shimizu Corporation, Tokyo, with Dante Bini and David Dimitric"
 Published = "1992"
 "Intended site" = "Tokyo Bay"
-"Height / scale" = "{height:,} m high on a base {base:,} m square"
+"Height / scale" = "{height:,} m high on a base about 2.8 km square"
 
 [size]
 height = 2004
+
+[assumed]
 base = 2834
 
 [[sources]]

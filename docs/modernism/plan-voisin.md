@@ -2,9 +2,9 @@
 
 In 1925 Le Corbusier built a small pavilion on the edge of the decorative arts exhibition in Paris and hung in it a painted panorama of what he proposed to do to the city outside. He had asked the car makers Peugeot, Citroën and Voisin to pay for the study. Voisin agreed, and gave the plan its name.
 
-The site is the Right Bank, between the rue de Rivoli and the Gare de l'Est. Two hundred and forty hectares are cleared. On them stand eighteen towers of glass and steel, each a serrated cross in plan, sixty storeys and about 200 metres high, 400 metres from its neighbours. They are offices, with twenty to forty thousand people working in each. The housing is lower and lies beside them, in long blocks that step in and out among trees. Streets fifty to a hundred and twenty metres wide replace the old ones. A great artery runs from east to west with a motor road raised down the middle, and in the centre is an underground station.
+The site is the Right Bank, between the rue de Rivoli and the Gare de l'Est. Two hundred and forty hectares are cleared for the business city alone. On them stand eighteen towers of glass and steel, each a serrated cross in plan, sixty storeys and about 200 metres high, 400 metres from its neighbours. They are offices, with twenty to forty thousand people working in each. The housing is lower, in long blocks that step in and out among trees, and a quarter of it runs west to the Champs-Élysées. Streets fifty to a hundred and twenty metres wide replace the old ones. A great artery runs from east to west with a motor road raised down the middle, and in the centre is an underground station.
 
-Some things were to be kept. Le Corbusier names the Louvre, the Palais-Royal, the Place Vendôme and a number of churches, which would stand in the parks like pieces in a collection. The rest of the quarter he regarded as already dead.
+Some things were to be kept. His coloured plan marks the Palais-Royal, the Place Vendôme and a number of churches, which would stand in the parks like pieces in a collection. The rest of the quarter he regarded as diseased.
 
 ## Why it failed
 

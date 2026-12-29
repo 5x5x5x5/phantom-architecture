@@ -13,10 +13,10 @@ import { Water } from "./water.js";
 export const stops = [
   { t: 0, title: "Cities with legs", text: "In 1964 Archigram, a magazine made by six young architects in London, printed a set of drawings by Ron Herron. They showed cities that belonged to no place and could move on." },
   { t: 12, title: "How big?", text: "The drawings have no scale. If each row of windows is a storey, a hull is about {length} m long. That is the size of an ocean liner, on stilts." },
-  { t: 24, title: "It doesn’t walk", text: "Herron explained that it travelled “like a giant hovercraft” and put its legs down only to level itself when it arrived. The critic Reyner Banham looked at the joints and agreed that they could not have done anything else." },
+  { t: 24, title: "It doesn’t walk", text: "Herron explained that it travelled “like a giant hovercraft” and put its legs down only to level itself when it arrived. The critic Reyner Banham worked out that the geometry made any movement of the legs impossible." },
   { t: 37, title: "They meet", text: "Several come together, run out corridors to one another and exchange what they have. Each brings with it what a place needs." },
-  { t: 49, title: "Off Manhattan", text: "In the best known drawing they have come up to New York and are standing in the water, with the skyline behind." },
-  { t: 60, title: "Behind the windows", text: "There is no plan and no section, so nobody knows how it was arranged inside. These rooms are our guess." },
+  { t: 49, title: "Off Manhattan", text: "In one of the best known drawings they have come up to New York and are standing in the water, with the skyline behind." },
+  { t: 60, title: "Behind the windows", text: "The drawings printed in 1964 say little about the inside. These rooms are our guess." },
   { t: 72, title: "Folkestone, 1966", text: "Herron showed it at a conference two years later. There were shouts from the floor of “Fascism”, “war machine” and “totalitarian”. The audience had seen armour, with a population sealed up inside it." },
   { t: 84, title: "At the end of the street", text: "Venice has since had years of a very large hull standing over the rooftops, and in 2021 the biggest were kept out of the basin of St Mark’s. The drawing left out who would be complaining." },
   { t: 94, title: "It can leave", text: "A city that owes nothing to the ground it stands on need not ask before it arrives. It can also go when the bill comes." },
