@@ -270,7 +270,6 @@ export async function make({ facts, load, stage }) {
   }
   const beyond = flock(unit.geometry(), stuff({ key: "beyond", rough: 0.2, window: [2.6, 3.1, 1.0, 2.0], lit: 0.2 }), outer, () => PAINT[Math.floor(rnd() * 8)].map((c) => c * rnd(0.8, 1)));
   beyond.castShadow = false;
-  beyond.frustumCulled = false;
   scene.add(beyond);
   const eiffel = new Builder();
   {
@@ -450,6 +449,24 @@ export async function make({ facts, load, stage }) {
   const quarter = group(stalls, crowd, handcarts, cabs, gas, boulevard);
   scene.add(quarter);
   water.hide = [crowd, handcarts, cabs, motors, few, visitors, planes];
+  { // from the air, only what stands by the river is reflected in it
+    const banks = plan.land.flatMap((p) => p.flatMap((r) => r.flatMap((_, i) => {
+      if (i % 2) return [];
+      const [a, b] = [[r[i], r[i + 1]], [r[(i + 2) % r.length], r[(i + 3) % r.length]]];
+      const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 60) || 1;
+      return Array.from({ length: n }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    })));
+    const blocks = town.children.map((m) => {
+      m.geometry.computeBoundingBox();
+      const { min, max } = m.geometry.boundingBox;
+      const off = Math.min(...banks.map(([x, y]) => Math.hypot(Math.max(min.x - x, 0, x - max.x), Math.max(min.y - y, 0, y - max.y))));
+      return { m, off, high: Math.min(max.z, 60), min, max };
+    });
+    water.skip = (e) => blocks.filter(({ off, high, min, max }) => {
+      const far = Math.hypot(Math.max(e.x - min.x, max.x - e.x), Math.max(e.y - min.y, max.y - e.y));
+      return off > (far * high) / (Math.max(e.z, 1) + high) + 40;
+    }).map((b) => b.m);
+  }
 
   // --- the flight -----------------------------------------------------------------------------------------------------------
 

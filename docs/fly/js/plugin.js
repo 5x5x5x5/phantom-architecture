@@ -6,6 +6,7 @@
 import { Air, air } from "./air.js";
 import { Builder, TAU, cross, dice, unit } from "./build.js";
 import { BARE, DRESS, LAMP, T, beacon, car, flight, flock, ground, group, hills, houses, person, ramp, shade, shader, smooth, strollers, stuff, traffic, trees } from "./kit.js";
+import { plainer } from "./herd.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -81,6 +82,7 @@ function plugs(geometry, paint, list, { way = [0, -1, 0], reach = 9 } = {}) {
   fit(paint, true);
   m.customDepthMaterial = fit(new T.MeshDepthMaterial(), false);
   m.frustumCulled = false;
+  m.userData.stirs = 130; // they come down from 90 m up, or in from 24 m out
   return m;
 }
 /** What a plugged-in thing is made of: glass where aux.z is 5, a third of it lit after dark. */
@@ -116,6 +118,27 @@ function capsule(back = false) {
   n = b.a.length;
   b.color = [1, 1, 1]; // the kitchen, which goes first
   b.box([1.42, y2 - 0.25, 0.75], [1.25, 0.9, 2.5]);
+  mark(b, n, -1, 1);
+  return b.geometry();
+}
+
+/** The same across the street: a box, its window and its kitchen. */
+function plainCapsule() {
+  const b = new Builder();
+  const y = -CD / 2;
+  b.color = [1, 1, 1];
+  b.box([0, 0, 0.1], [CW - 0.3, CD, CH - 0.2]);
+  mark(b, 0, -1);
+  let n = b.a.length;
+  b.color = [0.035, 0.042, 0.05];
+  b.quad([-1.97, y - 0.04, 1.35], [0.73, y - 0.04, 1.35], [0.73, y - 0.04, 3.1], [-1.97, y - 0.04, 3.1]);
+  mark(b, n, 5);
+  n = b.a.length;
+  b.color = [1, 1, 1];
+  const [x0, x1, y1] = [0.8, 2.04, y - 0.7];
+  b.quad([x0, y1, 0.75], [x1, y1, 0.75], [x1, y1, 3.25], [x0, y1, 3.25]);
+  b.quad([x0, y, 0.75], [x0, y1, 0.75], [x0, y1, 3.25], [x0, y, 3.25]);
+  b.quad([x1, y1, 0.75], [x1, y, 0.75], [x1, y, 3.25], [x1, y1, 3.25]);
   mark(b, n, -1, 1);
   return b.geometry();
 }
@@ -389,7 +412,7 @@ export async function make({ facts, stage }) {
       for (let i = 0; i < 3; i++) for (const e of [-1, 1]) homes.push({ at: [x + e * (13 - CD / 2), y + (i - 1) * 6.4, z + h], turn: e > 0 ? Math.PI / 2 : -Math.PI / 2, life: life(), born: [30.5 + q * 0.3 + rnd(), 1.2] });
     }
   }
-  const [small, closed] = [capsule(), capsule(true)];
+  const [small, closed] = [plainer(capsule(), [plainCapsule(), 0.028]), capsule(true)];
   const pods = plugs(small, shell("pod"), homes);
   const near = group(...[0, 1, 2].map((k) => plugs(home(k), shell("home", { side: T.DoubleSide }), fine.filter((_, i) => i % 3 === k))));
   here.add(pods, near);

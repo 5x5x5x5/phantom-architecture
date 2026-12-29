@@ -3,6 +3,7 @@
 import { Air, air } from "./air.js";
 import { Builder, TAU, dice } from "./build.js";
 import { BARE, DRESS, LAMP, T, Works, car, flight, flock, ground, group, hills, houses, person, ramp, smooth, strollers, stuff, traffic, trees } from "./kit.js";
+import { plainer } from "./herd.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -66,6 +67,38 @@ function usonian(n) {
   }
   b.color = [0.13, 0.155, 0.06];
   for (let i = 0; i < 9; i++) b.lathe([[0.8, 0], [0.9, 0.5], [0, 1.1]], [-L / 2 + rnd(0, L), -5.4 - rnd(0, 1.4), 0], 5);
+  return b.geometry();
+}
+
+/** The same from across the fields: its roofs, its walls and the long window. */
+function plainUsonian(n) {
+  const b = new Builder();
+  const [L, W, P] = [11 + n * 1.6, 8 + n * 3.2, 3 * n + 0.6];
+  const lid = (x, y, z, dx, dy) => { // a roof and the edge of it
+    const q = [[x - dx / 2, y - dy / 2], [x + dx / 2, y - dy / 2], [x + dx / 2, y + dy / 2], [x - dx / 2, y + dy / 2]];
+    b.color = [0.42, 0.355, 0.265];
+    b.quad(...q.map((p) => [...p, z]));
+    for (let k = 0; k < 4; k++) b.quad([...q[k], z - 0.4], [...q[(k + 1) % 4], z - 0.4], [...q[(k + 1) % 4], z], [...q[k], z]);
+  };
+  const walls_ = (x0, y0, x1, y1, z0, z1, sides) => { const q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; for (const k of sides) b.quad([...q[k], z0], [...q[(k + 1) % 4], z0], [...q[(k + 1) % 4], z1], [...q[k], z1]); };
+  b.color = [0.33, 0.13, 0.085];
+  b.quad([-L / 2 - 3.5, -6.5, 0.18], [L / 2 + 1.5, -6.5, 0.18], [L / 2 + 1.5, 4.5, 0.18], [-L / 2 - 3.5, 4.5, 0.18]);
+  b.color = [0.38, 0.17, 0.105];
+  walls_(-L / 2, -3.2, L / 2, 3.3, 0, 3.1, [1, 2, 3]);
+  b.color = [0.05, 0.06, 0.065];
+  b.quad([-L / 2, -3.2, 0], [L / 2, -3.2, 0], [L / 2, -3.2, 3], [-L / 2, -3.2, 3], Array(4).fill(LAMP));
+  lid(-0.6, -0.4, 3.42, L + 3.4, 9.6);
+  b.color = [0.40, 0.235, 0.12];
+  walls_(L / 2 - 3.2, 3.2, L / 2 + 2.4, 3.2 + W, 0, 2.35, [1, 2, 3]);
+  lid(L / 2 - 0.4, 3.2 + W / 2, 2.77, 7.8, W + 2);
+  b.color = [0.38, 0.17, 0.105];
+  b.box([L / 2 - 3.6, 2.6, 0], [2.7, 2, 5.1]);
+  if (n > 3) {
+    b.color = [0.40, 0.235, 0.12];
+    walls_(L / 2 - 9.6, -2.1, L / 2 - 1.6, 3.3, 3.42, 5.82, [0, 1, 2, 3]);
+    lid(L / 2 - 5.6, 0.3, 6.14, 10.6, 8);
+  }
+  lid(-L / 2 - P / 2 - 0.6, 1.4, 2.77, P + 1.6, 6.4);
   return b.geometry();
 }
 
@@ -140,7 +173,7 @@ export async function make({ facts, stage }) {
     };
     wrap(m.material);
     m.customDepthMaterial = wrap(new T.MeshDepthMaterial());
-    m.frustumCulled = false;
+    m.userData.stirs = 1; // it only ever grows up from its place
     return m;
   };
 
@@ -213,7 +246,7 @@ export async function make({ facts, stage }) {
   // --- the houses -----------------------------------------------------------------------------------------------------
 
   const wall = () => stuff({ key: "usonian", rough: 0.2, grain: 0.8, side: T.DoubleSide, lamp: [2.6, 1.5, 0.65], color: "if (vAux.z < -1.5) { pane = 0.9; }" });
-  const homes_ = list.map((l, i) => arrive(flock(usonian(i + 1), wall(), l)));
+  const homes_ = list.map((l, i) => arrive(flock(plainer(usonian(i + 1), [plainUsonian(i + 1), 0.03]), wall(), l)));
   scene.add(...homes_);
 
   const shade_ = [];

@@ -4,6 +4,7 @@
 import * as T from "../vendor/three.module.min.js";
 import { air, dress, shader, sunAt } from "./air.js";
 import { Builder, TAU, cross, dice, dot, sub, unit } from "./build.js";
+import { height, patch, patches, plainer, worth, faces } from "./herd.js";
 import { Curve, ramp, smooth } from "./stage.js";
 
 const num = (x) => (Number.isInteger(x) ? `${x}.0` : `${x}`);
@@ -242,6 +243,7 @@ export function flock(geometry, material, places, tint) {
     if (tint) m.setColorAt(i, c.setRGB(...tint(i)));
   });
   m.castShadow = m.receiveShadow = true;
+  m.userData.still = true; // `herd.js` may draw it in patches
   return m;
 }
 
@@ -257,24 +259,39 @@ const MOVE_HEAD = /* glsl */ `attribute vec4 place, go; attribute vec3 pace, tin
  *  comes back the same way. `shade` is the height of a level floor for their shadows. */
 const SLICE = { value: new T.Vector4(0, 0, 0, 1) };
 export function traffic(geometry, list, { shade = null, bob = 0, gloss = 0, glow = "", lit = null } = {}) {
-  const n = list.length;
-  const g = new T.InstancedBufferGeometry();
-  g.index = geometry.index;
-  for (const k of ["position", "normal", "color"]) g.setAttribute(k, geometry.attributes[k]);
-  const [place, go, pace, tint] = [4, 4, 3, 3].map((k) => new Float32Array(n * k));
-  list.forEach(({ from, to = from, speed = 0, phase = 0, size = 1, tint: c = [1, 1, 1], turn, back = false }, i) => {
-    const d = to.map((x, j) => x - from[j]);
-    const L = Math.hypot(...d);
-    place.set([...from, turn ?? Math.atan2(d[1], d[0])], i * 4);
-    go.set([...d, phase], i * 4);
-    pace.set([L ? speed / L / (back ? 2 : 1) : 0, back ? 1 : 0, size], i * 3);
-    tint.set(c, i * 3);
+  // one draw, or one for each patch of near neighbours, at each level of detail
+  const levels = [{ geometry }, ...(geometry.userData.plainer ?? [])];
+  const split = worth(geometry, list.length);
+  const tall = height(geometry);
+  const herds = (split ? patches(list.length, (i) => list[i].from, faces(geometry)) : [list.map((_, i) => i)]).map((of) => {
+    const n = of.length;
+    const [place, go, pace, tint] = [4, 4, 3, 3].map((k) => new Float32Array(n * k));
+    const box = new T.Box3();
+    of.forEach((j, i) => {
+      const { from, to = from, speed = 0, phase = 0, size = 1, tint: c = [1, 1, 1], turn, back = false } = list[j];
+      const d = to.map((x, k) => x - from[k]);
+      const L = Math.hypot(...d);
+      place.set([...from, turn ?? Math.atan2(d[1], d[0])], i * 4);
+      go.set([...d, phase], i * 4);
+      pace.set([L ? speed / L / (back ? 2 : 1) : 0, back ? 1 : 0, size], i * 3);
+      tint.set(c, i * 3);
+      box.expandByPoint(new T.Vector3(...from)).expandByPoint(new T.Vector3(...to));
+    });
+    const own = { place: [place, 4], go: [go, 4], pace: [pace, 3], tint: [tint, 3] };
+    for (const [k, [a, w]] of Object.entries(own)) own[k] = new T.InstancedBufferAttribute(a, w);
+    const ball = box.getBoundingSphere(new T.Sphere());
+    ball.radius += geometry.boundingBox.min.distanceTo(geometry.boundingBox.max) * Math.max(...of.map((j) => list[j].size ?? 1));
+    const shapes = (split ? levels : levels.slice(0, 1)).map((l) => {
+      const g = new T.InstancedBufferGeometry();
+      g.index = l.geometry.index;
+      for (const k of ["position", "normal", "color"]) g.setAttribute(k, l.geometry.attributes[k]);
+      for (const k in own) g.setAttribute(k, own[k]);
+      g.instanceCount = n;
+      g.boundingSphere = ball;
+      return g;
+    });
+    return { shapes, ball };
   });
-  g.setAttribute("place", new T.InstancedBufferAttribute(place, 4));
-  g.setAttribute("go", new T.InstancedBufferAttribute(go, 4));
-  g.setAttribute("pace", new T.InstancedBufferAttribute(pace, 3));
-  g.setAttribute("tint", new T.InstancedBufferAttribute(tint, 3));
-  g.instanceCount = n;
   const uShow = { value: 1 };
   const m = dress(new T.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), {
     key: `traffic${bob}${gloss}${glow.length}${lit}`,
@@ -286,24 +303,30 @@ export function traffic(geometry, list, { shade = null, bob = 0, gloss = 0, glow
     color: "if (min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)) > 0.97) diffuseColor.rgb = vTint;",
     glow: `${gloss ? `{ vec3 rr = reflect(look, worldN); rr.z = abs(rr.z); outgoingLight = mix(outgoingLight, skyAt(rr) * 0.9, ${num(gloss)} * (0.1 + 0.9 * pow(1.0 - max(dot(-look, worldN), 0.0), 5.0))); }` : ""}${lit ? `outgoingLight += ${vec(lit)} * uNight * step(0.9, vColor.r) * step(vColor.b, 0.5);` : ""}${glow}`,
   });
-  const mesh = new T.Mesh(g, m);
-  mesh.frustumCulled = false;
-  mesh.receiveShadow = true;
   const group = new T.Group();
-  group.add(mesh);
+  group.userData.patches = [];
+  const show = (material, more = {}, reach = 0) => {
+    for (const { shapes, ball } of herds) {
+      const wide = new T.Sphere(ball.center, ball.radius + reach);
+      const meshes = shapes.map((g) => {
+        const mesh = Object.assign(new T.Mesh(g, material), { frustumCulled: split, boundingSphere: wide }, more);
+        group.add(mesh);
+        return mesh;
+      });
+      if (split) group.userData.patches.push(patch(meshes, levels, wide, tall));
+    }
+  };
+  show(m, { receiveShadow: true });
   if (shade !== null) {
     // each thing pressed flat along the sunlight; nothing is darkened twice
-    const s = new T.Mesh(g, shader({
+    show(shader({
       uniforms: { uShow, uSlice: SLICE },
       transparent: true, depthWrite: true, depthFunc: T.LessDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
       vertexShader: `${MOVE_HEAD} uniform vec3 uSun; uniform vec4 uSlice; varying vec3 vWorld; varying float vKeep; void main(){ step_(); vec3 p = stand.xyz + turn_(position) * gait; float z = max(uSun.z, 0.07); p.xy -= uSun.xy / z * (p.z - stand.z); p.z = stand.z + 0.02; vWorld = p; vTint = tint; vKeep = dot(vec4(p, 1.0), uSlice); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
       fragmentShader: `varying vec3 vWorld; varying float vKeep; void main(){ if (vKeep < 0.0) discard; float far_ = length(vWorld - cameraPosition); gl_FragColor = vec4(uZenith * 0.12, 0.55 * ss(-0.01, 0.05, uSun.z) * ss(2200.0, 500.0, far_)); }`,
-    }));
-    s.frustumCulled = false;
-    s.renderOrder = 1;
-    group.add(s);
+    }), { renderOrder: 1 }, tall / 0.07);
   }
-  group.userData = { show: uShow, list };
+  Object.assign(group.userData, { show: uShow, list });
   return group;
 }
 
@@ -329,7 +352,16 @@ export function person(era = "plain") {
   b.color = era === "hat" ? dark : hair;
   if (era === "hat") b.lathe([[0.2, 0], [0.12, 0.02], [0.11, 0.14], [0, 0.15]], [0, 0, 1.68], 8);
   else b.lathe([[0.1, -0.08], [0.12, 0.01], [0.09, 0.1], [0, 0.14]], [-0.02, 0, 1.63], 7);
-  return b.geometry();
+  const far = new Builder(); // from a distance
+  far.color = dark;
+  if (!long) far.lathe([[0.11, 0], [0.15, 0.84]], [0, 0, 0], 4);
+  far.color = cloth;
+  far.lathe([[long ? 0.31 : 0.2, long ? 0.02 : era === "hat" ? 0.5 : 0.82], [0.26, 1.32], [0.06, 1.48]], [0, 0, 0], 5);
+  far.color = skin;
+  far.lathe([[0.07, 1.42], [0.11, 1.6]], [0.01, 0, 0], 4);
+  far.color = era === "hat" ? dark : hair;
+  far.lathe([[era === "hat" ? 0.19 : 0.12, 1.6], [0, 1.82]], [0, 0, 0], 4);
+  return plainer(b.geometry(), [far.geometry(), 0.026]);
 }
 
 export const DRESS = {
@@ -401,13 +433,19 @@ const LEAVES = /* glsl */ `
     float leaf = vnoise(p * 1.9 + seed_), gone = length(u) * 0.95 + 0.75 * leaf + 0.25 * vnoise(p * 5.0 + seed_);
     if (gone > mix(1.06, 1.25, ss(0.02, 0.3, px))) discard;
     c *= (0.5 + 0.62 * ss(0.55, 1.0, vAux.w)) * (0.72 + 0.6 * leaf) * (0.62 + 0.5 * ss(-0.7, 0.9, N.z)); }
-  else { c *= 0.62 + 0.5 * ss(-0.7, 0.9, N.z); if (c.g > c.r) { float near_ = ss(0.4, 0.05, px); vec3 p = vLocal; c *= mix(1.0, 0.5 + 0.85 * ss(0.25, 0.75, (vnoise(p.xy * 2.6) + vnoise(p.yz * 2.6 + 7.0) + vnoise(p.zx * 2.6 + 3.0)) / 3.0), near_); } }`;
+  else { c *= (0.62 + 0.5 * ss(-0.7, 0.9, N.z)) * (vAux.z > 0.5 ? 0.76 : 1.0); if (c.g > c.r) { float near_ = ss(0.4, 0.05, px); vec3 p = vLocal; c *= mix(1.0, 0.5 + 0.85 * ss(0.25, 0.75, (vnoise(p.xy * 2.6) + vnoise(p.yz * 2.6 + 7.0) + vnoise(p.zx * 2.6 + 3.0)) / 3.0), near_); } }`;
 
 /** Trees at [x, y, height, z], coloured from a few greens or the given ones. */
 export function trees(list, { kind = "round", tones = LEAF, seed = 9, snow = "0.0", uniforms = {}, head = "", fine = false } = {}) {
   const rnd = dice(seed);
   const leaf = stuff({ key: `leaf${kind}`, rough: 0.55, grain: 3.2, snow, uniforms, head, color: LEAVES });
-  const m = flock(tree(kind, seed, fine), leaf, list.map(([x, y, h, z = 0]) => [x, y, z, rnd(0, TAU), h * rnd(0.85, 1.12), h]), () => tones[Math.floor(rnd() * tones.length)].map((c) => c * rnd(0.85, 1.15)));
+  const near = tree(kind, seed, fine);
+  if (kind === "round") {
+    const shapes = fine ? [[tree(kind, seed), 0.035], [tree("far", seed), 0.014]] : [[tree("far", seed), 0.014]];
+    if (fine) for (const [g] of shapes) { const a = g.attributes.aux; for (let i = 0; i < a.count; i++) a.setZ(i, 0.6); } // as dark as sprays that shade each other
+    plainer(near, ...shapes);
+  }
+  const m = flock(near, leaf, list.map(([x, y, h, z = 0]) => [x, y, z, rnd(0, TAU), h * rnd(0.85, 1.12), h]), () => tones[Math.floor(rnd() * tones.length)].map((c) => c * rnd(0.85, 1.15)));
   return m;
 }
 

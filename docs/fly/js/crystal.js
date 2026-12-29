@@ -413,7 +413,6 @@ export async function make({ facts, load, stage }) {
   cube.box([0, 0, 0], [1, 0.34, 1]);
   const beyond = flock(cube.geometry(), stuff({ key: "beyond", rough: 0.1, window: [3.4, 3.1, 1.6, 1.7], lit: 0.11, ...SNOWY }), lots, () => shade(PANEL[Math.floor(rnd() * 8)], rnd(0.8, 1.05)));
   beyond.castShadow = false;
-  beyond.frustumCulled = false;
   const seven = sisters(HERE);
   { // the Kremlin, the towers going up in the west, and the television tower
     seven.color = [0.42, 0.12, 0.08];

@@ -4,6 +4,7 @@ import { Air, air } from "./air.js";
 import { Builder, TAU, dice } from "./build.js";
 import { land, raise, read, walls } from "./city.js";
 import { BARE, DRESS, LAMP, T, Works, blend, boat, car, clay, egg, flight, flock, ground, group, houses, limb, person, ramp, shader, smooth, strollers, stuff, traffic, trees } from "./kit.js";
+import { plainer } from "./herd.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -463,7 +464,9 @@ export async function make({ facts, load, stage }) {
     for (let i = 0; i < n; i++) { const a = rnd(0, TAU); const r = Math.sqrt(r0 * r0 + rnd() * (r1 * r1 - r0 * r0)); const [x, y] = [r * Math.cos(a), r * Math.sin(a)]; if (Math.abs(x) < 2 || (Math.abs(x) < 16 && y > 104)) continue; if (Math.abs(((a / TAU) * 24 + 0.5) % 1 - 0.5) * (TAU / 24) * r < 0.9 && r0 > 0) continue; spots.push([x, y, z, a, rnd(0.92, 1.05)]); }
   }
   const COATS = [[0.10, 0.10, 0.11], [0.15, 0.12, 0.09], [0.20, 0.18, 0.15], [0.12, 0.14, 0.12], [0.28, 0.25, 0.20], [0.08, 0.09, 0.12]];
-  const many = flock(stand.geometry(), stuff({ key: "standing", ...indoor, rough: 0, grain: 0.1 }), spots, () => shade(COATS[Math.floor(rnd() * 6)], rnd(0.8, 1.25)));
+  const mark = new Builder(); // one of them across the hall
+  { const [p, q] = [ring3(0.29, 0), ring3(0.27, 1.4)]; for (let i = 0; i < 3; i++) { const j = (i + 1) % 3; mark.color = [1, 1, 1]; mark.quad(p[i], p[j], q[j], q[i]); mark.color = [0.55, 0.45, 0.40]; mark.tri(q[i], q[j], [0, 0, 1.8]); } }
+  const many = flock(plainer(stand.geometry(), [mark.geometry(), 0.02]), stuff({ key: "standing", ...indoor, rough: 0, grain: 0.1 }), spots, () => shade(COATS[Math.floor(rnd() * 6)], rnd(0.8, 1.25)));
   many.castShadow = many.receiveShadow = false;
   const speaker = flock(person("plain"), stuff({ key: "speaker", ...indoor, rough: 0 }), [[0, R - 12.1, 36, -Math.PI / 2, 1]], () => [0.20, 0.15, 0.10]);
   const close = [];

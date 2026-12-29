@@ -2,6 +2,7 @@
 // bloom, film-like tone, and a resolution that follows what the device can do.
 
 import * as T from "../vendor/three.module.min.js";
+import { pick, settle } from "./herd.js";
 
 /** A smooth curve through values at given times: a natural cubic spline that
  *  starts and stops at rest. */
@@ -176,10 +177,15 @@ export class Stage {
     // shadows and reflections each draw the scene again: a slow device takes them in turn
     const every = 2 ** this.thrift;
     const turn = this.frames++ % every;
+    if (this.scene !== scene) this.herds = settle((this.scene = scene));
     this.stale ||= shadows;
     r.shadowMap.needsUpdate = this.stale && !turn;
     if (!turn) this.stale = false;
-    if (turn === every >> 1) water?.reflect(r, scene, this.camera, this.w, this.h);
+    if (water && turn === every >> 1) {
+      pick(this.herds, this.camera, 2); // a reflection is half as sharp
+      water.reflect(r, scene, this.camera, this.w, this.h);
+    }
+    pick(this.herds, this.camera);
     r.setRenderTarget(this.hdr);
     r.clear();
     r.render(scene, this.camera);

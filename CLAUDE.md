@@ -35,7 +35,7 @@ designs that were drawn, modeled, or otherwise imagined but never built
         js/main.js                      The player: menu, captions, controls
         js/<building>.js                One building each: scene, path, captions
                                         (FLIGHTS in main.js says which)
-        js/{air,stage,water,city,clouds,build}.js   Shared engine
+        js/{air,stage,herd,water,city,clouds,build}.js   Shared engine
         js/kit.js                       People, trees, traffic, ground, walls, and
                                         flight(), which runs a list of shots
         js/{newyork,moscow}.js          Pieces of those cities, shared by flights

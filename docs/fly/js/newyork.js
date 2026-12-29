@@ -260,7 +260,7 @@ export function midtown1960(scene, plan, rnd, { uniforms = {}, head = "", light 
   const soil = (extra) => ground({ key: `midtown${extra ? 1 : 0}`, land: ["flags"], size: extra ? 26000 : 1, z: 2.3, uniforms, head, color: paving, hole: extra }).material;
   const shown = (m) => { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was(s, r); s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>\n${light}`); }; const k = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${k}${light.length}`; return m; };
   scene.add(shores(plan, shown(soil(null))));
-  const beyond = new T.Mesh(new T.CircleGeometry(26000, 96), shown(soil("(w.x > -7725.0 && w.x < 5108.0 && w.y > -10083.0 && w.y < 4575.0) || abs(w.x + 60.0 - (w.y - 2200.0) * 0.42) < 620.0")));
+  const beyond = new T.Mesh(new T.CircleGeometry(26000, 96), shown(soil("(w.x > -7725.0 && w.x < 5108.0 && w.y > -10083.0 && w.y < 4575.0) || abs(w.x + 60.0 - (w.y - 2200.0) * 0.42 + 300.0 * sin((w.y - 4575.0) * 0.00042) + 70.0 * sin((w.y - 4575.0) * 0.0019)) < 620.0")));
   beyond.position.z = 2.3;
   scene.add(beyond);
 
