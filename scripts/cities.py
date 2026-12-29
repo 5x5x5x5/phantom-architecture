@@ -2,15 +2,17 @@
 
     uv run --with shapely python scripts/cities.py [--cache DIR] [name …]
 
-The names are petrograd, chicago, downtown, midtown and michigan.
+The names are petrograd, chicago, downtown, midtown, michigan, paris, moscow,
+berlin, lea, tokyobay and cardiff.
 
 Petrograd is today's St Petersburg from OpenStreetMap: the centre has kept its
 eighteenth- and nineteenth-century plan and roof line. Chicago is the city's own
 survey of building footprints, less everything it dates after 1956. The two
 pieces of Manhattan come from New York's survey in the same way, one for 1908 and
-one for 1960, and a smaller one of Chicago is for 1922. Where a building has gone up since, a plain block of its
-neighbours' height stands on its lot. This is run by hand, when the plans need to
-change; the tests do not need the network.
+one for 1960, and a smaller one of Chicago is for 1922. Where a building has gone
+up since, a plain block of its neighbours' height stands on its lot. The others
+are the present place from OpenStreetMap, less what stands on the site. This is run by hand, when the plans need to change; the tests
+do not need the network.
 
 Each plan is one JSON file. ``solids`` is a run of 16-bit integers: for every
 building its height, how far its roof slopes in, a random number for its colour,
@@ -848,10 +850,67 @@ def tokyobay(cache: Path) -> None:
     write("tokyobay", count=0, land=rings, credit="© OpenStreetMap contributors, ODbL")
 
 
+# --- Cardiff --------------------------------------------------------------------------
+
+# Where the Millennium Centre stands. The opera house is set down with its long wing on
+# Pierhead Street and its front to the Oval Basin, and the plan is turned to its axes.
+DOCKS = Site(51.46557, -3.16328)
+AWAY = {4989715, 987012725}  # a car park and a plinth, put up since
+
+
+def cardiff(cache: Path) -> None:
+    """The docks, turned so that x runs along the front of the opera house from its back corner."""
+    b, q = "51.4560,-3.1800,51.4720,-3.1540", "[out:json][timeout:60];"
+    ways = fetch(cache, "cardiff_ways.json", OVERPASS, {"data": f'{q}way["building"]({b});out tags geom qt;'})
+    more = fetch(cache, "cardiff_relations.json", OVERPASS, {"data": f'{q}relation["building"]({b});out geom qt;'})
+    ground_ = fetch(cache, "cardiff_ground.json", OVERPASS, {
+        "data": f'{q}(way["natural"~"water|coastline"]({b});relation["natural"="water"]({b});way["leisure"~"park|garden"]({b});way["highway"]({b});way["man_made"~"pier|breakwater|quay"]({b}););out geom qt;'})  # fmt: skip
+    turn = lambda shape_: rotate(shape_, 41, origin=(0, 0))  # noqa: E731
+    disc = Point(60, -120).buffer(900, 48)
+    site = Polygon([(-14, 16), (148, 16), (152, -150), (-14, -122)])
+    solids, centre, seen = [], [], set()
+    for e in ways["elements"] + more["elements"]:
+        t = e.get("tags", {})
+        if (e["type"], e["id"]) in seen or e["id"] in AWAY or t.get("building") in ("roof", "construction", "garage", "shed"):
+            continue
+        seen.add((e["type"], e["id"]))
+        for p in polygons(turn(area_of(DOCKS, e))):
+            c = p.centroid
+            if not disc.contains(c) or p.area < 24:
+                continue
+            name = t.get("name", "")
+            if site.contains(c) or "Millennium Centre" in name or "Urdd" in name:
+                centre.append((round(p.area), [[round(v, 1) for xy in p.simplify(0.4).exterior.coords[:-1] for v in xy], name]))
+                continue
+            if c.distance(Point(183, -110)) < 40 or name == "Pierhead":  # the Senedd is later; the Pierhead is drawn by hand
+                continue
+            floors = number(t.get("building:levels"))
+            r = p.minimum_rotated_rectangle
+            small = p.area < 160
+            height = floors * 3.4 + 1.5 if floors else 5.6 if small else 9.0 if p.area < 500 else 13.5 if p.area < 3000 else 11.0
+            if small and p.area / r.area > 0.8:
+                p = r
+            for k in polygons(set_precision(Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > 40]).simplify(0.5), 1 / Q)):
+                if k.area > 20:
+                    solids.append((k, height, slope(k, 3.4) if small else 0.0))
+    wet = [area_of(DOCKS, e) for e in ground_["elements"] if e["tags"].get("natural") == "water"]
+    water = turn(unary_union(wet)).intersection(disc.buffer(400)).simplify(0.6)
+    water = unary_union([w for w in polygons(water) if w.area > 900])
+    parks = turn(unary_union([area_of(DOCKS, e) for e in ground_["elements"] if e["tags"].get("leisure")])).intersection(disc).difference(site.buffer(12))
+    roads = {"primary": 11, "tertiary": 9, "residential": 6.5, "unclassified": 8, "living_street": 8, "service": 4.5, "pedestrian": 5}
+    square = Polygon([(-6, -118), (150, -142), (222, -168), (205, -222), (112, -262), (62, -224), (-4, -150)])  # on foot only
+    lanes = [turn(LineString(DOCKS.line(e["geometry"]))).buffer(roads[e["tags"]["highway"]] / 2, 3)
+             for e in ground_["elements"] if e["type"] == "way" and e["tags"].get("highway") in roads and len(e["geometry"]) > 1 and e["tags"].get("area") != "yes"]  # fmt: skip
+    lanes = unary_union(lanes).intersection(Point(60, -120).buffer(620)).difference(water).difference(site).difference(square).simplify(0.4)
+    write("cardiff", count=len(solids), quarter=Q, solids=pack(solids, 1994), centre=[c for _, c in sorted(centre, key=lambda c: -c[0])],
+          land=rings_of(disc.buffer(350).difference(water), 300), parks=rings_of(parks, 200), roads=rings_of(lanes, 60),
+          credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin", "lea", "tokyobay"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin", "lea", "tokyobay", "cardiff"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)

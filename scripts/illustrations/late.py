@@ -99,31 +99,53 @@ def _bar(m: Model, plan: list[P2], low: list[float], high: list[float], floors: 
         m.line([*run, run[0]], "f")
 
 
+def _front(x: float) -> float:
+    """The front line, which runs out towards the Pierhead."""
+    return -(98 + 33 / 135 * x)
+
+
+# The band: the plan of each run, the height of its underside and roof at each corner, and its floors.
+BAND = {
+    "back": ([(0, 0), (0, -26), (134, -26), (134, 0)], [0] * 4, [25] * 4, 4),
+    "west": ([(0, _front(0) + 14), (20, _front(20) + 14), (20, -26), (0, -26)], [9, 9, 4, 4], [24, 24, 25, 25], 3),
+    "front": ([(0, _front(0)), (58, _front(58)), (58, _front(58) + 15), (0, _front(0) + 15)], [10.5] * 4, [24] * 4, 3),
+    "prow": ([(110, -26), (134, -26), (135, -131), (110, -103)], [8, 8, 17, 14], [25, 25, 34, 31], 4),
+}
+# The auditorium, its glass front leaning out over the plaza, and the fly tower behind it.
+HALL = [
+    [(62, -92, 4), (96, -84, 4), (99, -48, 4), (64, -46, 4)],
+    [(59, -99, 27), (99, -95, 41), (100, -47, 34), (63, -45, 25)],
+]
+TOWER = ((82, -33), 30, 24, 44)
+# The larger rooms, hung from the band into the court: plan, underside, roof, and how far one corner is raised.
+JEWELS = [
+    ([(18, -52), (42, -40), (40, -30), (18, -32)], 9, 24, 3),
+    ([(18, -76), (40, -68), (38, -57), (18, -58)], 8, 22, 4),
+    ([(100, -92), (112, -99), (114, -82), (103, -76)], 9, 25, 3),
+    ([(101, -66), (112, -68), (112, -50), (102, -50)], 6, 20, 2),
+]
+# The ground that tips up through the opening on to the foyer roof, and how high it gets.
+TIPPED = ([(56, -122), (104, -138), (112, -28), (21, -28)], 5)
+
+
 @model("cardiff-opera")
 def cardiff(rec: Record) -> Model:
     """The 1994 model. The basin is to the south; the back of the site is y = 0."""
     m = Model()
-    slope = 33 / 135  # the front line runs out towards the Pierhead
-
-    def front(x: float) -> float:
-        return -(98 + slope * x)
-
     m.box((67, -13), 134, 26, 0, 25)  # the service range along the back
     for z in (6, 12, 18):
         m.line([(0, -26.05, z), (134, -26.05, z)], "x")
-    _bar(m, [(0, front(0) + 14), (20, front(20) + 14), (20, -26), (0, -26)], [9, 9, 4, 4], [24, 24, 25, 25], 3)
-    wing = [(0, front(0)), (58, front(58)), (58, front(58) + 15), (0, front(0) + 15)]
-    _bar(m, wing, [10.5] * 4, [24] * 4, 3)
+    _bar(m, *BAND["west"])
+    _bar(m, *BAND["front"])
     for i in range(1, 12):  # glazing bars
         x = 58 * i / 12
-        m.line([(x, front(x) - 0.05, 10.5), (x, front(x) - 0.05, 24)], "x")
+        m.line([(x, _front(x) - 0.05, 10.5), (x, _front(x) - 0.05, 24)], "x")
     for x in (6, 40):  # raking legs and a core under the front wing
         for dx in (-5, 0, 5):
-            m.tube((x, front(x) + 7, 0), (x + dx, front(x + dx) + 7, 10.5), 0.5, n=6)
-    m.box((23, front(23) + 8), 9, 8, 0, 10.5)
+            m.tube((x, _front(x) + 7, 0), (x + dx, _front(x + dx) + 7, 10.5), 0.5, n=6)
+    m.box((23, _front(23) + 8), 9, 8, 0, 10.5)
     # the long wing on Pierhead Street, rising to its prow
-    prow = [(110, -26), (134, -26), (135, -131), (110, -103)]
-    _bar(m, prow, [8, 8, 17, 14], [25, 25, 34, 31], 4)
+    _bar(m, *BAND["prow"])
     for t in (0.18, 0.34, 0.5, 0.66, 0.82):  # trusses along its flanks
         for s in (0, 1):
             a = lerp((110, -26, 8), (110, -103, 14), t + s * 0.08)
@@ -134,9 +156,7 @@ def cardiff(rec: Record) -> Model:
         a, b = lerp((110, -103, 14), (135, -131, 17), t), lerp((110, -103, 31), (135, -131, 34), t)
         m.line([(a[0] - 0.04, a[1] - 0.04, a[2]), (b[0] - 0.04, b[1] - 0.04, b[2])], "x")
     m.box((121, -62), 12, 20, 0, 11)
-    # the auditorium, its glass front leaning out over the plaza
-    low = [(62, -92, 4), (96, -84, 4), (99, -48, 4), (64, -46, 4)]
-    high = [(59, -99, 27), (99, -95, 41), (100, -47, 34), (63, -45, 25)]
+    low, high = HALL
     m.loft([low, high])
     for i in range(1, 9):
         t = i / 9
@@ -144,20 +164,15 @@ def cardiff(rec: Record) -> Model:
         m.line([(a[0], a[1] - 0.1, a[2]), (b[0], b[1] - 0.1, b[2])], "x")
         a, b = lerp(low[0], high[0], t), lerp(low[1], high[1], t)
         m.line([(a[0], a[1] - 0.1, a[2]), (b[0], b[1] - 0.1, b[2])], "x")
-    m.box((82, -33), 30, 24, 0, 44)  # the fly tower
-    # the larger rooms, hung from the band into the court
-    def jewel(plan: list[P2], z0: float, z1: float, tip: float) -> None:
+    at, wide, deep, tall = TOWER
+    m.box(at, wide, deep, 0, tall)
+    for plan, z0, z1, tip in JEWELS:
         cx, cy = sum(p[0] for p in plan) / 4, sum(p[1] for p in plan) / 4
         m.loft([[(cx + (x - cx) * 0.8, cy + (y - cy) * 0.8, z0) for x, y in plan],
                 [(x, y, z1 + (tip if i == 1 else 0)) for i, (x, y) in enumerate(plan)]])  # fmt: skip
-
-    jewel([(18, -52), (42, -40), (40, -30), (18, -32)], 9, 24, 3)
-    jewel([(18, -76), (40, -68), (38, -57), (18, -58)], 8, 22, 4)
-    jewel([(100, -92), (112, -99), (114, -82), (103, -76)], 9, 25, 3)
-    jewel([(101, -66), (112, -68), (112, -50), (102, -50)], 6, 20, 2)
-    # the ground tips up through the opening on to the foyer roof
-    m.loft([[(56, -122, 0), (104, -138, 0), (112, -28, 0), (21, -28, 0)],
-            [(56, -121.9, 0.05), (104, -137.9, 0.05), (112, -28, 5), (21, -28, 5)]], style="f")  # fmt: skip
+    plan, up = TIPPED
+    foot = [(x, y, 0) for x, y in plan]
+    m.loft([foot, [(x, y + 0.1, 0.05) for x, y, _ in foot[:2]] + [(x, y, up) for x, y in plan[2:]]], style="f")
     return m
 
 

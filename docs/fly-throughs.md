@@ -150,3 +150,9 @@ The table, the jewel and the city use one model at three sizes, to show what Gia
 The frame is exact geometry from the published height and layers, and the towers are placed after photographs of Shimizu's model, as in the catalog. The thickness of the struts, the tubes and pods inside them, the platforms in the stations and the parks on the dishes are ours. So is the way the bags of air are used. The accounts say only that they would lift the frame layer by layer.
 
 The shore of the bay is the present one. Shimizu named no exact spot, and we have put the pyramid in open water about sixteen kilometres from Tokyo station. The city is made of plain blocks set down by rule, tall in the districts that have tall buildings. The street is invented. In the earthquake everything moves many times farther than it would.
+
+## Cardiff Bay Opera House
+
+The shape of the building is the catalog's model, made from the published site plan and photographs of the 1994 model, and it may be out by a tenth or more. The materials, the windows, the rooms behind them and the glass sides of the foyer are ours. We have seen no drawing of the inside of the hall, so the auditorium is invented, with about the right number of seats. The scene in which an ordinary opera house comes apart and becomes this one is a diagram. The colours in it stand for kinds of room and not for a schedule of them.
+
+The docks are the present ones from OpenStreetMap, less the Millennium Centre, the Senedd and a car park. In 1994 there was more empty ground. We had no pictures of all 268 entries, and the sheets on the wall are patterns. The two models under cloths stand for Norman Foster's and Manfredi Nicoletti's. The stadium and the Millennium Centre are simplified, the second on its true plan.

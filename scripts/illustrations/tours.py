@@ -12,7 +12,7 @@ from pathlib import Path
 
 from records import NUMERALS, PARTS, ROOT, load
 
-from . import enlightenment, modernism, power, revolution, visions
+from . import enlightenment, late, modernism, power, revolution, visions
 
 FILE = ROOT / "docs" / "fly" / "data" / "facts.json"
 
@@ -92,6 +92,17 @@ def _volkshalle(rec: Record) -> dict:
     return {"tiers": power.TIERS, "inside": ring(inside), "outside": ring(outside), "shoulder": power.SHOULDER}
 
 
+def _cardiff(rec: Record) -> dict:
+    ring = lambda pts: [[round(v, 2) for v in p] for p in pts]  # noqa: E731
+    return {
+        "band": {name: [ring(plan), low, high, floors] for name, (plan, low, high, floors) in late.BAND.items()},
+        "hall": late.HALL,
+        "tower": late.TOWER,
+        "jewels": late.JEWELS,
+        "tipped": late.TIPPED,
+    }
+
+
 SHAPES = {
     "babel": _babel,
     "sforzinda": _sforzinda,
@@ -103,6 +114,7 @@ SHAPES = {
     "mile-high": _mile,
     "palace-of-soviets": _soviets,
     "volkshalle": _volkshalle,
+    "cardiff-opera": _cardiff,
 }
 
 
