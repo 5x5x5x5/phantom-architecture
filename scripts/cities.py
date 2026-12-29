@@ -32,7 +32,7 @@ import urllib.request
 from pathlib import Path
 
 from shapely import make_valid, set_precision
-from shapely.affinity import affine_transform
+from shapely.affinity import affine_transform, rotate, translate
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import linemerge, polygonize, unary_union
 from shapely.strtree import STRtree
@@ -746,10 +746,85 @@ def berlin(cache: Path) -> None:
           land=rings_of(disc.buffer(200).difference(water)), green=rings_of(green, 1500), credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
 
 
+# --- Mill Meads --------------------------------------------------------------------
+
+MEADS = Site(51.52892, -0.00284)  # the middle of the Fun Palace, as the flight places it
+HAND = {182764906, 24224797}  # the pumping station, drawn by hand in funpalace.js, and its successor
+ESTATE = [(-230, 20), (-250, 330), (60, 330), (40, 20)]  # houses by the Abbey Lane, later than the scheme
+PARK = [(-1500, 300), (-230, 300), (-100, 640), (150, 900), (150, 1500), (-1500, 1500)]  # railway works then, the Olympic Park now
+
+
+def lea(cache: Path) -> None:
+    """East London about Mill Meads, turned so that x runs along the building: north."""
+    b, q = "51.514,-0.032,51.545,0.022", "[out:json][timeout:120][maxsize:900000000];"
+    ways = fetch(cache, "lea_ways.json", OVERPASS, {"data": f'{q}way["building"]({b});out tags geom qt;'})
+    more = fetch(cache, "lea_relations.json", OVERPASS, {"data": f'{q}relation["building"]({b});out geom qt;'})
+    parks = '["leisure"~"park|garden"]'
+    open_ = fetch(cache, "lea_ground.json", OVERPASS, {
+        "data": f'{q}(way["natural"="water"]({b});relation["natural"="water"]({b});way{parks}({b});relation{parks}({b}););out geom qt;'})  # fmt: skip
+    disc = Point(0, 0).buffer(1650, 32)
+    turn = lambda shape_: rotate(shape_, -90, origin=(0, 0))  # noqa: E731
+    e0, n0 = 115, -120
+    zones = [turn(Polygon([(x - e0, y - n0) for x, y in z])) for z in (ESTATE, PARK)]
+    plot = Polygon([(-150, -80), (150, -80), (150, 80), (-150, 80)])
+    rows, others, holders, seen = [], [], [], set()
+    for e in ways["elements"] + more["elements"]:
+        t, key = e.get("tags", {}), (e["type"], e["id"])
+        kind = t.get("building")
+        if key in seen or kind in ("roof", "construction", "garage", "shed", "stadium", "garages") or e["id"] in HAND:
+            continue
+        seen.add(key)
+        for p in polygons(turn(area_of(MEADS, e))):
+            k = p.centroid
+            if not disc.contains(k):
+                continue
+            if kind == "gasometer":
+                holders.append([round(k.x, 1), round(k.y, 1), round(math.sqrt(p.area / math.pi), 1)])
+                continue
+            if p.area < 25 or p.area > 9000 or plot.intersects(p) or any(z.contains(k) for z in zones):
+                continue
+            if kind in ("house", "terrace", "residential") and p.area < 1500:
+                rows.append(p.buffer(0.4, join_style="mitre"))
+            elif kind == "apartments":
+                others.append((p, 9.5))
+            else:
+                others.append((p, 17 if kind == "church" else 11 if kind == "industrial" else 8))
+    solids = []
+    for p in polygons(unary_union(rows)):  # neighbours joined into terraces, less their back kitchens
+        for r in polygons(p.buffer(-2.4, join_style="mitre").buffer(2.0, join_style="mitre").simplify(1.3)):
+            if r.area > 30:
+                solids.append((Polygon(r.exterior), 6.2, slope(r, 4.0)))
+    for p, height in others:
+        for r in polygons(set_precision(Polygon(p.exterior).simplify(1.2), 1 / Q)):
+            if r.area > 40:
+                solids.append((r, height, slope(r, 4.5) if r.area < 1200 else 0))
+    water = unary_union([turn(area_of(MEADS, e)) for e in open_["elements"] if e["tags"].get("natural") == "water" and "Gasholder" not in e["tags"].get("name", "")])
+    water = water.intersection(disc.buffer(500)).buffer(1.5).buffer(-1.5).simplify(0.8)
+    water = unary_union([w for w in polygons(water) if w.area > 2500])
+    # What stood on the blank ground is made up: sheds, by rule.
+    rnd = random.Random(1964)
+    taken = [p.buffer(9) for p, *_ in solids] + [water.buffer(12), plot.buffer(45), Point(215, -96).buffer(90)] + [Point(x, y).buffer(r + 14) for x, y, r in holders]
+    tree, sheds = STRtree(taken), []
+    for _ in range(9000):
+        x, y = rnd.uniform(-1600, 1600), rnd.uniform(-1600, 1600)
+        wide, long = rnd.uniform(12, 26), rnd.uniform(22, 74)
+        a = math.radians(rnd.choice((8, 98)) + 40 * math.sin(x / 400) * math.cos(y / 500))
+        r = translate(rotate(box(-long / 2, -wide / 2, long / 2, wide / 2), a, use_radians=True), x, y)
+        if not disc.contains(r) or len(tree.query(r, predicate="intersects")) or any(r.distance(o) < 5 for o, _ in sheds[-4000:] if abs(o.centroid.x - x) < 90 and abs(o.centroid.y - y) < 90):
+            continue
+        sheds.append((r, (round(x * Q), round(y * Q), round(long * Q), round(wide * Q), round(rnd.uniform(5, 10) * Q), round(math.remainder(a, math.pi) * 1e4), rnd.randrange(32768))))
+        if len(sheds) == 700:
+            break
+    flat = [v for _, s in sheds for v in s]
+    write("lea", count=len(solids), quarter=Q, solids=pack(solids, 1964), holders=holders,
+          sheds=base64.b64encode(struct.pack(f"<{len(flat)}h", *flat)).decode(),
+          land=rings_of(disc.buffer(300).difference(water)), credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin", "lea"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)

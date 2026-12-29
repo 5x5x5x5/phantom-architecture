@@ -120,3 +120,9 @@ The view in false colour follows Fuller's argument about heat. He put the dome's
 The units, cores and spans follow the dimensioned plates of 1961, as the catalog's model does. How they are arranged along the axis is one sample out of many, made by rule. The houses on the shelves are ours. Tange left them to the families.
 
 The shore is drawn by hand from its shape in about 1960, before most of the filling, and simplified. So are the old city, the steelworks and the gymnasium at Yoyogi. The rings and spokes are a diagram of Tange's argument and don't follow real roads.
+
+## Fun Palace
+
+The towers, their spacing and the cranes follow the published plan and axonometric. The rooms hung between them, their colours and the order in which the cranes move them are ours. Price left all of that open. Each move is worked out in advance so that nothing is carried through anything else.
+
+The rivers, streets, mills and gasholders come from the present map, less what has been built since. The sheds on the blank ground are made up. We have put the building beside the pumping station, between two of the channels, where it fits. The trench stands for the drainage works and isn't a record of them.
