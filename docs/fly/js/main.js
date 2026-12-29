@@ -17,6 +17,7 @@ const FLIGHTS = {
   "tribune-column": { file: "./tribune.js", need: ["michigan.json"], minutes: "1½ min" },
   tatlin: { file: "./tatlin.js", need: ["petrograd.json"], minutes: "2 min" },
   ferriss: { file: "./ferriss.js", need: [], minutes: "2 min" },
+  "plan-voisin": { file: "./voisin.js", need: ["paris.json"], minutes: "2 min" },
   "mile-high": { file: "./mile.js", need: ["chicago.json"], minutes: "2½ min" },
 };
 const ORDER = Object.keys(FLIGHTS);

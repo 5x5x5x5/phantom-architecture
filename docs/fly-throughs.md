@@ -77,6 +77,12 @@ The picture is finished in grey, on a toothed paper, because Ferriss worked in c
 
 The Business Center follows his plate and his figures. The low city, the other towers and the detail of the three planes of traffic are filled in by us from his description. The crowd of towers near the end is not in the book. It shows what the land law might have done to his plan.
 
+## Plan Voisin
+
+The city that is cleared is the real street plan of Paris, taken from OpenStreetMap without the Centre Pompidou and the Forum des Halles, which are later. The heights are partly estimated, and the shops in the rue Saint-Denis are ours. We laid the plan on the map with its axis along the boulevard de Sébastopol and its southern edge on the rue de Rivoli. It then ends at the Gare de l'Est, as Le Corbusier said it should. The count of buildings to be cleared follows from that placing and from today's map.
+
+The towers have his plan, height and spacing. Which churches stay is our guess, since he gave no full list, and two or three stand where a tower would. The aeroplane comes from the drawings of his earlier city for three million people. The view at the end shows La Défense as a rough outline.
+
 ## The Mile-High
 
 The shape is measured from Wright's plan and three elevations. The lifts climb at the mile a minute he promised, and between the ground and the top the camera climbs with them. The shadow is worked out for Chicago on 16 October, the day he unveiled the drawing, by sun time.

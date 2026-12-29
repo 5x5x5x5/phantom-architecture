@@ -32,6 +32,7 @@ import urllib.request
 from pathlib import Path
 
 from shapely import make_valid, set_precision
+from shapely.affinity import affine_transform
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import linemerge, polygonize, unary_union
 from shapely.strtree import STRtree
@@ -523,10 +524,117 @@ def michigan(cache: Path) -> None:
     _plan("michigan", year, known, land, 0, "City of Chicago building footprints; © OpenStreetMap contributors, ODbL", gaps=0.3)
 
 
+# --- Paris -----------------------------------------------------------------------
+
+# Where the arteries of the Plan Voisin cross, if its southern edge lies on the rue de
+# Rivoli and its north-south axis along the boulevard de Sebastopol. The plan is turned
+# so that this axis is y; it then ends at the Gare de l'Est.
+VOISIN = Site(48.86519, 2.35172)
+SEBASTOPOL = math.radians(22)
+# Later than 1925: the Centre Pompidou, and the Forum des Halles
+MODERN = {55503397, 630511331, 630213860, 630222417}
+DRAWN = {3170072, 3178897}  # the two gates, drawn by hand in voisin.js
+
+
+def paris(cache: Path) -> None:
+    b, q = "48.8430,2.3110,48.8900,2.3930", "[out:json][timeout:180][maxsize:900000000];"
+    ways = fetch(cache, "paris_ways.json", OVERPASS, {"data": f'{q}way["building"]({b});out tags geom qt;'})
+    more = fetch(cache, "paris_relations.json", OVERPASS, {"data": f'{q}relation["building"]({b});out geom qt;'})
+    parks = '["leisure"~"park|garden"]'
+    open_ = fetch(cache, "paris_ground.json", OVERPASS, {
+        "data": f'{q}(way["natural"="water"]({b});relation["natural"="water"]({b});way{parks}({b});relation{parks}({b}););out geom qt;'})  # fmt: skip
+    trees = fetch(cache, "paris_trees.json", OVERPASS, {"data": f'{q}node["natural"="tree"]({b});out skel qt;'})
+    c, s = math.cos(SEBASTOPOL), math.sin(SEBASTOPOL)
+
+    def turned(shape_):
+        return affine_transform(shape_, [c, -s, s, c, 0, 0])
+
+    disc = Point(0, 300).buffer(2450, 32)
+    fine = box(-1000, -900, 1000, 1520)
+    town, kept, seen = [], [], set()
+    for e in ways["elements"] + more["elements"]:
+        t = e.get("tags", {})
+        if (e["type"], e["id"]) in seen or e["id"] in DRAWN or t.get("building") in ("roof", "construction"):
+            continue
+        seen.add((e["type"], e["id"]))
+        shape_ = turned(area_of(VOISIN, e))
+        if e["id"] in MODERN:
+            if t.get("name") != "Centre Georges Pompidou":
+                continue
+            # houses stood here until the 1930s
+            x0, y0, x1, y1 = shape_.bounds
+            n, m = round((x1 - x0) / 15), round((y1 - y0) / 21)
+            for i in range(n):
+                for j in range(m):
+                    lot = box(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * j / m, x0 + (x1 - x0) * (i + 1) / n, y0 + (y1 - y0) * (j + 1) / m)
+                    if (i + j) % 4 and shape_.contains(lot.centroid):
+                        town.append((lot, 14 + (i * 7 + j * 5) % 6))
+            continue
+        church = t.get("building") in ("church", "chapel", "cathedral")
+        try:
+            height = min(float(t.get("height", "").split()[0]), 40 if church else 24)
+        except (ValueError, IndexError):
+            try:
+                height = min(3.05 * float(t["building:levels"]) - 0.5, 20.5)
+            except (KeyError, ValueError):
+                height = 0
+        for p in polygons(shape_):
+            if p.area > 24 and disc.contains(p.centroid):
+                if church and p.area > 250:
+                    kept.append((p, max(height, 17 if p.area < 1600 else 23), fine.contains(p.centroid)))
+                else:
+                    town.append((p, height))
+    known = [(p.centroid, h) for p, h in town if h]
+    near = STRtree([k for k, _ in known])
+    solids, rest = [], []
+    for p, h in town:
+        k = p.centroid
+        if not h:
+            around = sorted(known[i][1] for i in near.query(k.buffer(60)))
+            h = around[len(around) // 2] if around else 17
+        if p.area < 70:
+            h = min(h, 9 + (p.area % 1) * 5)
+        if fine.contains(k):
+            p = Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area > 30]).simplify(0.55)
+            solids += [(r, h, slope(r, min(2.6, h * 0.2))) for r in polygons(set_precision(p, 1 / Q)) if r.area > 24]
+        else:
+            rest.append((p, h))
+    # further off, each block is one building
+    blocks = []
+    tree = STRtree([p for p, _ in rest])
+    for g in polygons(unary_union([p.buffer(0.7, join_style="mitre") for p, _ in rest])):
+        inside = [rest[i] for i in tree.query(g) if g.contains(rest[i][0].centroid)]
+        area = sum(p.area for p, _ in inside)
+        if area < 90:
+            continue
+        g = Polygon(g.exterior, [r for r in g.interiors if Polygon(r).area > 160]).simplify(2.2)
+        h = sum(p.area * h for p, h in inside) / area
+        blocks += [(r, h, slope(r, 4)) for r in polygons(set_precision(g, 1 / Q)) if r.area > 80]
+    churches = [(r, h, slope(r, 7)) for p, h, _ in kept
+                for r in polygons(set_precision(Polygon(p.exterior).simplify(0.8), 1 / Q))]  # fmt: skip
+
+    water = [turned(area_of(VOISIN, e)) for e in open_["elements"] if e["tags"].get("natural") == "water"]
+    water = unary_union([w for w in water if w.area > 4000]).intersection(disc.buffer(200)).buffer(1.5).buffer(-1.5).simplify(1.2)
+    green = unary_union([turned(area_of(VOISIN, e)) for e in open_["elements"] if e["tags"].get("leisure")]).intersection(disc).simplify(2)
+    rnd = random.Random(1925)
+    planted = []
+    for e in trees["elements"]:
+        x, y = VOISIN.at(e["lat"], e["lon"])
+        x, y = x * c - y * s, x * s + y * c
+        d = math.hypot(x, y - 300)
+        if d < 1500 or (d < 2300 and rnd.random() < 0.35):
+            planted += [round(x), round(y)]
+    write("paris", count=len(solids) + len(blocks), quarter=Q, solids=pack(solids, 1925), blocks=pack(blocks, 1926),
+          churches=pack(churches, 1927), land=rings_of(disc.buffer(200).difference(water)), green=rings_of(green, 1500),
+          trees=base64.b64encode(struct.pack(f"<{len(planted)}h", *planted)).decode(),
+          cleared=sum(1 for p, _ in town if abs(p.centroid.x) < 900 and -766 < p.centroid.y < 1426 and p.area > 60),
+          credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)

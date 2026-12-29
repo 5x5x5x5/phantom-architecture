@@ -375,7 +375,7 @@ export function tree(kind = "round", seed = 4, fine = false) {
   const b = new Builder();
   const rnd = dice(seed);
   b.color = [0.17, 0.125, 0.09];
-  b.tube([[0, 0, 0], [0.01, 0, 0.5]], kind === "round" ? 0.032 : 0.02, 5);
+  b.tube([[0, 0, 0], [0.01, 0, 0.5]], kind === "round" || kind === "far" ? 0.032 : 0.02, kind === "far" ? 3 : 5);
   b.color = [1, 1, 1];
   const lump = (x, y, z, r, h = r) => b.lathe((fine ? [[0, -1], [0.6, -0.76], [0.95, -0.3], [0.93, 0.28], [0.6, 0.76], [0, 1]] : [[0, -1], [0.9, -0.42], [0.86, 0.36], [0, 1]]).map(([a, u]) => [a * r * rnd(0.9, 1.1), u * h]), [x, y, z], fine ? 9 : 6);
   if (kind === "round" && fine) {
@@ -402,6 +402,7 @@ export function tree(kind = "round", seed = 4, fine = false) {
     }
   }
   else if (kind === "round") for (const [x, y, z, r] of [[0.03, 0.02, 0.69, 0.33], [0.15, -0.1, 0.51, 0.27], [-0.17, 0.07, 0.54, 0.26]]) lump(x, y, z, r);
+  else if (kind === "far") b.lathe([[0, 0.24], [0.36, 0.46], [0.33, 0.74], [0, 1]], [0, 0, 0], 5); // to be seen from the air
   else if (kind === "poplar") for (const [z, r, h] of [[0.3, 0.08, 0.2], [0.52, 0.1, 0.3], [0.74, 0.075, 0.26]]) lump(rnd(-0.01, 0.01), 0, z, r, h);
   else if (kind === "cypress") b.lathe([[0.02, 0.04], [0.09, 0.12], [0.105, 0.32], [0.065, 0.7], [0, 1]], [0, 0, 0], 8);
   else for (const [z, r, h] of [[0.36, 0.2, 0.3], [0.56, 0.155, 0.27], [0.78, 0.1, 0.22]]) b.lathe([[r, -h * 0.35], [r * 0.55, 0], [0, h]], [0, 0, z], 8); // a fir

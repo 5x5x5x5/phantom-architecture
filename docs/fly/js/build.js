@@ -40,6 +40,7 @@ export class Builder {
 
   vertex(p, n, aux = [0, 0, 0, 0]) {
     if (this.map) [p, n] = [this.map(p), this.turn ? this.turn(n) : n];
+    if (!(n[0] || n[1] || n[2])) n = [0, 0, 1]; // a face folded flat has no normal, and a shader cannot use none
     this.p.push(p[0], p[1], p[2]);
     this.n.push(n[0], n[1], n[2]);
     this.c.push(...this.color);

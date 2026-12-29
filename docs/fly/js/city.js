@@ -128,10 +128,10 @@ float pane, lit;
 float band(float x, float half_, float w){ return clamp((half_ - abs(x)) / max(w, 1e-4) + 0.5, 0.0, 1.0); }`;
 
 /** Plaster, glass and roofs. `paint` holds eight wall colours. */
-export function walls({ paint, facade, snow = 0, litShare = 0.05, lamp = [2.4, 1.35, 0.55], roof = [0.12, 0.11, 0.1], extra = "", boxes = false, light = "", head = "", uniforms = {} }) {
+export function walls({ paint, facade, snow = 0, litShare = 0.05, lamp = [2.4, 1.35, 0.55], roof = [0.12, 0.11, 0.1], extra = "", boxes = false, light = "", head = "", cap = "", uniforms = {} }) {
   const m = new T.MeshLambertMaterial({ color: 0xffffff });
   return dress(m, {
-    key: "walls" + extra.length + boxes,
+    key: "walls" + extra.length + boxes + cap.length,
     light,
     uniforms: {
       ...uniforms,
@@ -177,6 +177,7 @@ export function walls({ paint, facade, snow = 0, litShare = 0.05, lamp = [2.4, 1
         vec3 metal = vec3(${roof.map((c) => c.toFixed(3)).join(",")}) * (0.7 + 0.6 * fract(vAux.z * 13.0));
         float cover = snow * ss(0.30, 0.44, n + 0.22 * vFlat.z - 0.08 + 0.1 * fract(vAux.z * 29.0));
         c = mix(metal, vec3(0.74, 0.77, 0.82), cover);
+        ${cap}
       }
       diffuseColor.rgb = c;`,
     glow: /* glsl */ `
