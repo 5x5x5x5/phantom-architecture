@@ -47,6 +47,12 @@ The outside follows the one bird's-eye view that Soane published. He gives no di
 
 There is no drawing of the inside. For the rotunda we have Soane's word that the dome was "similar to that of the Pantheon", and have drawn the Pantheon. For the second dome we have his sentence about hidden light and a machine for the planets. The machine is ours, after the orreries of the time. So are the great houses along the park.
 
+## Città Nuova
+
+The first house, its lift tower, the girder and the four levels of street are after the best known of the 1914 sheets, at the size this catalog has guessed from the storeys. Sant'Elia names no site. We have put it among the tiled roofs of Milan, which are ours, on no particular street.
+
+He never drew the district. The flight repeats the one sheet along both sides of a railway, to show what the drawings leave out. The power station joins features from several of his sheets.
+
 ## Tatlin's tower
 
 The two spirals, the leaning mast and the four rooms are measured from the elevations Punin published in 1920. The rooms turn at the rates he gives for three of them; the hourly rate of the fourth is what is usually said. Tatlin's drawings fix no site. The tower is generally supposed to have been meant for the Neva, and it stands across the river here on that supposition.
