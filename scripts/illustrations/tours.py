@@ -23,6 +23,14 @@ def _babel(rec) -> dict:
     return {"steps": n, "turns": visions.TURNS, "ramp": [[round(r, 2), round(z, 2)] for r, z in ramp]}
 
 
+def _sforzinda(rec) -> dict:
+    return {
+        "star": [[round(v, 1) for v in p] for p in visions._star(rec.assumed["diameter"] / 2)],
+        "blocks": [[round(v, 2) for v in b] for b in visions._blocks(rec)],
+        "house": visions._place(rec),
+    }
+
+
 def _tatlin(rec) -> dict:
     return {
         "lean": revolution.LEAN,
@@ -56,7 +64,13 @@ def _mile(rec) -> dict:
 
 
 # The rest fly the catalog's own model, which has the dimensions in it.
-SHAPES = {"babel": _babel, "tatlin": _tatlin, "newton-cenotaph": _newton, "mile-high": _mile}
+SHAPES = {
+    "babel": _babel,
+    "sforzinda": _sforzinda,
+    "newton-cenotaph": _newton,
+    "tatlin": _tatlin,
+    "mile-high": _mile,
+}
 
 
 def facts() -> dict:

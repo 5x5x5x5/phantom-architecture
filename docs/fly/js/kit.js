@@ -92,6 +92,8 @@ export function wires(json, b, wide, keep = () => true) {
 
 /** Given as `aux`, it keeps windows off a face. */
 export const BARE = [0, 0, -1, 0];
+/** Given as `aux`, it makes a face glow at night. */
+export const LAMP = [0, 0, -2, 0];
 /** The same colour, lighter or darker. */
 export const shade = (c, k) => c.map((x) => x * k);
 
@@ -154,7 +156,7 @@ export function stuff({ key = "", course, window: w, lit = 0.35, lamp = [2.4, 1.
           vec3 sk = skyAt(rr) * 0.85 + directLight.color * 0.0;
           outgoingLight = mix(outgoingLight, sk, clamp(shine * (fr + ${num(gloss * 0.18)}), 0.0, 1.0));
         } }
-      outgoingLight += ${vec(lamp)} * lit * uNight;
+      outgoingLight += ${vec(lamp)} * (lit + 0.55 * step(vAux.z, -1.5)) * uNight;
       ${glow}`.replace(" + directLight.color * 0.0", ""),
   });
   m.userData.lit = share;
@@ -178,10 +180,13 @@ export const LAND = {
   flags: /* glsl */ `vec3 flags(vec2 w, float px, float size){ vec2 g = w / size; float t = hash1(floor(g)); vec2 f = abs(fract(g) - 0.5) * size; float j = clamp((max(f.x, f.y) - size * 0.5 + 0.02) / max(px, 1e-3) + 0.5, 0.0, 1.0) * ss(size * 0.8, size * 0.25, px); return vec3(0.36, 0.335, 0.29) * (0.86 + 0.2 * mix(t, 0.5, ss(size * 0.3, size, px)) + 0.16 * (fbm(w * 0.08) - 0.5)) * (1.0 - 0.45 * j); }`,
   earth: /* glsl */ `vec3 earth(vec2 w, float px, float d){ float n = fbm(w * 0.05), m = fbm(w * 0.6 + 9.0); return mix(vec3(0.27, 0.205, 0.135), vec3(0.42, 0.335, 0.225), n * 0.7 + m * 0.4 - 0.05); }`,
   fields: /* glsl */ `vec3 fields(vec2 w, float px, float d){
-    vec2 q = w + 60.0 * vec2(vnoise(w * 0.0031), vnoise(w * 0.0031 + 9.0)); vec2 g = q / vec2(210.0, 340.0); g.y += 0.37 * floor(g.x); vec2 id = floor(g), f = fract(g); float k = hash1(id + 2.0);
-    vec3 c = k < 0.3 ? vec3(0.13, 0.17, 0.05) : k < 0.55 ? vec3(0.33, 0.28, 0.12) : k < 0.75 ? vec3(0.21, 0.155, 0.10) : k < 0.9 ? vec3(0.20, 0.21, 0.08) : vec3(0.40, 0.35, 0.17);
-    float rows = 0.5 + 0.5 * sin((k > 0.5 ? q.x : q.y) * 1.7); c *= 0.88 + 0.24 * mix(rows, 0.5, ss(0.4, 1.6, px)) * step(0.3, k) + 0.24 * fbm(w * 0.03);
-    vec2 e = min(f, 1.0 - f) * vec2(210.0, 340.0); float hedge = 1.0 - ss(1.6, 3.2 + px, min(e.x, e.y) + 1.6 * vnoise(w * 0.4)); return mix(c, vec3(0.065, 0.085, 0.03), hedge * 0.9 * ss(14.0, 4.0, px)); }`,
+    float wide = fbm(w * 0.00052 + 3.0), size = wide > 0.47 ? 1.0 : 1.9;
+    vec2 q = w + 90.0 * vec2(vnoise(w * 0.0023), vnoise(w * 0.0023 + 9.0)); vec2 cell = vec2(150.0, 260.0) * size; vec2 g = q / cell; g.y += 0.37 * floor(g.x); vec2 id = floor(g), f = fract(g); float k = hash1(id + 2.0), k2 = hash1(id + 5.0);
+    vec3 c = k < 0.42 ? mix(vec3(0.12, 0.155, 0.05), vec3(0.17, 0.19, 0.07), k2) : k < 0.72 ? mix(vec3(0.29, 0.255, 0.115), vec3(0.22, 0.215, 0.09), k2) : k < 0.88 ? mix(vec3(0.205, 0.165, 0.105), vec3(0.17, 0.15, 0.09), k2) : vec3(0.33, 0.29, 0.14);
+    c = mix(c, vec3(0.185, 0.185, 0.082), 0.35 + 0.35 * ss(1500.0, 7000.0, d)) * (0.8 + 0.5 * wide);
+    float rows = 0.5 + 0.5 * sin((k > 0.5 ? q.x : q.y) * 1.7); c *= 0.9 + 0.2 * mix(rows, 0.5, ss(0.4, 1.6, px)) * step(0.42, k) + 0.22 * (fbm(w * 0.03) - 0.2);
+    vec2 e = min(f, 1.0 - f) * cell; float hedge = 1.0 - ss(1.6, 3.4 + px, min(e.x, e.y) + 1.6 * vnoise(w * 0.4)); c = mix(c, vec3(0.065, 0.085, 0.03), hedge * 0.9 * ss(16.0, 4.0, px));
+    float wood = ss(0.56, 0.585, fbm(w * 0.0016 + 11.0) + 0.02 * vnoise(w * 0.03)); return mix(c, vec3(0.052, 0.074, 0.028) * (0.7 + 0.7 * vnoise(w * 0.11)), wood * ss(300.0, 900.0, d)); }`,
 };
 
 /** A level sheet out to the horizon. `color` is GLSL that sets `c` from `w`, `px` and `d`. */
@@ -321,17 +326,17 @@ export function traffic(geometry, list, { shade = null, bob = 0, gloss = 0, glow
 export function person(era = "plain") {
   const b = new Builder();
   b.color = [1, 1, 1];
-  if (era === "robe") b.lathe([[0.3, 0], [0.26, 0.5], [0.19, 1.0], [0.24, 1.3], [0.08, 1.45]], [0, 0, 0], 8);
+  if (era === "robe") b.lathe([[0.3, 0], [0.26, 0.5], [0.19, 1.0], [0.24, 1.3], [0.08, 1.45]], [0, 0, 0], 6);
   else {
-    b.lathe([[0.24, era === "hat" ? 0.45 : 0.82], [0.21, 1.0], [0.25, 1.36], [0.09, 1.47]], [0, 0, 0], 8);
+    b.lathe([[0.24, era === "hat" ? 0.45 : 0.82], [0.21, 1.0], [0.25, 1.36], [0.09, 1.47]], [0, 0, 0], 6);
     b.color = [0.075, 0.075, 0.085];
-    for (const y of [-0.1, 0.1]) b.lathe([[0.075, 0], [0.1, 0.86]], [0, y, 0], 5);
+    for (const y of [-0.1, 0.1]) b.lathe([[0.075, 0], [0.1, 0.86]], [0, y, 0], 4);
   }
   b.color = [0.55, 0.38, 0.28];
-  b.lathe([[0, -0.15], [0.115, -0.02], [0.1, 0.1], [0, 0.15]], [0.02, 0, 1.6], 7);
+  b.lathe([[0, -0.15], [0.12, 0.0], [0, 0.15]], [0.02, 0, 1.6], 6);
   b.color = [0.09, 0.075, 0.065];
-  if (era === "hat") b.lathe([[0.21, 0], [0.12, 0.02], [0.11, 0.15], [0, 0.16]], [0, 0, 1.69], 8);
-  else b.lathe([[0.125, -0.07], [0.1, 0.09], [0, 0.13]], [-0.02, 0, 1.65], 7);
+  if (era === "hat") b.lathe([[0.21, 0], [0.12, 0.02], [0.11, 0.15], [0, 0.16]], [0, 0, 1.69], 6);
+  else b.lathe([[0.125, -0.07], [0.1, 0.09], [0, 0.13]], [-0.02, 0, 1.65], 5);
   return b.geometry();
 }
 
@@ -358,14 +363,15 @@ export function strollers(n, spot, { seed = 1, era = "plain", tones = DRESS.dark
 }
 
 /** A tree one metre high, in one of a few habits. White is leaves. */
-export function tree(kind = "round", seed = 4) {
+export function tree(kind = "round", seed = 4, fine = false) {
   const b = new Builder();
   const rnd = dice(seed);
   b.color = [0.17, 0.125, 0.09];
   b.tube([[0, 0, 0], [0.01, 0, 0.5]], kind === "round" ? 0.032 : 0.02, 5);
   b.color = [1, 1, 1];
-  const lump = (x, y, z, r, h = r) => b.lathe([[0, -1], [0.62, -0.72], [0.98, -0.1], [0.72, 0.62], [0, 1]].map(([a, u]) => [a * r * rnd(0.9, 1.1), u * h]), [x, y, z], 7);
-  if (kind === "round") for (const [x, y, z, r] of [[0, 0, 0.68, 0.32], [0.18, 0.1, 0.52, 0.23], [-0.17, 0.09, 0.56, 0.23], [0.02, -0.19, 0.53, 0.23], [-0.05, 0.12, 0.8, 0.19]]) lump(x, y, z, r);
+  const lump = (x, y, z, r, h = r) => b.lathe((fine ? [[0, -1], [0.62, -0.72], [0.98, -0.1], [0.72, 0.62], [0, 1]] : [[0, -1], [0.9, -0.42], [0.86, 0.36], [0, 1]]).map(([a, u]) => [a * r * rnd(0.9, 1.1), u * h]), [x, y, z], fine ? 7 : 6);
+  if (kind === "round" && fine) for (const [x, y, z, r] of [[0, 0, 0.68, 0.32], [0.18, 0.1, 0.52, 0.23], [-0.17, 0.09, 0.56, 0.23], [0.02, -0.19, 0.53, 0.23], [-0.05, 0.12, 0.8, 0.19]]) lump(x, y, z, r);
+  else if (kind === "round") for (const [x, y, z, r] of [[0.03, 0.02, 0.69, 0.33], [0.15, -0.1, 0.51, 0.27], [-0.17, 0.07, 0.54, 0.26]]) lump(x, y, z, r);
   else if (kind === "poplar") for (const [z, r, h] of [[0.3, 0.08, 0.2], [0.52, 0.1, 0.3], [0.74, 0.075, 0.26]]) lump(rnd(-0.01, 0.01), 0, z, r, h);
   else if (kind === "cypress") b.lathe([[0.02, 0.04], [0.09, 0.12], [0.105, 0.32], [0.065, 0.7], [0, 1]], [0, 0, 0], 8);
   else for (const [z, r, h] of [[0.36, 0.2, 0.3], [0.56, 0.155, 0.27], [0.78, 0.1, 0.22]]) b.lathe([[r, -h * 0.35], [r * 0.55, 0], [0, h]], [0, 0, z], 8); // a fir
@@ -375,10 +381,10 @@ export function tree(kind = "round", seed = 4) {
 const LEAF = [[0.085, 0.125, 0.035], [0.115, 0.150, 0.045], [0.14, 0.165, 0.055], [0.075, 0.105, 0.04]];
 
 /** Trees at [x, y, height, z], coloured from a few greens or the given ones. */
-export function trees(list, { kind = "round", tones = LEAF, seed = 9, snow = "0.0", uniforms = {} } = {}) {
+export function trees(list, { kind = "round", tones = LEAF, seed = 9, snow = "0.0", uniforms = {}, fine = false } = {}) {
   const rnd = dice(seed);
   const leaf = stuff({ key: `leaf${kind}`, rough: 0.55, grain: 3.2, snow, uniforms, color: "c *= 0.62 + 0.5 * ss(-0.7, 0.9, N.z);" });
-  const m = flock(tree(kind, seed), leaf, list.map(([x, y, h, z = 0]) => [x, y, z, rnd(0, TAU), h * rnd(0.85, 1.12), h]), () => tones[Math.floor(rnd() * tones.length)].map((c) => c * rnd(0.85, 1.15)));
+  const m = flock(tree(kind, seed, fine), leaf, list.map(([x, y, h, z = 0]) => [x, y, z, rnd(0, TAU), h * rnd(0.85, 1.12), h]), () => tones[Math.floor(rnd() * tones.length)].map((c) => c * rnd(0.85, 1.15)));
   return m;
 }
 
@@ -524,6 +530,86 @@ export function houses(b, list, { pitch = 0.9, chimney = [0.24, 0.12, 0.09] } = 
     }
   }
   return b;
+}
+
+/** A bay of wall with an arch through it. `at(u, v, in)` places a point: u along and v up,
+ *  in metres. Behind the arch is a second wall, `deep` metres in, with a `pair` of smaller
+ *  arches, or nothing but the colour `behind`. */
+export function arcade(b, at, wide, tall, { half = wide * 0.32, foot = 0, crown = tall * 0.8, deep = 2, pair = true, tone, back = 4, behind = null, open = false, dark = [0.035, 0.028, 0.022], mark, edge = [0, 0.33, 0.67, 1] }) {
+  const arc = (x, h, f, c, n) => {
+    const spring = Math.max(c - h, f + 0.4);
+    return [[x - h, f], [x + h, f], ...Array.from({ length: n + 1 }, (_, i) => [x + h * Math.cos((Math.PI * i) / n), spring + (c - spring) * Math.sin((Math.PI * i) / n)])];
+  };
+  const out = (o) => unit(sub(at(wide / 2, tall / 2, o), at(wide / 2, tall / 2, o + 1)));
+  const n = out(0);
+  const mid = wide / 2;
+  const big = arc(mid, half, foot, crown, 8);
+  b.color = tone;
+  b.flat([...edge.map((k) => [k * wide, 0]), ...[...edge].reverse().map((k) => [k * wide, tall])], [big], ([u, v]) => at(u, v, 0), n);
+  const reveal = (ring, from, to) => ring.forEach((p, i) => {
+    const q = ring[(i + 1) % ring.length];
+    b.quad(at(...p, from), at(...q, from), at(...q, to), at(...p, to));
+  });
+  reveal(big, 0, deep);
+  if (open) return;
+  if (behind) {
+    b.color = behind;
+    b.flat(big, [], ([u, v]) => at(u, v, deep), n, mark ? () => mark : undefined);
+    return;
+  }
+  const small = pair ? [-1, 1].map((s) => arc(mid + s * half * 0.48, half * 0.34, foot + 0.5, foot + (crown - foot) * 0.68, 5)) : [];
+  b.color = shade(tone, 0.92);
+  b.flat(big, small, ([u, v]) => at(u, v, deep), n);
+  for (const r of small) reveal(r, deep, deep + 1);
+  if (pair) {
+    b.color = dark;
+    b.flat(big, [], ([u, v]) => at(u, v, deep + back * 0.4), n);
+  }
+}
+
+/** An oblong building of arcaded storeys under a low hipped roof. */
+export function hall(b, [x, y, z], [dx, dy], storeys, turn = 0, { bay = 6, tone, roof = [0.30, 0.13, 0.075], rise = 0.16, court = null, behind = [0.05, 0.042, 0.035], mark, half, cornice = 0.7, crown } = {}) {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  const put = (u, w, h) => [x + u * c - w * s, y + u * s + w * c, z + h];
+  const total = storeys.reduce((a, h) => a + h, 0);
+  const sides = (a, d, inward) => [[-a, -d, 1, 0, 2 * a], [a, -d, 0, 1, 2 * d], [a, d, -1, 0, 2 * a], [-a, d, 0, -1, 2 * d]].forEach(([u0, w0, ex, ey, L]) => {
+    const n = Math.max(1, Math.round(L / bay));
+    let at0 = 0;
+    for (const h of storeys) {
+      for (let i = 0; i < n; i++) {
+        const from = at0;
+        const at = inward
+          ? (u, v, deep) => put(u0 + ex * (L - (i * L) / n - u) + ey * deep, w0 + ey * (L - (i * L) / n - u) - ex * deep, from + v)
+          : (u, v, deep) => put(u0 + ex * ((i * L) / n + u) - ey * deep, w0 + ey * ((i * L) / n + u) + ex * deep, from + v);
+        arcade(b, at, L / n, h, { tone, half: half ?? (L / n) * 0.33, foot: from ? 0.9 : 0, crown: h * (crown ?? 0.82), deep: 1.1, behind, mark, edge: [0, 1] });
+      }
+      at0 += h;
+      b.color = shade(tone, 1.06);
+      const o = inward ? -cornice / 2 : cornice / 2;
+      b.beam(put(u0 - ex * o + ey * o, w0 - ey * o - ex * o, at0 - 0.3), put(u0 + ex * (L + o) + ey * o, w0 + ey * (L + o) - ex * o, at0 - 0.3), 0.9, cornice);
+    }
+  });
+  const [a, d] = [dx / 2, dy / 2];
+  sides(a, d, false);
+  b.color = roof;
+  const slope = (o, i, zi) => { // one ring of roof from an outer oblong to an inner one
+    const [p, q] = [o, i].map(([l, w], k) => [[-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => put(u, v, k ? zi : total)));
+    for (let k = 0; k < 4; k++) b.quad(p[k], p[(k + 1) % 4], q[(k + 1) % 4], q[k], Array(4).fill(BARE));
+  };
+  const eave = [a + 0.9, d + 0.9];
+  if (court) {
+    const [ca, cd] = [court[0] / 2, court[1] / 2];
+    sides(ca, cd, true);
+    const mid = [(a + ca) / 2, (d + cd) / 2];
+    const up = total + Math.min(a - ca, d - cd) * rise;
+    slope(eave, mid, up);
+    const [p, q] = [mid, [ca - 0.6, cd - 0.6]].map(([l, w], k) => [[-l, -w], [l, -w], [l, w], [-l, w]].map(([u, v]) => put(u, v, k ? total : up)));
+    for (let k = 0; k < 4; k++) b.quad(p[k], p[(k + 1) % 4], q[(k + 1) % 4], q[k], Array(4).fill(BARE));
+  } else {
+    const l = Math.min(a, d) * 0.98;
+    slope(eave, [a - l + 0.02, d - l + 0.02], total + l * rise * 2);
+  }
+  return total;
 }
 
 /** Soft white stuff: cloud, smoke, steam. Each is [x, y, z, size, strength]; with `rise`

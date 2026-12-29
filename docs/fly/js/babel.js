@@ -1,8 +1,8 @@
 // The Tower of Babel, after Bruegel's panel in Vienna.
 
-import { Builder, TAU, add, dice, mul, sub, unit } from "./build.js";
+import { Builder, TAU, dice } from "./build.js";
 import { Air } from "./air.js";
-import { BARE, DRESS, T, Works, boat, flight, ground, houses, noise, person, puffs, ramp, shade, smooth, stuff, traffic, trees } from "./kit.js";
+import { BARE, DRESS, T, Works, arcade, boat, flight, ground, houses, noise, person, puffs, ramp, shade, smooth, stuff, traffic, trees } from "./kit.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -21,34 +21,6 @@ const STONE = [0.60, 0.52, 0.40];
 const BRICK = [0.41, 0.19, 0.115];
 const DARK = [0.035, 0.028, 0.022];
 const WOOD = [0.24, 0.16, 0.095];
-
-/** A wall with an arch through it. `at(u, v, in)` places a point: u along and v up in metres. */
-function arcade(b, at, wide, tall, { half, foot = 0, crown, deep = 2, pair = true, tone, back = 4 }) {
-  const arc = (x, h, f, c, n) => {
-    const spring = Math.max(c - h, f + 0.4);
-    return [[x - h, f], [x + h, f], ...Array.from({ length: n + 1 }, (_, i) => [x + h * Math.cos((Math.PI * i) / n), spring + (c - spring) * Math.sin((Math.PI * i) / n)])];
-  };
-  const out = (o) => unit(sub(at(wide / 2, tall / 2, o), at(wide / 2, tall / 2, o + 1)));
-  const n = out(0);
-  const mid = wide / 2;
-  const edge = [0, 0.33, 0.67, 1];
-  const big = arc(mid, half, foot, crown, 8);
-  b.color = tone;
-  b.flat([...edge.map((k) => [k * wide, 0]), ...[...edge].reverse().map((k) => [k * wide, tall])], [big], ([u, v]) => at(u, v, 0), n);
-  const reveal = (ring, from, to) => ring.forEach((p, i) => {
-    const q = ring[(i + 1) % ring.length];
-    b.quad(at(...p, from), at(...q, from), at(...q, to), at(...p, to));
-  });
-  reveal(big, 0, deep);
-  const small = pair ? [-1, 1].map((s) => arc(mid + s * half * 0.48, half * 0.34, foot + 0.5, foot + (crown - foot) * 0.68, 5)) : [];
-  b.color = shade(tone, 0.92);
-  b.flat(big, small, ([u, v]) => at(u, v, deep), n);
-  for (const r of small) reveal(r, deep, deep + 1);
-  if (pair) {
-    b.color = DARK;
-    b.flat(big, [], ([u, v]) => at(u, v, deep + back * 0.4), n);
-  }
-}
 
 /** A treadwheel crane: a mast and a jib with two men walking in the drum. */
 function crane(b, [x, y, z], turn, k = 1) {

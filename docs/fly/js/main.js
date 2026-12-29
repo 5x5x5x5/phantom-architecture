@@ -7,6 +7,7 @@ import { Stage, smooth } from "./stage.js";
 // In catalog order. "model:x" is the catalog's own model of x.
 const FLIGHTS = {
   babel: { file: "./babel.js", need: [], minutes: "2 min" },
+  sforzinda: { file: "./sforzinda.js", need: [], minutes: "1½ min" },
   "newton-cenotaph": { file: "./newton.js", need: ["stars.json"], minutes: "2 min" },
   tatlin: { file: "./tatlin.js", need: ["petrograd.json"], minutes: "2 min" },
   "mile-high": { file: "./mile.js", need: ["chicago.json"], minutes: "2½ min" },

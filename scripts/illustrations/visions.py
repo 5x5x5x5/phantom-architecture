@@ -188,6 +188,42 @@ def _within(p: P2, r: float) -> bool:
     return max(abs(x), abs(y)) < a or max(abs(u), abs(v)) < a
 
 
+def _blocks(rec: Record) -> list[tuple[float, ...]]:
+    """The blocks between the streets: two radii, two bearings in degrees, a height."""
+    r, br = rec.assumed["diameter"] / 2, rec.assumed["braccio"]
+    main, ring_road = 20 * br, 0.57 * r
+    rnd = random.Random(1464)
+    hx, hy = _place(rec)
+    out = []
+    q = 330.0
+    while q < r:
+        deep = 118 + 0.018 * q
+        if abs(q + deep / 2 - ring_road) < 80:
+            q += deep
+            continue
+        for i in range(16):
+            a0, a1 = 22.5 * i, 22.5 * (i + 1)
+            margin = math.degrees((main + 14) / q)
+            wide = math.radians(a1 - a0 - 2 * margin) * q
+            if wide < 50:
+                continue
+            n = max(1, round(wide / 190))
+            for j in range(n):
+                gap = math.degrees(14 / q)
+                b0 = a0 + margin + (a1 - a0 - 2 * margin) * j / n + gap * (j > 0)
+                b1 = a0 + margin + (a1 - a0 - 2 * margin) * (j + 1) / n - gap * (j < n - 1)
+                q1 = q + deep - 24
+                plan = [(rr * math.cos(math.radians(b)), rr * math.sin(math.radians(b)))
+                        for rr, b in ((q, b0), (q1, b0), (q1, b1), (q, b1))]  # fmt: skip
+                if all(_within(p, r - 260 * br) for p in plan) and rnd.random() < 0.96:
+                    high = rnd.uniform(11, 18)
+                    x, y = (sum(p[k] for p in plan) / 4 for k in (0, 1))
+                    if math.hypot(x - hx, y - hy) > 150:  # room for the House of Virtue and Vice
+                        out.append((q, q1, b0, b1, high))
+        q += deep
+    return out
+
+
 @model("sforzinda")
 def sforzinda(rec: Record) -> Model:
     m = Model()
@@ -203,7 +239,7 @@ def sforzinda(rec: Record) -> Model:
         else:
             m.box((x * 0.99, y * 0.99), 30 * br * 3, 30 * br * 3, 0, 40, 22.5 * i)
     # sixteen streets, each broken by a small square halfway
-    main, small = 40 * br, 20 * br
+    main = 20 * br  # half the width: 40 braccia, with a walk under arches on each side
     ring_road = 0.57 * r
     for i in range(16):
         a = math.radians(22.5 * i)
@@ -220,31 +256,10 @@ def sforzinda(rec: Record) -> Model:
             m.box(c, 90, 44, 0, 30, 22.5 * i)
             m.revolve([(20, 30), (20, 44), (12, 56), (0, 62)], c, 10)
         else:
-            m.line([*lift(rect((q * ca, q * sa), 190, 110, 22.5 * i), 0, close=True)], "e")
-    # the blocks between them
-    rnd = random.Random(1464)
-    q = 330.0
-    while q < r:
-        deep = 118 + 0.018 * q
-        if abs(q + deep / 2 - ring_road) < 125:
-            q += deep
-            continue
-        for i in range(16):
-            a0, a1 = 22.5 * i, 22.5 * (i + 1)
-            margin = math.degrees((main + 26) / q)
-            wide = math.radians(a1 - a0 - 2 * margin) * q
-            if wide < 50:
-                continue
-            n = max(1, round(wide / 190))
-            for j in range(n):
-                gap = math.degrees(14 / q)
-                b0 = a0 + margin + (a1 - a0 - 2 * margin) * j / n + gap * (j > 0)
-                b1 = a0 + margin + (a1 - a0 - 2 * margin) * (j + 1) / n - gap * (j < n - 1)
-                plan = [(rr * math.cos(math.radians(b)), rr * math.sin(math.radians(b)))
-                        for rr, b in ((q, b0), (q + deep - 24, b0), (q + deep - 24, b1), (q, b1))]  # fmt: skip
-                if all(_within(p, r - 260 * br) for p in plan) and rnd.random() < 0.96:
-                    m.prism(plan, 0, rnd.uniform(11, 18), style="f")
-        q += deep
+            m.line([*lift(rect((q * ca, q * sa), 160 * br, 80 * br, 22.5 * i), 0, close=True)], "e")
+    for q0, q1, b0, b1, high in _blocks(rec):
+        m.prism([(rr * math.cos(math.radians(b)), rr * math.sin(math.radians(b)))
+                 for rr, b in ((q0, b0), (q1, b0), (q1, b1), (q0, b1))], 0, high, style="f")  # fmt: skip
     # the piazza: cathedral at the east end, palace at the west, a tower between
     m.line(lift(rect((0, 0), 300 * br, 150 * br), 0, close=True), "e")
     m.box((150 * br + 60, 0), 110, 62, 0, 34)

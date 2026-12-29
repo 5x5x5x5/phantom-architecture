@@ -17,6 +17,12 @@ The arrangement is Bruegel's: the ramp, the arcades set square to it, the red co
 
 He painted one side. The back is a continuation of the front, and the inside of each arch is a guess. The stretch that shows the tower going up is our own story. The panel shows only one moment, and nothing says in what order the parts were built. The town is made of plain gabled houses and is not Antwerp's plan.
 
+## Sforzinda
+
+The star, the moat, the sixteen streets, the squares halfway along them and the piazza follow the figures in Filarete's second and sixth books. So do the waterways between arcaded walks. The height and the ten storeys of the House of Virtue and Vice come from the eighteenth book.
+
+He names the kinds of building that belong in each place and seldom describes them. The houses, the arcades and the cathedral are ours, and so is the valley. The city is shown rising in ten seconds. In the book it takes rather longer, and he counts the labourers.
+
 ## Newton's cenotaph
 
 The sphere, its terraces, the tunnel, the stair and the tomb follow Boullée's plan and sections, and the size comes from the figures he drew beside them. He put it nowhere in particular, so it stands on a plain.
