@@ -1,0 +1,43 @@
+part = 2
+order = 1
+name = "Cenotaph for Newton"
+short = "Cenotaph for Newton"
+year = 1784
+by = "Étienne-Louis Boullée"
+latitude = 48.9
+chip = "unbuilt — ink drawings and a written description"
+caption = "The sphere in its two drums, with the tunnel mouth at the lowest point"
+form = "Proportions are measured from Boullée's elevation and sections. The size is inferred from the figures he drew."
+
+[header]
+Architect = "Étienne-Louis Boullée (1728–1799)"
+Designed = "1784"
+"Intended site" = "None named"
+"Height / scale" = "A sphere about {diameter} m across, judged from the figures; Boullée wrote down no dimension"
+
+[size]
+
+[assumed]
+diameter = 150
+
+[captions]
+section = "Section by day: holes in the vault are the stars, and the tomb lies at the bottom of the sphere"
+
+[[sources]]
+text = "Patricia Ricci, \"Lux ex Tenebris: Etienne-Louis Boullée's Cenotaph for Sir Isaac Newton\", *Culture and Cosmos* 8 (2004), 355–370."
+url = "https://www.cultureandcosmos.org/pdfs/8/Vol_8_Ricci_Lux_ex_Tenebris.pdf"
+
+[[sources]]
+text = "Bibliothèque nationale de France, Boullée, *Cénotaphe de Newton*, section by day."
+url = "https://catalogue.bnf.fr/ark:/12148/cb45191199m"
+
+[[sources]]
+text = "Bibliothèque nationale de France, *Architecture funéraire: Étienne-Louis Boullée*, with the text of the address to Newton."
+url = "https://essentiels.bnf.fr/fr/album/9ccd5231-beae-4d4e-8092-13eb40e0f73c-architecture-funeraire-etienne-louis-boullee"
+
+[[sources]]
+text = "Helen Rosenau, *Boullée and Visionary Architecture*, London, 1976, with the *Essai sur l'art* in translation."
+
+[model]
+cut = [1, 0, 0, 0]
+view = [0, 12]

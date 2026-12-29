@@ -1,0 +1,32 @@
+part = 8
+order = 1
+name = "Mega-City Pyramid (TRY 2004)"
+short = "Mega-City Pyramid"
+year = 1992
+by = "Shimizu Corporation"
+latitude = 35.5
+chip = "unbuilt — a contractor's study"
+caption = "Eight layers of open frame, with towers hung inside it. The Great Pyramid stands at the left"
+form = "The frame is exact geometry from the published height and layers. The towers are placed after photographs of Shimizu's model."
+
+[header]
+Designer = "Shimizu Corporation, Tokyo, with Dante Bini and David Dimitric"
+Published = "1992"
+"Intended site" = "Tokyo Bay"
+"Height / scale" = "{height:,} m high on a base {base:,} m square"
+
+[size]
+height = 2004
+base = 2834
+
+[[sources]]
+text = "Kenichi Sugizaki, \"Mega-City Pyramid TRY2004\", *Structural Engineering International* 2.4 (1992), 287–289."
+url = "https://doi.org/10.2749/101686692780608354"
+
+[[sources]]
+text = "\"Dream Projects: Mega-Pyramid Solves Urban Congestion\", *Engineering News-Record*, 2014."
+url = "https://www.enr.com/articles/392-dream-projects-mega-pyramid-solves-urban-congestion"
+
+[[sources]]
+text = "\"Dante Bini and the Moon\", *Domus*, 25 July 2019."
+url = "https://www.domusweb.it/en/architecture/gallery/2019/07/25/dante-bini-and-the-moon.html"

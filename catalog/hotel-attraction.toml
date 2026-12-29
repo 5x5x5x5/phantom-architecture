@@ -1,0 +1,36 @@
+part = 3
+order = 2
+name = "Hotel Attraction"
+short = "Hotel Attraction"
+year = 1908
+by = "attributed to Gaudí"
+latitude = 40.7
+chip = "unbuilt — attribution disputed"
+caption = "The hotel beside the Singer Tower, the tallest building in the world when it was finished in 1908"
+form = "Assembled from Joan Matamala's section and exterior view. The drawings do not agree with one another in detail."
+
+[header]
+Architect = "Attributed to Antoni Gaudí (1852–1926); known through the sculptor Joan Matamala (1893–1977)"
+Designed = "1908, by Matamala's account of 1956"
+"Intended site" = "New York; lower Manhattan by later convention"
+"Height / scale" = "{height} m by the usual figure, on a plan {width} by {length} m. Labels on one drawing give 1,016 ft (310 m)"
+
+[size]
+height = 360
+width = 115
+length = 140
+
+[[sources]]
+text = "Luis Gueilburt, *El Hotel Attraction de New York, un proyecto inventado y atribuido a Gaudí*, 2011: the case against."
+url = "https://gaudiclub.wordpress.com/2011/02/08/el-hotel-attraction-de-new-york-un-proyecto-inventado-y-atribuido-a-gaudi/"
+
+[[sources]]
+text = "Àlex Milian, *El Temps* 973 (February 2003), 67, with the dimensions and the arrangement of the floors."
+url = "https://www.eltemps.cat/documents/el-temps_2003_02_0973_0067.pdf"
+
+[[sources]]
+text = "Josep M. Montaner and Pedro Azara, *Hotel Attraction: una catedral laica. El rascacielos de Gaudí en New York*, Edicions UPC, 2003."
+
+[[sources]]
+text = "Arnau Luque-Sala and Federico Luis del Blanco García, \"A Virtual Reconstruction of Gaudí's Skyscraper Hotel Attraction Using Physics-Based Simulation\", *Nexus Network Journal* 25 (2023), 795–816."
+url = "https://doi.org/10.1007/s00004-023-00655-x"

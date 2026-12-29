@@ -1,0 +1,40 @@
+part = 7
+order = 2
+name = "A Plan for Tokyo Bay"
+short = "Plan for Tokyo Bay"
+year = 1960
+by = "Kenzo Tange"
+latitude = 35.6
+chip = "unbuilt — presented on television"
+caption = "One branch road with its housing, and one link of the axis with its offices"
+form = "Units, cores and spans follow the dimensioned plates of 1961. Their arrangement is one sample out of many."
+
+[header]
+Architect = "Kenzo Tange (1913–2005) and his laboratory at the University of Tokyo"
+Designed = "1960; made public 1 January 1961"
+"Intended site" = "Tokyo Bay, from the city centre towards Kisarazu"
+"Height / scale" = "About 18 km across the water; housing units up to {height:.0f} m high and {width:.0f} m wide"
+
+[size]
+height = 138.35
+width = 362.2
+small_height = 85.3
+small_width = 276.7
+core = 32.66
+pitch = 203.67
+
+[[sources]]
+text = "Kenzo Tange Team, \"A Plan for Tokyo, 1960\", *The Japan Architect*, April 1961, 8–38."
+url = "https://architecture-history.org/library/AJ/A%20PLAN%20FOR%20TOKYO,%201960.pdf"
+
+[[sources]]
+text = "Hyunjung Cho, \"Kenzo Tange's A Plan for Tokyo, 1960: a plan for urban mobility\", *arq* 22.2 (2018), 139–150."
+url = "https://www.cambridge.org/core/journals/arq-architectural-research-quarterly/article/kenzo-tanges-a-plan-for-tokyo-1960-a-plan-for-urban-mobility/B9996CDB224A31FF44B845A9C5002238"
+
+[[sources]]
+text = "Zhongjie Lin, \"City on the Move\", *Proceedings of the 96th ACSA Annual Meeting*."
+url = "https://www.acsa-arch.org/proceedings/Annual%20Meeting%20Proceedings/ACSA.AM.96/ACSA.AM.96.52.pdf"
+
+[[sources]]
+text = "Harvard GSD, Urban Design Case Study Archive, *Plan for Tokyo Bay*."
+url = "https://udcsa.gsd.harvard.edu/projects/64"

@@ -1,243 +1,225 @@
-"""Part VI — monuments of power."""
+"""Part VI. Monuments of power."""
 
 from __future__ import annotations
 
 import math
+import random
 
-from .kit import (
-    EIFFEL,
-    FAINT,
-    INK,
-    PAPER,
-    ST_PETERS,
-    Pt,
-    arc,
-    circle,
-    dim_v,
-    ground,
-    hatch,
-    line,
-    note,
-    path,
-    poly,
-    rect,
-    reference,
-    text,
-    tone,
-    write,
-)  # fmt: skip
+from records import Record
 
-LIBERTY: list[Pt] = [
-    (0, 11), (5, 11), (5, 8), (22, 8), (22, 6.5), (46, 5.5), (47, 3.8),
-    (74, 3.8), (79, 2), (86, 2), (86, 0.9), (93, 0.3),
-]  # fmt: skip
+from . import refs
+from .registry import model, sheets
+from .sheet import Sheet
+from .solid import P2, TAU, V, Model, ngon, rect, ring, sun
+from .view import Ortho
+
+# --- Palace of the Soviets ------------------------------------------------------
+
+# width and top of each stage: three square terraces, a low drum, then cylinders
+SQUARE = [(264.0, 21.5), (242.0, 50.0), (205.0, 68.0), (170.0, 84.0)]
+ROUND = [(149.0, 105.0), (125.5, 142.0), (78.0, 203.0), (53.0, 283.0), (43.5, 315.0)]
 
 
-def palace_of_soviets() -> None:
-    """Iofan's telescoping drums, with a hundred-metre Lenin for a finial."""
-    cx, gy, s = 360.0, 434.0, 0.86
-    b = [ground(gy)]
+def _lenin(m: Model, z0: float) -> None:
+    """The statue: a coat, a raised arm and a head, 100 m from boot to crown."""
 
-    y = gy - 56
-    b.append(rect(cx - 150, y, 300, 56, 1.4, PAPER))
-    b.append(
-        hatch(
-            [(cx + 110, y), (cx + 150, y), (cx + 150, gy), (cx + 110, gy)],
-            3,
-            62,
-            o=0.38,
-        )
-    )
-    for i in range(31):
-        b.append(line(cx - 150 + i * 10, y + 7, cx - 150 + i * 10, gy, 0.45))
-    b.append(rect(cx - 153, y, 306, 7, 1.0, PAPER))
-    b.append(
-        tone([(cx - 34, y + 12), (cx + 34, y + 12), (cx + 34, gy), (cx - 34, gy)], 0.3)
-    )
-    for i in range(7):
-        b.append(rect(cx - 32 + i * 10 - 1.8, y + 12, 3.6, 44, 0, PAPER))
-    stair = [(cx - 40, gy - 9), (cx + 40, gy - 9), (cx + 52, gy), (cx - 52, gy)]
-    b.append(poly(stair, 0.9, PAPER))
-    for i in (3, 6):
-        b.append(
-            line(cx - 40 - i * 1.3, gy - 9 + i, cx + 40 + i * 1.3, gy - 9 + i, 0.4)
-        )
+    def oval(cx: float, cy: float, rx: float, ry: float, z: float) -> list[V]:
+        return [(x, y, z0 + z) for x, y in ngon((cx, cy), rx, 14, 0, ry)]
 
-    for hw, h in ((105, 48), (85, 46), (66, 44), (50, 40), (36, 26)):
-        top = y - h
-        b.append(rect(cx - hw, top, 2 * hw, h, 1.3, PAPER))
-        b.append(
-            hatch(
-                [
-                    (cx + hw * 0.62, top),
-                    (cx + hw, top),
-                    (cx + hw, y),
-                    (cx + hw * 0.62, y),
-                ],
-                3,
-                62,
-                o=0.4,
-            )
-        )
-        for deg in range(-80, 81, 10):
-            x = cx + hw * math.sin(math.radians(deg))
-            b.append(line(x, top + 6, x, y, 0.5))
-        b.append(rect(cx - hw - 3, top, 2 * hw + 6, 5, 0.9, PAPER))
-        for sx in (-1, 1):
-            b.append(rect(cx + sx * (hw + 8) - 4, y - 12, 8, 12, 0.8, PAPER))
-        y = top
-    b.append(rect(cx - 20, y - 11, 40, 11, 1.1, PAPER))
-    feet = y - 11
-
-    # Lenin, one arm raised
-    k = 86 / 84
-    coat = [
-        (-9, 0),
-        (9, 0),
-        (10, 30),
-        (11, 55),
-        (13, 66),
-        (6, 70),
-        (-6, 70),
-        (-12, 66),
-        (-10, 55),
-        (-10, 30),
-    ]
-    b.append(poly([(cx + px * k, feet - py * k) for px, py in coat], 0, INK, o=0.88))
-    b.append(circle(cx + 1, feet - 77 * k, 6 * k, 0, INK, o=0.88))
-    arm = [
-        (cx + 11 * k, feet - 64 * k),
-        (cx + 24 * k, feet - 71 * k),
-        (cx + 35 * k, feet - 83 * k),
-    ]
-    b.append(poly(arm, 5, c=INK, close=False, o=0.88))
-    head = feet - 84 * k
-
-    b.append(reference(602, gy, s, EIFFEL, "Eiffel Tower", "330 m"))
-    b.append(reference(108, gy, s, LIBERTY, "Statue of Liberty", "93 m"))
-    b.append(dim_v(530, head, gy, "415 m"))
-    b.append(dim_v(cx - 60, head, feet, "Lenin, 100 m", side=-1))
-    write(
-        "palace-of-soviets",
-        "Palace of the Soviets — Iofan, 1933",
-        "elevation",
-        "",
-        "".join(b),
-    )
+    for x, y in ((-6, 1), (6, -3)):
+        m.loft([oval(x, y - 2, 4.6, 7, 0), oval(x, y, 4.4, 5, 4), oval(x, y, 5, 5, 30)], soft=True)
+    m.loft(
+        [oval(0, -1, 14, 10, 24), oval(0, 0, 11.5, 8.5, 48), oval(0, 0, 13, 8.6, 62),
+         oval(0, 0, 15.4, 8.2, 74), oval(0, 0, 13, 7, 80), oval(0, 0, 5, 5, 84), oval(0, -0.6, 4.6, 4.8, 86)],
+        soft=True,
+    )  # fmt: skip
+    m.revolve([(3.4, z0 + 85), (5.6, z0 + 89), (6.2, z0 + 94), (4.6, z0 + 98.6), (0, z0 + 100)], (0, -1), 12)
+    m.tube((-13, 0, z0 + 76), (-25, -8, z0 + 84), 4.6, 3.8, n=10)
+    m.tube((-25, -8, z0 + 84), (-39, -16, z0 + 95), 3.8, 2.4, n=10)
+    m.tube((14, 0, z0 + 75), (17.5, -2, z0 + 56), 4.6, 4.0, n=10)
+    m.tube((17.5, -2, z0 + 56), (11, -11, z0 + 48), 4.0, 2.8, n=10)
+    m.line([oval(0, 0, 12, 9.4, z)[10] for z in (25, 40, 56, 70)], "f")
 
 
-def _brandenburg(x: float, gy: float, s: float) -> str:
-    """The Brandenburg Gate, 26 m high: six piers, an attic, the quadriga."""
-    hw = 32.5 * s
-    out = rect(x - hw, gy - 20 * s, 2 * hw, 4 * s, 0.7, PAPER, FAINT)
-    out += rect(x - hw * 0.5, gy - 23 * s, hw, 3 * s, 0.7, PAPER, FAINT)
-    out += path(f"M{x - 4},{gy - 23 * s}l4,-4l4,4", 0.7, c=FAINT)
-    for i in range(6):
-        px = x - hw + 3 + i * (2 * hw - 6) / 5
-        out += line(px, gy - 16 * s, px, gy, 1.4, FAINT)
-    return out
+@model("palace-of-soviets")
+def palace(rec: Record) -> Model:
+    m = Model()
+    deep = 0.0
+    for k, (w, z1) in enumerate(SQUARE):
+        z0 = SQUARE[k - 1][1] if k else 0.0
+        long = w + (150 if k == 0 else 118 if k == 1 else 0)
+        c = (0.0, (long - w) / 2)  # the small hall lies behind the great one
+        m.box(c, w, long, z0, z1)
+        m.box(c, w + 3, long + 3, z1 - 2.2, z1, style="f")
+        n = 30
+        for i in range(1, n):  # pilasters
+            u = -w / 2 + w * i / n
+            m.line([(u, -w / 2 - 0.1, z0), (u, -w / 2 - 0.1, z1 - 2.2)], "x")
+            for s in (-1, 1):
+                y = -w / 2 + long * i / n
+                m.line([(s * (w / 2 + 0.1), y, z0), (s * (w / 2 + 0.1), y, z1 - 2.2)], "x")
+    z0 = SQUARE[-1][1]
+    for k, (d, z1) in enumerate(ROUND):
+        r = d / 2
+        ribs = (0, 44, 36, 28, 0)[k]
+        m.revolve([(r, z0), (r, z1 - 3), (r + 1.6, z1 - 3), (r + 1.6, z1)], n=72)
+        for i in range(ribs):
+            a = TAU * i / ribs
+            m.box((r * math.cos(a), r * math.sin(a)), 3.0, 2.2, z0, z1 - 5, math.degrees(a), style="f")
+        for z in ([z0 + (z1 - z0) * t for t in (0.33, 0.66)] if ribs else []):
+            m.line([*ring((0, 0), r + 0.1, 72, z), (r + 0.1, 0, z)], "x")
+        z0 = z1
+    _lenin(m, rec.size["height"] - rec.size["statue"])
+    for i in range(6):  # the great stair, between its wings
+        m.box((0, -132 - 9 * (6 - i) + 4.5), 150, 9 * (6 - i) * 2 - 9 * (6 - i) + 0.0, 0, 2.6 * (i + 1), style="f")
+    for s in (-1, 1):
+        m.box((s * 104, -168), 46, 72, 0, 21.5)
+    return m
 
 
-def volkshalle() -> None:
-    """Speer's Great Hall: a dome that would have swallowed St Peter's whole."""
-    cx, gy, s = 345.0, 434.0, 1.15
-    spring = 316.0
-    rx, ry = 144.0, 169.0
-    b = [ground(gy)]
+@sheets("palace-of-soviets")
+def palace_sheets(rec: Record, m: Model) -> list[Sheet]:
+    s = Sheet(rec, "Axonometric", "Moscow, seen from the river")
+    scene = Model()
+    scene.extend(m)
+    scene.extend(refs.empire((330, 70), 12))
+    h, st = rec.size["height"], rec.size["statue"]
+    v = s.view(scene, Ortho(-22, 9, 0.77, (0, 0, 0), (300, 422)), sun=sun(55.7, 14, 9.4))
+    s.dim(v, (0, 0, 0), (0, 0, h), (-216, 0), "height")
+    s.dim(v, (0, 0, h - st), (0, 0, h), (72, 0), "statue", side=-1)
+    s.note(v, "Lenin, in metal\nover a steel frame", 100, 130, (-10, -8, h - 40))
+    s.note(v, "Great hall\nbehind the ribs", 92, 262, (-52, -34, 128))
+    s.note(v, "Empire State\nBuilding, 1931", 610, 130, (341.2, 56.0, 346.7))
+    return [s]
 
-    b.append(poly(arc(cx, spring, rx, ry, 180, 0, 48), 1.6, PAPER))
-    b.append(
-        hatch(
-            arc(cx, spring, rx, ry, 0, 84) + arc(cx, spring, rx * 0.6, ry, 84, 0),
-            3.2,
-            62,
-            o=0.4,
-        )
-    )
-    for f in (-0.86, -0.62, -0.32, 0, 0.32, 0.62, 0.86):
-        b.append(poly(arc(cx, spring, rx * f, ry, 0, 90, 20), 0.4, close=False, o=0.75))
-    for i in range(1, 7):
-        z = ry * i / 7
-        half = rx * math.sqrt(1 - (z / ry) ** 2)
-        b.append(
-            path(
-                f"M{cx - half:.1f},{spring - z:.1f}Q{cx},{spring - z + 0.13 * half:.1f} {cx + half:.1f},{spring - z:.1f}",
-                0.35,
-                o=0.75,
-            )
-        )
 
-    # lantern, with the eagle on its globe
-    lt = spring - ry
-    b += [
-        rect(cx - 13, lt - 34, 26, 40, 1.0, PAPER),
-        poly(arc(cx, lt - 34, 15, 8, 180, 0, 10), 1.0, PAPER),
-        circle(cx, lt - 46, 3.2, 0.8, PAPER),
-        path(f"M{cx - 9},{lt - 53}q5,-1 9,3q4,-4 9,-3", 0.9),
-    ]
-    for dx in (-8, -3, 3, 8):
-        b.append(line(cx + dx, lt - 30, cx + dx, lt + 2, 0.5))
+# --- Volkshalle -----------------------------------------------------------------
 
-    b.append(rect(cx - 152, spring, 304, 33, 1.2, PAPER))
-    for deg in range(-84, 85, 6):
-        x = cx + 150 * math.sin(math.radians(deg))
-        b.append(line(x, spring + 6, x, spring + 33, 0.6))
-    b.append(rect(cx - 155, spring, 310, 5, 0.9, PAPER))
+SPRING, CROWN = 98.0, 221.0
+SHOULDER = 151.5  # radius of the round core inside the square block
 
-    base = 349.0
-    b.append(rect(cx - 181, base, 362, gy - base, 1.5, PAPER))
-    b.append(
-        hatch(
-            [(cx + 140, base), (cx + 181, base), (cx + 181, gy), (cx + 140, gy)],
-            3.2,
-            62,
-            o=0.38,
-        )
-    )
-    for i in range(27):
-        x = cx - 181 + i * 13.92
-        if abs(x - cx) > 84:
-            b.append(line(x, base + 10, x, gy, 0.5))
-    b.append(
-        tone(
-            [
-                (cx - 78, base + 13),
-                (cx + 78, base + 13),
-                (cx + 78, gy - 5),
-                (cx - 78, gy - 5),
-            ],
-            0.3,
-        )
-    )
-    for i in range(12):
-        b.append(rect(cx - 74.5 + i * 13.1, base + 13, 5, gy - base - 18, 0, PAPER))
-    b += [
-        rect(cx - 84, base + 3, 168, 10, 1.0, PAPER),
-        rect(cx - 184, base, 368, 7, 1.0, PAPER),
-        rect(cx - 90, gy - 5, 180, 5, 0.8, PAPER),
-        line(cx - 87, gy - 2.5, cx + 87, gy - 2.5, 0.4),
-    ]
+
+def _arc(r0: float, z0: float, rise: float, to: float, k: int = 20) -> list[P2]:
+    """A dome's profile from its springing in to radius ``to``."""
+    end = math.acos(to / r0)
+    return [(r0 * math.cos(end * i / k), z0 + rise * math.sin(end * i / k)) for i in range(k + 1)]
+
+
+@model("volkshalle")
+def volkshalle(rec: Record) -> Model:
+    m = Model()
+    base, h, podium = rec.size["base"], rec.size["height"], rec.size["podium"]
+    r = rec.size["span"] / 2
+    inside = _arc(r, SPRING, (CROWN - SPRING) / math.sin(math.acos(23 / r)), 23)
+    outside = _arc(138.5, 99, 135 / math.sin(math.acos(30 / 138.5)), 30)
+    core = [
+        (0, -10), (0, 0), (70, 0), (70, 8), (88, 8), (88, 16), (106, 16), (106, 24), (122, 24),
+        (122, 30), (140, 30), (140, 56), (r, 56), *inside, (23, 241), (30, 241), *outside[::-1],
+        (145.5, 97), (145.5, 77), (SHOULDER, 77), (SHOULDER, -10),
+    ]  # fmt: skip
+    m.lathe(core, n=88)
+    m.slab(rect((0, 0), base, base), [ngon((0, 0), SHOULDER, 88)], 0, podium)
+    m.slab(rect((0, 0), base + 4, base + 4), [ngon((0, 0), SHOULDER, 88)], podium - 4, podium, style="f")
+    for i in range(100):  # the pillars above the gallery
+        a = TAU * (i + 0.5) / 100
+        m.box((131 * math.cos(a), 131 * math.sin(a)), 3, 3, 30, 56, math.degrees(a), style="x")
+    for i in range(100):  # and those of the drum outside
+        a = TAU * (i + 0.5) / 100
+        m.box((149 * math.cos(a), 149 * math.sin(a)), 3, 2.6, 77, 95, math.degrees(a), style="x")
+    m.lathe([(145.6, 95), (151, 95), (151, 98), (145.6, 98)], n=88, style="f")
+    for i in range(48):  # coffers within, standing seams without
+        a = TAU * i / 48
+        m.line([((x - 0.4) * math.cos(a), (x - 0.4) * math.sin(a), z) for x, z in inside[:15]], "x")
+        if i % 12 or True:
+            m.line([((x + 0.4) * math.cos(a), (x + 0.4) * math.sin(a), z) for x, z in outside[1:]], "f")
+    for x, z in inside[1:15]:
+        q = ring((0, 0), x - 0.4, 64, z)
+        m.line([*q, q[0]], "x")
+    # lantern, globe and eagle
+    m.lathe([(17, 240), (18.5, 240), (18.5, 262), (17, 262)], n=24, tone=2)
+    for i in range(24):
+        a = TAU * i / 24
+        m.tube((22 * math.cos(a), 22 * math.sin(a), 241), (22 * math.cos(a), 22 * math.sin(a), 262), 1.3, n=6, style="x")
+    m.revolve([(25, 262), (25, 266), (20, 269), (6, 274), (6, 276)], n=32)
+    m.revolve([(0.5, 276), (3.4, 278), (4, 280), (3, 282.6), (0, 283.4)], n=12)
+    wings = [(-10, 287.5), (-3, 285), (-1.4, 283), (1.4, 283), (3, 285), (10, 287.5), (3.5, 288), (1, h), (-1, h), (-3.5, 288)]
+    m.face([(x, 0, z) for x, z in wings], open=True)
+    # the south front: portico, columns and corner towers
+    y = -base / 2
+    m.box((0, y - 5), 224, 10, 0, 60)
+    m.box((0, y - 5), 228, 13, 56, 60, style="f")
+    m.face([(-90, y - 10.1, 6), (90, y - 10.1, 6), (90, y - 10.1, 36), (-90, y - 10.1, 36)], open=True, tone=3, style="e")
+    for i in range(17):
+        x = -80 + 10 * i
+        m.tube((x, y - 12.5, 6), (x, y - 12.5, 36), 1.5, n=8, style="f", tone=-1)
+    m.box((0, y - 13), 190, 9, 36, 41, style="f")
+    for i in range(3):
+        m.box((0, y - 14 - 4 * (3 - i) / 2), 196, 8 + 4 * (3 - i), 0, 2.0 * (i + 1), style="f")
     for sx in (-1, 1):
-        x = cx + sx * 181
-        b += [
-            rect(x - 13, 306, 26, gy - 306, 1.4, PAPER),
-            rect(x - 15, 300, 30, 6, 1.0, PAPER),
-            line(x, 300, x, 291, 1.0),
-            circle(x, 288, 2.6, 0.8, PAPER),
-        ]
-        for dx in (-6, 0, 6):
-            b.append(line(x + dx, 312, x + dx, gy, 0.4))
+        for sy in (-1, 1):
+            c = (sx * (base / 2 - 11), sy * (base / 2 - 11))
+            m.box(c, 28, 28, 0, 82)
+            m.box(c, 31, 31, 78, 82, style="f")
+            m.box(c, 13, 9, 82, 89, style="f")
+        cx = sx * (base / 2 + 30)
+        walls = [rect((cx, 0), 52, 84)]
+        m.slab(rect((cx, 0), 60, 96), walls, 0, 44)
+        m.box((cx, 0), 60, 96, 44, 48)
+        m.box((sx * (base / 2 + 24), 0), 48, 60, 48, 57)
+        m.box((cx, 0), 52, 84, 0, 8, style="f")
+        m.box((sx * 104, y - 24), 7, 7, 0, 8, style="f")
+        m.tube((sx * 104, y - 24, 8), (sx * 104, y - 24, 23), 2.2, 1.2, n=8)
+    # the niche at the north end, with its eagle
+    n0 = r - 0.6
+    niche = refs.arch((0, n0, 27), (1, 0, 0), 28, 50, 10)
+    m.line([*niche, niche[0]], "e")
+    m.line([*[(x * 0.86, y, 27 + (z - 27) * 0.93) for x, y, z in niche]], "f")
+    m.box((0, n0 - 7), 22, 12, 24, 38)
+    bird = [(-11, 58), (-3, 52), (-2.4, 40), (2.4, 40), (3, 52), (11, 58), (4, 61), (1.4, 65), (-1.4, 65), (-4, 61)]
+    m.face([(x, n0 - 7, z) for x, z in bird], open=True, tone=2)
+    return m
 
-    b.append(reference(615, gy, s, ST_PETERS, "St Peter's, Rome", "136 m"))
-    b.append(_brandenburg(84, gy, s))
-    b.append(text(84, gy - 26 * s - 14, "Brandenburg Gate", 6, "middle"))
-    b.append(text(84, gy - 26 * s - 6, "26 m", 6, "middle"))
-    b.append(dim_v(140, lt - 54, gy, "290 m", side=-1))
-    b.append(note(52, 110, "Dome: 250 m clear span", (cx - 96, 196)))
-    b.append(note(52, 119, "room for 180,000 standing"))
-    write(
-        "volkshalle", "Volkshalle / Germania — Speer, 1937", "elevation", "", "".join(b)
-    )
+
+def _reichstag(c: P2) -> Model:
+    m = Model()
+    m.box(c, 137, 90, 0, 27, style="c")
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            m.box((c[0] + sx * 60, c[1] + sy * 37), 17, 17, 27, 42, style="c")
+    m.prism(rect(c, 34, 34), 27, 62, top=0.55, style="c")
+    m.revolve([(4, 62), (4, 70), (0, 75)], c, 8, style="c")
+    return m
 
 
-ALL = [palace_of_soviets, volkshalle]
+@sheets("volkshalle")
+def volkshalle_sheets(rec: Record, m: Model) -> list[Sheet]:
+    size = rec.size
+    s = Sheet(rec, "Axonometric", "The bend of the Spree, Berlin")
+    scene = Model()
+    scene.extend(m)
+    scene.extend(refs.st_peters((-262, -176)))
+    scene.extend(_reichstag((262, -236)))
+    v = s.view(scene, Ortho(-14, 14, 1.02, (0, 0, 0), (356, 372)), sun=sun(52.5, 15, 9.4))
+    s.dim(v, (0, 0, 0), (0, 0, size["height"]), (292, 0), "height")
+    s.note(v, "Corner tower", 60, 196, (-155, -159, 82))
+    s.note(v, "St Peter's, Rome", 40, 268, (-262, -136, 135))
+    s.note(v, "Reichstag", 628, 300, (262, -236, 74))
+    c = Sheet(rec, "Section, looking north", "Some of the 180,000", slug=f"{rec.slug}-section")
+    half = m.cut((0, 0, 0), (0, -1, 0))
+    half.extend(refs.st_peters((-56, 62)))
+    rnd = random.Random(1937)
+    for _ in range(620):
+        a, q = rnd.uniform(0, math.pi), 70 * math.sqrt(rnd.random())
+        if q * math.sin(a) > 1:
+            half.person(q * math.cos(a), q * math.sin(a), 0)
+    for q, z in ((79, 8), (97, 16), (114, 24)):
+        for _ in range(110):
+            a = rnd.uniform(0.03, math.pi - 0.03)
+            half.person((q + rnd.uniform(-6, 5)) * math.cos(a), q * math.sin(a), z)
+    v = c.view(half, Ortho(0, 0, 1.24, (0, 0, 0), (360, 436)), ground=False)
+    r = size["span"] / 2
+    c.dim(v, (-r, 0, SPRING), (r, 0, SPRING), (0, 0), "span")
+    c.note(v, "Opening, 46 m wide", 480, 92, (22.9, 1, 230))
+    c.note(v, "St Peter's, Rome,\n136 m", 72, 180, (-56, 102, 134))
+    c.note(v, "Podium and eagle", 512, 210, (6, 118, 58.6))
+    return [s, c]

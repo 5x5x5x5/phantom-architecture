@@ -1,292 +1,244 @@
-"""Part IV — revolution."""
+"""Part IV. Revolution."""
 
 from __future__ import annotations
 
 import math
+import random
 
-from .kit import (
-    EIFFEL,
-    FAINT,
-    PAPER,
-    Pt,
-    arc,
-    dim_v,
-    ground,
-    hatch,
-    line,
-    note,
-    path,
-    poly,
-    rect,
-    reference,
-    tone,
-    write,
-)  # fmt: skip
+from records import Record
+
+from . import refs
+from .registry import model, sheets
+from .sheet import Sheet
+from .solid import TAU, P2, V, Model, ngon, sun
+from .view import Ortho, Persp
+
+# --- Tatlin -------------------------------------------------------------------
+#
+# Measured from the side and end elevations in Punin's pamphlet of 1920. The
+# origin is the foot of the mast; x runs along the lean, y across it. The two
+# bands wind about an axis tilted by LEAN, so they are set out in a frame that
+# leans with it: ``a`` across the axis and ``u`` along it.
+
+LEAN = math.radians(23.5)
+UP, OVER = math.cos(LEAN), math.sin(LEAN)
+
+# metres along the axis at each half turn from the outer (left-hand) side
+BAND_A = [(0, 109), (0.5, 112), (0.75, 130), (1, 187), (1.25, 246), (1.5, 298),
+          (2, 339), (2.5, 322), (2.75, 326), (3, 342)]  # fmt: skip
+BAND_B = [(-0.5, 58), (-0.25, 165), (0, 250), (0.5, 231), (0.75, 240), (1, 269),
+          (1.25, 322), (1.5, 362), (2, 397), (2.5, 389), (2.8, 398), (3, 409)]  # fmt: skip
+GIRTH = [(58, 132), (110, 121), (187, 111), (260, 93), (338, 57.5), (402, 32.5), (460, 25)]
 
 
-def tatlin() -> None:
-    """Tatlin's tower: two helices on a leaning cone, braced by one straight spine."""
-    gy, s, bx = 432.0, 0.85, 392.0
-    hgt = 400 * s
-    lean = math.radians(23.5)
-    flat = 0.34  # how far each ring opens toward the viewer
+def _along(table: list[P2], t: float) -> float:
+    """Smooth interpolation through a table (monotone in t)."""
+    t = min(max(t, table[0][0]), table[-1][0])
+    i = max(j for j in range(len(table) - 1) if table[j][0] <= t + 1e-9)
+    (t0, p0), (t1, p1) = table[i], table[i + 1]
+    before = table[i - 1] if i else (2 * t0 - t1, 2 * p0 - p1)
+    after = table[i + 2] if i + 2 < len(table) else (2 * t1 - t0, 2 * p1 - p0)
+    m0 = (p1 - before[1]) / (t1 - before[0]) * (t1 - t0)
+    m1 = (after[1] - p0) / (after[0] - t0) * (t1 - t0)
+    s = (t - t0) / (t1 - t0)
+    s2, s3 = s * s, s * s * s
+    return (
+        (2 * s3 - 3 * s2 + 1) * p0 + (s3 - 2 * s2 + s) * m0
+        + (3 * s2 - 2 * s3) * p1 + (s3 - s2) * m1
+    )  # fmt: skip
 
-    def rad(t: float) -> float:
-        return 104 * (1 - t) ** 1.12 + 2
 
-    def at(t: float, phi: float) -> Pt:
-        r = rad(t)
-        x = bx - t * hgt * math.tan(lean) + r * math.cos(phi)
-        y = gy - t * hgt - r * flat * (1 + math.sin(phi))
-        return (x, y)
+def _wound(half: float, u: float) -> V:
+    """The point ``half`` half-turns round the axis, u metres along it."""
+    r = _along(GIRTH, u)
+    a = -14 - r - r * math.cos(math.pi * half)
+    return (a * UP - u * OVER, -r * math.sin(math.pi * half), max(a * OVER + u * UP, 0))
 
-    b = [ground(gy)]
-    apex = at(1, 0)
-    b.append(line(bx, gy, apex[0], apex[1] - 3, 0.5, FAINT, dash="5 4"))
 
-    # straight members: the cone's generators, far side first
-    gens = [math.tau * j / 10 for j in range(10)]
-    for front in (False, True):
-        for phi in gens:
-            if (math.sin(phi) < 0) != front:
+def _mast(z: float, inner: bool) -> float:
+    k = z / 372
+    return -185 * k - (0 if not inner else 38 * (1 - k) + 2)
+
+
+@model("tatlin")
+def tatlin(rec: Record) -> Model:
+    h = rec.size["height"]
+    m = Model()
+
+    m.box((-183, 6), 146, 138, 41, 148, part="cube", tone=1)
+    low = [(-231, -57, 163), (-121, -57, 163), (-121, 57, 163), (-231, 57, 163)]
+    m.loft([low, [(-228.0, -4.0, 252.0)] * 4], part="pyramid", tone=1)
+    m.revolve([(22, 262), (22, 328)], (-198, -2), 32, part="cylinder")
+    dome = [(15 * math.cos(a), 329.5 + 15 * math.sin(a)) for a in (math.pi / 12 * i for i in range(7))]
+    m.revolve(dome, (-209, -2), 24, part="hemisphere")
+    m.turns = {
+        "cube": (-183, 6, 8760), "pyramid": (-176, 0, 730),
+        "cylinder": (-198, -2, 24), "hemisphere": (-209, -2, 1),
+    }  # fmt: skip
+
+    def band(table: list[P2], t0: float, t1: float, drop: float) -> list[V]:
+        k = round((t1 - t0) * 44)
+        ts = [t0 + (t1 - t0) * i / k for i in range(k + 1)]
+        out = []
+        for t in ts:
+            x, y, z = _wound(t, _along(table, t))
+            out.append((x, y, max(z - drop, 0)))
+        return out
+
+    for table in (BAND_A, BAND_B):
+        edge = (table[0][0], table[-1][0])
+        m.ribbon(band(table, *edge, 9), band(table, *edge, 0), tone=3)
+
+    # Struts hang from each pass of a band to the one below it, front and back.
+    top = 0.0
+    u1 = (h + 14 * OVER) / UP  # the cage's high side at h
+    for k in range(-9, 21):
+        t = k / 10
+        wrap = t % 2
+        stops = [(tt, _along(tb, tt)) for tb in (BAND_A, BAND_B)
+                 for tt in (wrap - 2, wrap, wrap + 2)
+                 if tb[0][0] <= tt <= tb[-1][0]]  # fmt: skip
+        if k < 0:
+            continue
+        pts = sorted((_wound(tt, u) for tt, u in stops), key=lambda p: p[2])
+        if pts[0][2] > 4:  # and from the lowest pass to the ground
+            x, y, z = pts[0]
+            m.line([(x + z * math.tan(LEAN) * 0.7, y, 0), pts[0]], "e", halo=True)
+        for p, q in zip(pts, pts[1:]):
+            m.line([p, q], "f" if k % 2 else "e", halo=True)
+
+    # the open cage of struts at the head
+    for i in range(18):
+        t = i / 9
+        foot = _wound(t, _along(BAND_B, 2 + t if t <= 1 else 3 - (t - 1)))
+        m.line([foot, _wound(t, u1)], "f", halo=True)
+    m.line([_wound(i / 24, u1) for i in range(49)], "e", halo=True)
+    top = max(p[2] for p in m.lines[-1].pts)
+    assert abs(top - h) < 1.5, top
+
+    # The mast: a ladder girder in two planes, wide at the foot.
+    rungs = (57, 115, 166, 211, 246, 278, 312, 338)
+
+    def side(z: float, inner: bool, y0: float) -> V:
+        return (_mast(z, inner), y0 * (13 - 7 * z / 372), z)
+
+    for y0 in (-1, 1):
+        m.beam(side(0, False, y0), side(372, False, y0), 5.5, tone=3)
+        m.beam(side(0, True, y0), side(356, True, y0), 5.5, tone=3)
+        for z in rungs:
+            m.beam(side(z, False, y0), side(z, True, y0), 4, tone=3)
+    for z in rungs:
+        for inner in (False, True):
+            m.line([side(z, inner, -1), side(z, inner, 1)], "f", halo=True)
+    for s in (-1, 1):  # the arches that brace its foot
+        a, b = (-24, 14 * s), (-116, 92 * s)
+        arch = []
+        for i in range(25):
+            c = math.pi * i / 24
+            k = (1 - math.cos(c)) / 2
+            arch.append((a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 56 * math.sin(c) ** 0.8))
+        m.ribbon([(x, y, max(z - 5, 0)) for x, y, z in arch], arch, tone=3)
+    # a flag at the tip, as drawn
+    x, z = _mast(372, False), 372
+    m.line([(x, 0, z), (x, 0, z + 20)], "f")
+    m.face([(x, 0, z + 20), (x + 15, 0, z + 15), (x + 19, 0, z + 6), (x, 0, z + 9)],
+           open=True, style="a", tone=2)  # fmt: skip
+    return m
+
+
+@sheets("tatlin")
+def tatlin_sheets(rec: Record, m: Model) -> list[Sheet]:
+    s = Sheet(rec, "Axonometric", "Petrograd, midsummer, early afternoon")
+    h = rec.size["height"]
+    scene = Model()
+    scene.extend(m)
+    scene.extend(refs.eiffel((170, 60), 10))
+    v = s.view(scene, Ortho(-9, 7, 0.92, (0, 0, 0), (440, 442)), sun=sun(59.9, 23.4, 13.5), fade=True)
+    s.dim(v, (-209, -2, 0), (-209, -2, h), (-128, 0), "height")
+    for text, y, to in (
+        ("Half-sphere:\none turn an hour", 130, (-206, -14, 336)),
+        ("Cylinder:\none a day", 196, (-193, -23.4, 285.8)),
+        ("Pyramid:\none a month", 262, (-184.8, -41.4, 189.3)),
+        ("Cube:\none a year", 328, (-241.1, -63, 134.9)),
+    ):
+        s.note(v, text, 440 if y < 240 else 36, y, to)
+    s.note(v, "Eiffel Tower", 600, 110, (170, 60, 326))
+    return [s]
+
+
+# --- Ferriss --------------------------------------------------------------------
+
+
+def _ribs(m: Model, c: P2, dx: float, dy: float, z0: float, z1: float, bay: float, **kw) -> None:
+    """A block whose walls are ruled with vertical piers."""
+    m.box(c, dx, dy, z0, z1, **kw)
+    if kw.get("style"):
+        return
+    for ax, ay, wide, off in ((1, 0, dx, dy), (0, 1, dy, dx)):
+        k = max(2, round(wide / bay))
+        for i in range(1, k):
+            u = -wide / 2 + wide * i / k
+            for s in (-1, 1):
+                x = c[0] + (u if ax else s * (off / 2 + 0.05))
+                y = c[1] + (u if ay else s * (off / 2 + 0.05))
+                m.line([(x, y, z0), (x, y, z1)], "x")
+
+
+def _peak(m: Model, c: P2, h: float, k: float, **kw) -> None:
+    """An ordinary tower of the Metropolis: the zoning envelope, squared off."""
+    for w, d, t in ((150, 110, 0.16), (112, 84, 0.42), (78, 62, 0.78), (58, 46, 0.93), (40, 32, 1.0)):
+        m.box(c, w * k, d * k, 0, h * t, **kw)
+
+
+@model("ferriss")
+def ferriss(rec: Record) -> Model:
+    """The Business Center, over the crossing of two highways."""
+    m = Model()
+    h, side = rec.size["height"], rec.size["flanks"]
+    bay = 7.0
+    for w, z0, z1 in ((84, 0, 338), (74, 338, 350), (62, 350, 359), (48, 359, h)):
+        _ribs(m, (0, 0), w, w, z0, z1, bay)
+    for s in (-1, 1):  # shoulders on the four sides, then their buttresses
+        for x, y, dx, dy in ((s * 57.5, 0, 31, 62), (0, s * 57.5, 62, 31)):
+            _ribs(m, (x, y), dx, dy, 0, 304, bay)
+        for x, y, dx, dy in ((s * 82, 0, 18, 46), (0, s * 82, 46, 18)):
+            _ribs(m, (x, y), dx, dy, 30, 236, bay)
+        for t in (-1, 1):
+            _ribs(m, (s * 53, t * 53), 38, 38, 0, 262, bay)
+            for x, y in ((s * 50, t * 136), (s * 136, t * 50)):
+                _ribs(m, (x, y), 40, 40, 0, side - 14, bay)
+                m.box((x, y), 30, 30, side - 14, side - 5)
+                m.box((x, y), 20, 20, side - 5, side)
+            _ribs(m, (s * 118, t * 118), 78, 78, 0, 48, bay)
+            m.box((s * 104, t * 104), 40, 40, 48, 92)
+    return m
+
+
+@sheets("ferriss")
+def ferriss_sheets(rec: Record, m: Model) -> list[Sheet]:
+    s = Sheet(rec, "Perspective", "The Business Center at dusk")
+    scene = Model()
+    scene.extend(m)
+    rnd = random.Random(1929)
+    # six-storey streets, with peaks held half a mile apart
+    for i in range(-9, 10):
+        for j in range(-4, 30):
+            x, y = i * 134, j * 134
+            if max(abs(x), abs(y)) < 190 or abs(x) < 1 or abs(y) < 1 or (0 < x < 420 and y < -60):
                 continue
-            b.append(
-                line(
-                    *at(0, phi),
-                    *at(0.94, phi),
-                    0.55 if front else 0.35,
-                    o=1 if front else 0.5,
-                )
-            )
-        if not front:
-            # the far half of each helix
-            for phase in (0.0, math.pi):
-                b.append(_helix(at, phase, front=False))
-            b.append(_volumes(at, rad, bx, gy, hgt, lean, flat))
-    for t in (0.0, 0.3, 0.56, 0.78):
-        b.append(poly([at(t, math.tau * i / 48) for i in range(48)], 0.45, o=0.75))
-    for phase in (0.0, math.pi):
-        b.append(_helix(at, phase, front=True))
-
-    # the spine: a lattice girder up the steep side
-    foot = (bx + 116, gy)
-    dx, dy = apex[0] - foot[0], apex[1] - 14 - foot[1]
-    ln = math.hypot(dx, dy)
-    ux, uy, px, py = dx / ln, dy / ln, -dy / ln * 3.5, dx / ln * 3.5
-    for sgn in (-1, 1):
-        b.append(
-            line(
-                foot[0] + sgn * px,
-                foot[1] + sgn * py,
-                foot[0] + dx + sgn * px,
-                foot[1] + dy + sgn * py,
-                1.1,
-            )
-        )
-    zig = []
-    for i in range(int(ln / 9) + 1):
-        sgn = 1 if i % 2 else -1
-        zig.append((foot[0] + ux * i * 9 + sgn * px, foot[1] + uy * i * 9 + sgn * py))
-    b.append(poly(zig, 0.45, close=False))
-
-    b.append(reference(602, gy, s, EIFFEL, "Eiffel Tower", "330 m"))
-    b.append(
-        path(
-            f"M{602 - 38 * s},{gy}A{38 * s},{44 * s} 0 0 1 {602 + 38 * s},{gy}",
-            0.6,
-            c=FAINT,
-        )
-    )
-    for z in (57, 115, 276):
-        hwz = {57: 34, 115: 17.5, 276: 4.4}[z] * s
-        b.append(line(602 - hwz, gy - z * s, 602 + hwz, gy - z * s, 0.5, FAINT))
-    b.append(dim_v(532, gy - hgt - 14, gy, "400 m"))
-    b.append(note(52, 110, "Hemisphere: radio", at(0.83, math.pi)))
-    b.append(note(52, 170, "Cylinder: press, a turn a day", at(0.62, math.pi)))
-    b.append(
-        note(52, 250, "Pyramid: executive, a turn a month", at(0.43, math.pi * 0.9))
-    )
-    b.append(note(52, 340, "Cube: legislature, a turn a year", at(0.14, math.pi * 0.9)))
-    b.append(
-        note(
-            52,
-            404,
-            "Axis leans 23.5°, as the Earth does",
-            (bx - 0.07 * hgt * math.tan(lean), gy - 0.07 * hgt),
-        )
-    )
-    write(
-        "tatlin",
-        "Monument to the Third International — Tatlin, 1919",
-        "elevation",
-        "",
-        "".join(b),
-    )
-
-
-def _helix(at, phase: float, front: bool) -> str:
-    """One helix, drawn as runs that are all on the near (or all on the far) side."""
-    out, run = "", []
-    steps = 360
-    for i in range(steps + 1):
-        t = 0.97 * i / steps
-        phi = phase + math.tau * 3.2 * t
-        if (math.sin(phi) < 0) == front:
-            run.append(at(t, phi))
-        elif run:
-            out += poly(run, 1.7 if front else 0.8, close=False, o=1 if front else 0.5)
-            run = []
-    if run:
-        out += poly(run, 1.7 if front else 0.8, close=False, o=1 if front else 0.5)
-    return out
-
-
-def _volumes(
-    at, rad, bx: float, gy: float, hgt: float, lean: float, flat: float
-) -> str:
-    """The four suspended chambers, stacked along the leaning axis."""
-
-    def centre(t: float) -> Pt:
-        return (bx - t * hgt * math.tan(lean), gy - t * hgt - rad(t) * flat)
-
-    out = ""
-    x, y = centre(0.14)
-    cube = [(x - 27, y - 27), (x + 27, y - 27), (x + 27, y + 27), (x - 27, y + 27)]
-    lid = [(x - 27, y - 27), (x - 17, y - 36), (x + 37, y - 36), (x + 27, y - 27)]
-    side = [(x + 27, y - 27), (x + 37, y - 36), (x + 37, y + 18), (x + 27, y + 27)]
-    out += poly(cube, 1.0, PAPER) + poly(lid, 1.0, PAPER) + poly(side, 1.0, PAPER)
-    out += hatch(side, 2.6, 62, o=0.5) + tone(cube, 0.08)
-    x, y = centre(0.42)
-    pyr = [(x - 24, y + 22), (x + 24, y + 22), (x, y - 30)]
-    out += poly(pyr, 1.0, PAPER) + hatch(
-        [(x + 5, y + 22), (x + 24, y + 22), (x, y - 30)], 2.6, 62, o=0.5
-    )
-    out += line(x + 5, y + 22, x, y - 30, 0.6)
-    x, y = centre(0.62)
-    out += rect(x - 13, y - 15, 26, 30, 0, PAPER)
-    out += poly(
-        arc(x, y + 15, 13, 4, 180, 360, 10) + arc(x, y - 15, 13, 4, 0, 180, 10),
-        1.0,
-        PAPER,
-    )
-    out += poly(arc(x, y - 15, 13, 4, 180, 360, 10), 0.8, close=False)
-    out += hatch(
-        [(x + 4, y - 15), (x + 13, y - 15), (x + 13, y + 15), (x + 4, y + 15)],
-        2.6,
-        62,
-        o=0.5,
-    )
-    x, y = centre(0.8)
-    out += poly(arc(x, y + 5, 8, 9, 0, 180, 10), 1.0, PAPER)
-    return out
-
-
-def _setback(cx: float, gy: float, tiers: list[Pt], k: float = 1.0) -> str:
-    """A Ferriss tower: stacked masses, piered, darkening as they rise."""
-    out, base = "", gy
-    for i, (hw, h) in enumerate(tiers):
-        hw, top = hw * k, gy - h * k
-        mass = [(cx - hw, top), (cx + hw, top), (cx + hw, base), (cx - hw, base)]
-        out += poly(mass, 1.2, PAPER) + tone(mass, 0.05 + 0.055 * i)
-        out += hatch(
-            [
-                (cx + hw * 0.55, top),
-                (cx + hw, top),
-                (cx + hw, base),
-                (cx + hw * 0.55, base),
-            ],
-            2.6,
-            90,
-            o=0.5,
-        )
-        piers = int(hw / 3.2)
-        for j in range(-piers, piers + 1):
-            out += line(cx + j * 3.2, top + 2, cx + j * 3.2, base, 0.3, o=0.55)
-        # shoulders: lower blocks buttressing each mass
-        if i < len(tiers) - 1:
-            for sx in (-1, 1):
-                sh = (base - top) * 0.5
-                x0 = cx + sx * hw
-                out += poly(
-                    [
-                        (x0, base - sh),
-                        (x0 + sx * 7 * k, base - sh),
-                        (x0 + sx * 7 * k, base),
-                        (x0, base),
-                    ],
-                    0.9,
-                    PAPER,
-                )
-        base = top
-    return out
-
-
-def ferriss() -> None:
-    """Ferriss's zoned city: setback masses lit from the street, tops lost in dusk."""
-    gy, s = 432.0, 0.86
-    b = []
-    for x0 in (300.0, 420.0):
-        for spread in (-34, 30):
-            b.append(
-                tone(
-                    [
-                        (x0 - 3, gy),
-                        (x0 + 3, gy),
-                        (x0 + spread + 46, 66),
-                        (x0 + spread - 46, 66),
-                    ],
-                    0.045,
-                )
-            )
-    for cx, hw, h in ((100, 34, 150), (268, 30, 196), (458, 34, 176), (630, 38, 140)):
-        far = [
-            (cx - hw, gy),
-            (cx - hw, gy - h * 0.6),
-            (cx - hw * 0.6, gy - h * 0.6),
-            (cx - hw * 0.6, gy - h * 0.86),
-            (cx - hw * 0.25, gy - h * 0.86),
-            (cx - hw * 0.25, gy - h),
-        ]
-        b.append(tone(far + [(2 * cx - x, y) for x, y in far[::-1]], 0.1))
-    b.append(ground(gy))
-    b.append(
-        _setback(
-            184,
-            gy,
-            [(64, 48), (50, 84), (38, 138), (27, 186), (16, 210), (7, 224)],
-            0.94,
-        )
-    )
-    b.append(
-        _setback(540, gy, [(60, 44), (47, 80), (35, 130), (24, 166), (13, 190)], 0.92)
-    )
-    main = [
-        (88.0, 52.0),
-        (70, 92),
-        (54, 150),
-        (40, 212),
-        (27, 246),
-        (15, 262),
-        (7, 270),
-    ]
-    b.append(_setback(360, gy, main, s / 0.86))
-    top = gy - 305 * s
-    b.append(poly([(356, gy - 270), (360, top), (364, gy - 270)], 1.0, PAPER))
-    for x in range(44, 108, 13):
-        b.append(
-            rect(x, gy - 20 - (x % 3) * 3, 11, 20 + (x % 3) * 3, 0.6, PAPER, FAINT)
-        )
-    b.append(line(364, top, 646, top, 0.4, FAINT, dash="2 4"))
-    b.append(dim_v(650, top, gy, "305 m — 1,000 ft"))
-    b.append(note(52, 180, "1920s street wall, to scale", (74, gy - 24)))
-    b.append(note(596, 96, "Searchlights", (454, 150)))
-    write(
-        "ferriss",
-        "The Metropolis of Tomorrow — Ferriss, 1929",
-        "elevation",
-        "the business centre",
-        "".join(b),
-    )
-
-
-ALL = [tatlin, ferriss]
+            near = abs(x) + abs(y) < 900
+            for k in (-1, 1) if near else (0,):
+                scene.box((x + k * 27, y), 48 if near else 104, 104, 0,
+                          rnd.uniform(18, 30), style="cf")  # fmt: skip
+    for i in range(-3, 4):
+        for j in range(5):
+            if i or j:
+                x, y = i * 805 + (402 if j % 2 else 0), j * 805
+                if abs(x) > 300:
+                    _peak(scene, (x, y), rnd.uniform(250, 305), 0.9, style="c")
+    cam = Persp((-560, -980, 300), az=-29, el=0, f=700, put=(392, 232))
+    v = s.view(scene, cam, sun=sun(40.7, 0, 16.9), gap=2.2)
+    h, far = rec.size["height"], rec.size["tower"]
+    s.note(v, f"Business Center,\n1,200 ft ({h} m)", 400, 130, (0, -24, h - 2))
+    s.note(v, f"Next towers, half a\nmile off ({far} m)", 60, 150, None)
+    return [s]

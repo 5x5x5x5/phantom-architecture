@@ -1,0 +1,33 @@
+part = 3
+order = 3
+name = "Chicago Tribune Column"
+short = "Chicago Tribune Column"
+year = 1922
+by = "Adolf Loos"
+latitude = 41.9
+chip = "unbuilt — entry no. 206, unplaced"
+caption = "Loos's column, and behind it in outline the tower by Howells and Hood that was built"
+
+[header]
+Architect = "Adolf Loos (1870–1933)"
+Designed = "1922, for the Chicago Tribune competition"
+"Intended site" = "North Michigan Avenue, Chicago"
+"Height / scale" = "400 ft ({height} m), the limit set by the competition"
+
+[size]
+height = 122
+
+[[sources]]
+text = "Tribune Company, *The International Competition for a New Administration Building for the Chicago Tribune MCMXXII*, Chicago, 1923, pl. 196."
+url = "https://monoskop.org/images/9/94/Tribune_Tower_Competition_vol_1_1980.pdf"
+
+[[sources]]
+text = "Katherine Solomonson, *The Chicago Tribune Tower Competition: Skyscraper Design and Cultural Change in the 1920s*, Cambridge University Press, 2001."
+
+[[sources]]
+text = "Katie Nicole Moss, MA thesis on the competition, University of Oregon, 2010."
+url = "https://scholarsbank.uoregon.edu/server/api/core/bitstreams/657a68e5-ed9a-4693-ae2f-2c05ac4b7d6c/content"
+
+[[sources]]
+text = "Society of Architectural Historians, *SAH Archipedia*, \"Tribune Tower\"."
+url = "https://sah-archipedia.org/buildings/IL-01-031-0089"

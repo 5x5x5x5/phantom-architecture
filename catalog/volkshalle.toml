@@ -1,0 +1,44 @@
+part = 6
+order = 2
+name = "Volkshalle, Germania"
+short = "Volkshalle, Germania"
+year = 1937
+by = "Albert Speer"
+dates = "1937–43"
+latitude = 52.5
+chip = "unbuilt — the site was cleared"
+caption = "The hall, with St Peter's in Rome and the Reichstag drawn to the same scale"
+form = "Follows the 1937 section and photographs of the model. Speer's figures are used where he gives them; the total height is reported as 290 or 320 m."
+
+[header]
+Architect = "Albert Speer (1905–1981), from sketches by Adolf Hitler"
+Designed = "1937–1940"
+"Intended site" = "The bend of the Spree, Berlin, beside the Reichstag"
+"Height / scale" = "{height} m high; a dome {span} m across on a block {base} m square and {podium} m high"
+
+[size]
+height = 290
+span = 250
+base = 315
+podium = 74
+
+[captions]
+section = "Section, with St Peter's inside it. The people on the floor are to scale"
+
+[[sources]]
+text = "Albert Speer, *Inside the Third Reich*, New York: Macmillan, 1970, pp. 151–156. A self-serving witness, but the main one for the figures."
+url = "https://archive.org/details/inside-the-third-reich-memoirs-by-albert-speer"
+
+[[sources]]
+text = "M. Kunze, \"Ingenieure für Hitlers 'Germania'\", Diplomarbeit, BTU Cottbus, 2000/01, on the structure."
+url = "https://www.b-tu.de/bautechnikgeschichte-und-tragwerkserhaltung/lehre/abschlussarbeiten/diplomarbeiten/grosse-halle-des-volkes"
+
+[[sources]]
+text = "Library of Congress, LOT 8787, *Berlin, Kuppelhalle*, 1937, drawings."
+url = "https://www.loc.gov/item/2005678923/"
+
+[[sources]]
+text = "Susanne Willems, *Der entsiedelte Jude: Albert Speers Wohnungsmarktpolitik für den Berliner Hauptstadtbau*, Berlin, 2002, on the evictions."
+
+[model]
+cut = [0, -1, 0, 0]

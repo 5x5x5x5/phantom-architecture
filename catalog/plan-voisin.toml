@@ -1,0 +1,32 @@
+part = 5
+order = 1
+name = "Plan Voisin"
+short = "Plan Voisin"
+year = 1925
+by = "Le Corbusier"
+latitude = 48.9
+chip = "unbuilt — an exhibit"
+caption = "The eighteen towers with the city they would have replaced shown at the edges"
+form = "The spacing, height and plan of the towers follow Le Corbusier's figures and drawings. The old streets are generic, not a survey of Paris."
+
+[header]
+Architect = "Le Corbusier (Charles-Édouard Jeanneret, 1887–1965)"
+Exhibited = "1925, in the Pavillon de l'Esprit Nouveau, Paris"
+"Intended site" = "The Right Bank, from the rue de Rivoli to the Gare de l'Est"
+"Height / scale" = "Eighteen towers of 60 storeys, about {height} m, {spacing} m apart, on 240 hectares"
+
+[size]
+height = 200
+spacing = 400
+
+[[sources]]
+text = "Le Corbusier, *The City of To-morrow and its Planning*, trans. Frederick Etchells, 1929 (*Urbanisme*, 1925), pp. 277–289."
+url = "https://archive.org/details/dli.ministry.11201"
+
+[[sources]]
+text = "V. Velásquez, \"Architectural Patrimony in the Graphical Representation of the Voisin Plan\", *Journal of Architecture and Urbanism* 40.3 (2016), 229–239."
+url = "https://doi.org/10.3846/20297955.2016.1210051"
+
+[[sources]]
+text = "Fondation Le Corbusier, *Plan Voisin, Paris, France, 1925*."
+url = "https://www.fondationlecorbusier.fr/oeuvre-architecture/projets-plan-voisin-paris-france-1925/"

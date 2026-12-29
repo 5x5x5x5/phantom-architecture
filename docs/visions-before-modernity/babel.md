@@ -1,46 +1,19 @@
----
-title: "The Tower of Babel (1563)"
-architect: "Pieter Bruegel the Elder"
-year: 1563
-site: "Shinar (as painted, Antwerp in the background)"
-status: "imagined"
----
-
-# The Tower of Babel
-
-<dl class="entry-meta">
-<dt>Architect</dt><dd>Pieter Bruegel the Elder (painter; the "architect" is the biblical Nimrod)</dd>
-<dt>Painted</dt><dd>1563 (Vienna version); second version c. 1568 (Rotterdam)</dd>
-<dt>Intended site</dt><dd>Shinar; Bruegel transposes it onto a harbour that reads as Antwerp</dd>
-<dt>Height / scale</dt><dd>Bruegel's tower reads at approximately 500 metres — far taller than any building of 1563, or 2026</dd>
-<dt>Status</dt><dd><span class="status-chip">imagined — abandoned by God</span></dd>
-</dl>
-
-<figure>
-  <img src="../../assets/illustrations/babel.svg" alt="schematic elevation of the Tower of Babel" />
-  <figcaption>Seven stepped drums, a spiral ramp, and the famously unfinished top</figcaption>
-</figure>
-
 ## What it was
 
-Genesis 11 gives the tower a single sentence of description: the people of Shinar resolved to build "a city, and a tower, whose top may reach unto heaven." Everything else — its form, its engineering, its colour, its ruin — has been supplied by painters. Bruegel's Vienna *Tower of Babel*, painted in 1563, is the painting that most people mean when they picture the building. It is the canonical Babel.
+Genesis 11 says little about the building. Its makers "had brick for stone, and slime had they for morter", they wanted a tower "whose top may reach unto heaven", and when the Lord came down to look at it he confounded their language and they stopped. There is no height, no plan and no architect. Nimrod, usually taken to be the king in the pictures, comes from Flavius Josephus and not from Genesis.
 
-The design is a seven-drum stepped cylinder, each drum smaller than the one beneath, wrapped by a continuous spiral ramp along which tiny figures haul tiny stones. The lower drums are built in a Roman arcaded masonry recognisable from the Colosseum; the higher drums shift toward rougher fabrications. At the very top, the construction breaks down mid-air, with scaffolds and half-raised blocks. The painting is in the middle of construction forever.
+The tower most people now see when they hear the word was painted by Pieter Bruegel the Elder. He painted it at least three times. A large panel in Vienna is signed and dated 1563. A smaller one in Rotterdam is undated and probably later. A miniature on ivory is lost.
 
-Bruegel places the tower at the edge of a working port. Ships are moored at the base. Cranes are operating. In the foreground the king — Nimrod — inspects the work with his retinue while masons bow. The painter has transposed a biblical scene onto the Low Countries of his day, and the tower stands as a project that Antwerp's merchants could plausibly have commissioned if they'd had the labour and the hubris.
+In the Vienna panel the tower is built around and out of a hill of natural rock, beside a harbour that resembles Antwerp's. Its model is the Colosseum. Arcaded storeys of pale stone wrap a core of red brick. The storeys are not level rings: a ramp winds up the outside, the arches stand square to the ramp, and because the ramp slopes the whole tower tips to the left. Gangs of masons work at every level, each with its own huts and cranes. The work at the top has gone ahead of the work at the bottom. The red core rises through a band of cloud while whole bays near the ground are still bare rock.
 
 ## Why it failed
 
-The scriptural reason: language. God, displeased with the project's presumption, confused the tongues of the builders; they could no longer coordinate; the tower was abandoned. The reason the tower remains unbuilt in any subsequent era is structural. No masonry compression tower of the proportions Bruegel paints can stand: the load at the base would exceed the compressive strength of the stone long before the upper drums rose. The tower in the painting is already failing — the drums are visibly out of plumb, and cracks run through the lower courses. Bruegel knew this. He was painting a *ruin-in-progress*.
+In the story it failed because the builders no longer understood one another. The painting can be read as adding a reason of its own. The arches are set out square to a sloping surface, so the error grows with every turn, and the shell and the core are plainly at different stages of different plans. A builder looking at the panel would say that nobody is in charge of it.
 
-The choice of cloud level is itself a kind of admission. The upper drums disappear into a layer of mist. We never see the top. The building's crown is literally beyond depiction.
+Weight is not the difficulty. It is often said that a stone tower of such a size would crush itself, and at this size it would not. Measured against the figures, the Vienna tower is perhaps 100 to 150 metres high, no more than the tallest Gothic spires, and the stress at the foot of a solid pile that tall is a small fraction of what sound masonry will bear. What stops such a building is the ground, which settles unevenly under so broad a base, then the labour, and then the time, which runs longer than any one ruler's patience.
 
 ## What-if
 
-If the Tower of Babel existed, it would be what Boullée's cenotaph and Tatlin's spiral attempt to be: a building whose size is the message, independent of function. The iconography of the colossal — Lenin on Iofan's base, Hitler under Speer's dome, Saddam Hussein's Victory Arch — all inherit something from Bruegel's plate, by way of every painter who copied it for four hundred years.
+The Rotterdam panel is the nearest Bruegel came to an answer. There the tower is about two and a half times as large against its figures, finished nearly all the way round, darker, and red at the top. No king has come to see it. The building has outgrown the person who ordered it.
 
-Bruegel's tower is also the first ruin of modernity. The building does not die from age; it dies from ambition. The stones are fresh. The cranes are still turning. The building has simply been too large to build for as long as anyone has tried to imagine such a building, and it will remain so.
-
----
-
-**Next:** [Sforzinda →](sforzinda.md)
+The Vienna picture has been copied ever since, and it is where the eye goes whenever a tall building is accused of pride. Several of the buildings in this catalog were meant, like Babel, to be seen from everywhere, and their promoters would not have enjoyed the comparison. What sets Bruegel's apart is how much attention he gives to the work itself: hoists, scaffolds, barges at the quay, masons who break off to kneel as the king goes by. Someone who paid no attention to the moral could still learn from the panel how a large building was put up in the Low Countries in 1563.

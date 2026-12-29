@@ -1,336 +1,443 @@
-"""Part II — the Enlightenment."""
+"""Part II. The Enlightenment."""
 
 from __future__ import annotations
 
 import math
 import random
+from collections.abc import Callable
+from dataclasses import replace
 
-from .kit import (
-    FAINT,
-    INK,
-    PAPER,
-    Pt,
-    arc,
-    box,
-    circle,
-    cypress,
-    dim_v,
-    ground,
-    hatch,
-    line,
-    note,
-    person,
-    poly,
-    rect,
-    scale_bar,
-    text,
-    tone,
-    write,
-)  # fmt: skip
+from records import Record
+
+from . import refs
+from .registry import model, sheets
+from .sheet import Sheet
+from .solid import P2, TAU, V, Model, add, ccw, dot, key, lift, ngon, rect, ring, sub, sun
+from .view import Ortho
+
+# --- Boullée ----------------------------------------------------------------
+# Every proportion is a fraction of the outer diameter, measured from the
+# elevation and the two sections in the Bibliothèque nationale.
 
 
-def newton_cenotaph() -> None:
-    """Boullée's sphere, sunk into three planted terraces."""
-    cx, gy, r = 360.0, 432.0, 150.0
-    cy = gy - r - 2
-    rng = random.Random(1784)
-    b = [ground(gy), circle(cx, cy, r, 1.7, PAPER)]
-    b.append(
-        hatch(
-            arc(cx, cy, r, r, -78, 78) + arc(cx, cy, r * 0.6, r, 78, -78), 3, 60, o=0.4
-        )
-    )
-    # the shell is pierced so that daylight reads as stars from inside
-    for _ in range(120):
-        a, d = rng.uniform(0, math.tau), r * 0.93 * math.sqrt(rng.random())
-        b.append(
-            circle(
-                cx + d * math.cos(a),
-                cy - d * math.sin(a),
-                rng.choice((0.6, 0.8, 1.1)),
-                0,
-                INK,
-            )
-        )
+def _swept(m: Model, prof: list[P2], gap: Callable[[float, float], float], n: int = 72, **kw) -> None:
+    """Spin a closed outline, leaving out an arc on the south side.
 
-    for hw, top, bot, trees in (
-        (176, 322, 358, 20),
-        (222, 358, 396, 23),
-        (262, 396, gy, 26),
-    ):
-        if hw == 176:
-            for deg in range(-84, 85, 4):
-                b.append(
-                    cypress(cx + (hw - 6) * math.sin(math.radians(deg)), top, trees)
-                )
-        b.append(rect(cx - hw, top, 2 * hw, bot - top, 1.3, PAPER))
-        b.append(line(cx - hw, top + 4, cx + hw, top + 4, 0.5))
-        b.append(
-            hatch(
-                [
-                    (cx + hw * 0.7, top),
-                    (cx + hw, top),
-                    (cx + hw, bot),
-                    (cx + hw * 0.7, bot),
-                ],
-                3,
-                60,
-                o=0.35,
-            )
-        )
-        if hw != 176:
-            inner = hw - 44
-            for deg in range(-84, 85, 4):
-                x = cx + (inner + 38) * math.sin(math.radians(deg))
-                if abs(x - cx) > 42:
-                    b.append(cypress(x, top, trees))
-
-    stair = [(cx - 36, gy), (cx + 36, gy), (cx + 18, 358), (cx - 18, 358)]
-    b.append(poly(stair, 1.0, PAPER))
-    for i in range(1, 18):
-        y = gy - i * 4.1
-        half = 36 - 18 * (gy - y) / (gy - 358)
-        b.append(line(cx - half, y, cx + half, y, 0.4))
-    portal = [(cx - 8, 358), *arc(cx, 342, 8, 8, 180, 0, 8), (cx + 8, 358)]
-    b.append(poly(portal, 0, INK))
-    for x, y in (
-        (cx - 7, 372),
-        (cx + 5, 392),
-        (cx - 52, gy),
-        (cx + 61, gy),
-        (cx + 70, gy),
-        (148, gy),
-        (604, gy),
-    ):
-        b.append(person(x, y, 3.6))
-    b.append(dim_v(650, cy - r, cy + r, "sphere c. 150 m"))
-    write(
-        "newton-cenotaph",
-        "Cenotaph for Newton — Boullée, 1784",
-        "elevation",
-        "figures at the stair to scale",
-        "".join(b),
-    )
+    ``gap`` gives half the width of the opening, in radians, at a radius and
+    height, so that the opening can be bowl-shaped.
+    """
+    prof = ccw(prof)
+    b = m.body()
+    rows = []
+    for r, z in prof:
+        g = gap(r, z)
+        a0 = -math.pi / 2 + g
+        rows.append([(r * math.cos(a0 + (TAU - 2 * g) * i / n), r * math.sin(a0 + (TAU - 2 * g) * i / n), z) for i in range(n + 1)])
+    for i, lo in enumerate(rows):
+        hi = rows[(i + 1) % len(rows)]
+        for a in range(n):
+            for tri in ((lo[a], lo[a + 1], hi[a + 1]), (lo[a], hi[a + 1], hi[a])):
+                if len({key(p) for p in tri}) == 3:
+                    m.face(tri, b, soft=True, **kw)
+    if any(gap(r, z) > 0 for r, z in prof):  # the two sides of the opening
+        mid = (sum(p[0] for p in prof) / len(prof), sum(p[1] for p in prof) / len(prof))
+        for a, flip in ((0, False), (n, True)):
+            g = gap(*mid)
+            t = -math.pi / 2 + (g if a == 0 else -g)
+            hub = (mid[0] * math.cos(t), mid[0] * math.sin(t), mid[1])
+            for i, lo in enumerate(rows):
+                p, q = lo[a], rows[(i + 1) % len(rows)][a]
+                if key(p) != key(q):
+                    m.face((hub, p, q) if flip else (hub, q, p), b, soft=True, **kw)
 
 
-def chaux() -> None:
-    """Ledoux's saltworks: the half that was built, and the half that was not."""
-    cx, cy, rr = 360.0, 258.0, 118.0
+def _globe(r: float, zc: float, z0: float, z1: float, k: int) -> list[P2]:
+    """A sphere's profile between two heights."""
+    a0, a1 = (math.asin(max(min((z - zc) / r, 1), -1)) for z in (z0, z1))
+    return [(r * math.cos(a0 + (a1 - a0) * i / k), zc + r * math.sin(a0 + (a1 - a0) * i / k)) for i in range(k + 1)]
 
-    def at(deg: float, rad: float) -> Pt:
-        a = math.radians(deg)
-        return (cx + rad * math.cos(a), cy - rad * math.sin(a))
 
-    b = []
-    # projected: the mirror half that would have closed the circle
-    for rad in (rr, rr + 24, rr + 54):
-        b.append(
-            poly(
-                arc(cx, cy, rad, rad, 180, 360, 40),
-                0.7,
-                c=FAINT,
-                close=False,
-                dash="4 3",
-            )
-        )
-    for deg in (198, 234, 270, 306, 342):
-        b.append(
-            poly(box(*at(deg, rr + 10), 46, 17, deg - 90), 0.7, c=FAINT, dash="3 2.5")
-        )
-        b.append(line(cx, cy, *at(deg, rr), 0.35, FAINT, dash="2 4"))
-    b.append(text(cx, cy + 60, "Second half projected", 6.5, "middle"))
-    b.append(text(cx, cy + 70, "never built", 6.5, "middle"))
+@model("newton-cenotaph")
+def newton(rec: Record) -> Model:
+    m = Model()
+    d = rec.assumed["diameter"]
+    ro, ri, zc = d / 2, 0.45 * d, d / 2
+    top1, top2 = 0.305 * d, 0.425 * d  # tops of the two drums
+    r1, r2, r0 = 0.79 * d, 0.555 * d, 1.035 * d
 
-    # built: court, gardens behind each pavilion, and the wall along the diameter
-    b.append(tone(arc(cx, cy, rr, rr, 0, 180, 40), 0.06))
-    for deg in range(0, 181, 5):
-        b.append(line(*at(deg, rr + 25), *at(deg, rr + 51), 0.35, FAINT))
-    for rad, wt in ((rr, 1.0), (rr + 24, 0.6), (rr + 54, 1.2)):
-        b.append(poly(arc(cx, cy, rad, rad, 0, 180, 40), wt, close=False))
-    b.append(line(cx - rr - 54, cy, cx + rr + 54, cy, 1.2))
-    for deg in (18, 54, 90, 126, 162):
-        b.append(line(cx, cy - 17, *at(deg, rr), 0.4, FAINT))
-        gate = deg == 90
-        b.append(
-            poly(
-                box(
-                    *at(deg, rr + 10), 56 if gate else 46, 19 if gate else 17, deg - 90
-                ),
-                1.0,
-                INK,
-                o=0.85,
-            )
-        )
+    def none(r: float, z: float) -> float:
+        return 0.0
+
+    def bowl(r: float, z: float) -> float:
+        """The front of the lower drum, scooped out to show the sphere."""
+        half = d * (0.285 + 0.215 * math.sin(math.pi / 2 * min(z / top1, 1)))
+        return math.asin(min(half / max(r, half), 1)) if r > half else math.asin(min(half / r1, 1))
+
+    foot = 30.0
+    zo, zi = zc - math.sqrt(ro**2 - foot**2), zc - math.sqrt(ri**2 - foot**2)
+    _swept(m, [*_globe(ro, zc, zo, d, 30), (0, zc + ri), *_globe(ri, zc, zi, zc + ri, 34)[::-1]], none)
+    # the drum behind the sphere, with quarter-circle galleries inside it
+    hug = [(r + 0.3, z) for r, z in _globe(ro, zc, 0.06 * d, top1, 12)]
+    galleries = [(0.60 * d, 0.02 * d), (0.60 * d, 0.166 * d)]
+    galleries += [(0.60 * d + 0.146 * d * math.sin(math.pi / 2 * i / 8), 0.02 * d + 0.146 * d * math.cos(math.pi / 2 * i / 8)) for i in range(1, 9)]
+    _swept(m, [(hug[0][0], 0), (0.56 * d, 0), (0.56 * d, 0.2 * d), (0.76 * d, 0.2 * d), (0.76 * d, 0), (r1, 0), (r1, top1), *hug[::-1]], bowl)
+    _swept(m, [(0.56 * d, 0), (0.60 * d, 0), *galleries, (0.76 * d, 0.02 * d), (0.76 * d, 0.2 * d), (0.56 * d, 0.2 * d)], bowl)
+    m.lathe([(r1 - 0.02 * d, top1 - 0.03 * d), (r1 + 0.02 * d, top1 - 0.03 * d), (r1 + 0.02 * d, top1), (r1 - 0.02 * d, top1)], n=96, style="e")
+    hug2 = [(r + 0.2, z) for r, z in _globe(ro, zc, top1, top2, 6)]
+    m.lathe([(hug2[0][0], top1), (r2, top1), (r2, top2), *hug2[1:][::-1]], n=96)
+    m.lathe([(r2 - 1, top2 - 2.4), (r2 + 1.4, top2 - 2.4), (r2 + 1.4, top2), (r2 - 1, top2)], n=96, style="f")
+    m.revolve([(r0, -6), (r0, -3), (r0 - 3, -3), (r0 - 3, 0)], n=96, style="e")
+    # the way in: a low passage, a stair, and a platform at the lowest point
+    w = 9.0
+
+    def lay(outline: list[P2], x0: float = -w, x1: float = w) -> None:
+        """Extrude a (y, z) section across the axis."""
+        flat = Model()
+        flat.slab(ccw(outline), [], x0, x1)
+        m.extend(flat.mapped(lambda p: (p[2], p[0], p[1])))
+
+    def bed(y: float) -> float:
+        return zc - math.sqrt(ri**2 - y * y)
+
+    mouth = -0.285 * d
+    lay([(mouth, 5.2), (-15, 5.2), (-9, 12.2 - 3.9), (-9, bed(9)), *[(y, bed(y)) for y in (-15, -21, -27, -foot)], (-foot, 8.5), (mouth, 8.5)])
+    steps: list[P2] = [(-15.0, 0.0)]
+    for i in range(12):
+        steps += [(-15 + i * 0.75, (i + 1) * 0.72), (-15 + (i + 1) * 0.75, (i + 1) * 0.72)]
+    lay([(mouth, -2.5), (foot, -2.5), (foot, bed(foot)), *[(y, bed(y)) for y in (24, 18, 12)], (8, 8.64), *steps[::-1], (mouth, 0)])
+    under = [(r, zc - math.sqrt(ro**2 - r * r)) for r in (w + 0.5, 12, 18, 24, foot)]
+    upper = [(r, bed(r)) for r in (foot, 24, 18, 12, w + 0.5)]
+    _swept(m, [*under, *upper], lambda r, z: math.asin(min(w / r, 1.0)), n=48)
+    for s in (-1, 1):  # the walls of the passage, out to its mouth
+        m.box((s * (w + 0.75), (mouth - foot) / 2), 1.5, -mouth - foot + 6, 0, 5.2)
+    m.box((0, 2.4), 4.6, 2.4, 8.64, 9.6)  # the tomb, on its step
+    m.box((0, 2.4), 3.8, 1.6, 9.6, 11.4)
+    # the tunnel mouth and the stair to it
+    m.box((0, mouth - 1.0), 30, 2.0, 0, 11)
+    door = refs.arch((0, mouth - 2.1, 0), (1, 0, 0), 15, 8.2, 12)
+    m.face(door, open=True, tone=3)
+    for i in range(3):
+        m.box((0, mouth - 8 - 2 * (2 - i)), 0.27 * d, 12 + 4 * (2 - i) - 8, 0, 0.7 * (i + 1), style="f")
+    for x in (-26, -14.5, 14.5, 26):
+        m.box((x, mouth - 7), 3.4, 7, 0, 2.6, style="f")
+        m.box((x, mouth - 7), 2.0, 5.4, 2.6, 4.6, style="f")
+        m.box((x, mouth - 9.2), 1.7, 1.6, 4.6, 6.6, style="f")
+    # two flights up to the altar on the upper drum
+    for s in (-1, 1):
+        for i in range(9):
+            a = math.radians(-90 + s * (13 - 1.35 * i))
+            c = ((r2 + 4) * math.cos(a), (r2 + 4) * math.sin(a))
+            m.box(c, 2.6, 7, top1, top1 + (top2 - top1) * (i + 1) / 9, math.degrees(a) + 90, style="f")
+    m.box((0, -r2 + 2.0), 5, 4, top2, top2 + 4.4, style="f")
+    # clipped cypresses, in rings
+    for r, z, rows, front in ((r2, top2, 2, 0), (r1, top1, 4, 24), (r0 - 4, 0, 4, 26)):
+        for q in range(rows):
+            rr = r - 3.4 - 5.4 * q
+            many = round(TAU * rr / 6.4)
+            for i in range(many):
+                a = -90 + 360 * (i + 0.5) / many
+                if abs((a + 90 + 180) % 360 - 180) > front and (z > 0 or rr > r1 + 5):
+                    if rr > (ro + 2.5 if z == top2 else r2 + 4 if z == top1 else 0):
+                        m.tree((rr * math.cos(math.radians(a)), rr * math.sin(math.radians(a))), 10.5, z, "cypress")
+    # stars: light let in through the vault
+    rnd = random.Random(1687)
+    for _ in range(170):
+        a, e = rnd.uniform(0, TAU), math.asin(rnd.uniform(-0.05, 0.97))
+        p = ((ri - 0.2) * math.cos(e) * math.cos(a), (ri - 0.2) * math.cos(e) * math.sin(a), zc + (ri - 0.2) * math.sin(e))
+        t = 0.55
+        m.line([(p[0], p[1], p[2] - t), (p[0], p[1], p[2] + t)], "a")
+    # the inside of the sphere is dark
+    dark = []
+    for g in m.faces:
+        c = g.loops[0][0]
+        inward = dot(g.normal, sub((0, 0, zc), c)) > 0.6 * ri and math.dist(c, (0, 0, zc)) < ri + 0.3
+        dark.append(replace(g, tone=3) if inward else g)
+    m.faces = dark
+    return m
+
+
+@sheets("newton-cenotaph")
+def newton_sheets(rec: Record, m: Model) -> list[Sheet]:
+    d = rec.assumed["diameter"]
+    s = Sheet(rec, "Axonometric", "The figures are in Boullée's drawing")
+    scene = Model()
+    scene.extend(m)
+    rnd = random.Random(1784)
+    for _ in range(34):
+        scene.person(rnd.uniform(-36, 36), rnd.uniform(-152, -62))
+    v = s.view(scene, Ortho(0, 11, 2.02, (0, 0, 0), (350, 372)), sun=sun(48.9, 14, 15.2))
+    s.dim(v, (0, 0, 0), (0, 0, d), (326, 0), "diameter", "about {:.0f} m")
+    s.note(v, "Tunnel to\nthe tomb", 60, 446, (2, -0.285 * d - 2.1, 3))
+    c = Sheet(rec, "Section by day, looking west", "Points of light are holes in the vault", slug=f"{rec.slug}-section")
+    half = m.cut((0, 0, 0), (1, 0, 0))
+    for y in (4.6, 6.4, 10):
+        half.person(-2, y, 8.64 if y < 8 else 8.9)
+    for y in (-58, -64, -30, -24):
+        half.person(-2, y, 0)
+    v = c.view(half, Ortho(90, 0, 2.14, (0, 0, 0), (350, 410)), sun=sun(48.9, 12, 16), ground=False)
+    c.note(v, "Tomb", 400, 455, (0, 2.4, 10.4))
+    c.note(v, "Passage", 150, 455, (-9, -36, 2.4))
+    c.note(v, "Gallery", 600, 250, (-30, 105.8, 12))
+    return [s, c]
+
+
+# --- Ledoux -----------------------------------------------------------------
+
+
+def _hall(m: Model, c: P2, dx: float, dy: float, eaves: float, top: float, turn: float, hip: float = 0.0, **kw) -> None:
+    """A hipped block, turned on plan."""
+    part = Model()
+    refs.ridge(part, (0, 0), dx, dy, eaves, top, "x" if dx >= dy else "y", hip=hip or min(dx, dy) / 2, **kw)
+    m.add(part, (*c, 0.0), turn)
+
+
+@model("chaux")
+def chaux(rec: Record) -> Model:
+    """The works as built. The centre is the front of the Director's House."""
+    m = Model()
+    r = rec.size["diameter"] / 2
+
+    def on(a: float, q: float, z: float = 0.0) -> V:
+        """Degrees round the arc from the west end, by way of the south."""
+        t = math.radians(180 + a)
+        return (q * r * math.cos(t), q * r * math.sin(t), z)
+
+    # the Director's House and the stables behind it
+    _hall(m, (0, 21), 24, 26, 15, 19, 0, 8)
+    m.box((0, 21), 9, 9, 17, 25)
+    refs.ridge(m, (0, 4), 24, 8, 14.5, 19, "y")
     for i in range(6):
-        b.append(circle(cx - 20 + i * 8, cy - rr - 24, 1.4, 0, INK))
-        b.append(circle(cx - 12.5 + i * 5, cy - 22, 1.1, 0, INK))
-    b += [
-        rect(cx - 15, cy - 17, 30, 30, 1.0, INK, o=0.9),
-        rect(cx - 94, cy - 13, 64, 24, 1.0, INK, o=0.85),
-        rect(cx + 30, cy - 13, 64, 24, 1.0, INK, o=0.85),
-        rect(cx - 10, cy + 19, 20, 11, 0.8, PAPER),
-        text(cx, cy - rr - 62, "Gatehouse", 6.5, "middle"),
-        note(578, 150, "Workshops + lodgings", at(18, rr + 10)),
-        note(578, 236, "Kitchen gardens", at(5, rr + 38)),
-        note(578, 318, "Director's house", (cx + 9, cy + 7)),
-        note(142, 150, "Lines of sight", at(140, rr * 0.6), "end"),
-        note(142, 318, "Salt workshops", (cx - 70, cy + 5), "end"),
-        rect(48, 438, 12, 6, 0.8, INK, o=0.85),
-        text(66, 444, "Built 1775–79", 6.5),
-        rect(160, 438, 12, 6, 0.7, c=FAINT, dash="3 2.5"),
-        text(178, 444, "Projected", 6.5),
-        scale_bar(608, 440, 64, "100 m"),
-    ]
-    write("chaux", "Royal Saltworks at Chaux — Ledoux, 1775", "plan", "", "".join(b))
+        x = -9.6 + 3.84 * i
+        m.revolve([(0.85, 2), (0.85, 14)], (x, -1.4), 8, style="f")
+        for k in range(1, 7):  # drums alternately round and square
+            if k % 2:
+                m.box((x, -1.4), 2.3, 2.3, 2 + 1.7 * k, 3.7 + 1.7 * k, style="f")
+    m.box((0, 0.6), 25, 8.4, 0, 2)
+    for i in range(4):
+        m.box((0, -4.4 - 0.9 * i), 25, 1.0, 0, 2 - 0.5 * i, style="f")
+    _hall(m, (0, 58), 46, 12, 7, 12, 0)
+    for s in (-1, 1):  # the boiling halls and the clerks' pavilions
+        x = s * 71
+        _hall(m, (x, 6), 80, 28, 8, 20, 0, 14)
+        refs.ridge(m, (x, -5), 15, 12, 10, 15, "y")
+        for u in (-4.6, 0, 4.6):
+            m.line(refs.arch((x + u, -11.05, 0), (1, 0, 0), 3.4, 6.6, 8), "f")
+        for u in (-28, -20, 20, 28):
+            m.box((x + u, -3), 3, 3, 10, 13.4, style="f")
+            m.line(refs.arch((x + u, -8.05, 1), (1, 0, 0), 2.6, 4.4, 6), "f")
+        _hall(m, (s * 146, 4), 18, 26, 9, 14, 0)
+    # five buildings on the arc
+    for a in (18, 54, 90, 126, 162):
+        gate = a == 90
+        for d, long, deep, eaves, top in ((0, 20, 17, 9, 14.5), (-8.2, 21, 13, 6, 10.5), (8.2, 21, 13, 6, 10.5)):
+            x, y, _ = on(a + d, 0.635)
+            _hall(m, (x, y), long, deep, eaves, top, a + d + 90)
+        if gate:
+            x, y, _ = on(90, 0.70)
+            m.box((x, y + 3), 25, 13, 0, 11.5)
+            m.box((x, y + 3), 27, 15, 11.5, 13, style="f")
+            for i in range(6):
+                m.revolve([(0.9, 0), (0.9, 11.5)], (x - 11 + 4.4 * i, y - 6), 8, style="f")
+            m.box((x, y - 5), 27, 5, 11.5, 14.5)
+        else:
+            x, y, _ = on(a, 0.635)
+            for u in (-3.6, 0, 3.6):
+                t = math.radians(180 + a)
+                n = (-math.cos(t), -math.sin(t))
+                p = (x + n[0] * 8.56 - n[1] * u, y + n[1] * 8.56 + n[0] * u, 0.0)
+                m.line(refs.arch(p, (-n[1], n[0], 0), 2.6, 5.4, 6), "f")
+    # the wall, the workers' gardens and the avenue
+    for q, w in ((1.0, "e"), (0.975, "f"), (0.9, "x")):
+        m.line([on(3 * i, q) for i in range(61)], w)
+    m.line([on(0, 1.0), on(0, 1.0, 0), (-r, 82, 0), (r, 82, 0), on(180, 1.0)], "e")
+    walls = [on(3 * i, 1.0) for i in range(61)]
+    m.ribbon(walls, [(x, y, 3.0) for x, y, _ in walls])
+    m.ribbon([(-r, 0, 0), (-r, 82, 0), (r, 82, 0), (r, 0, 0)], [(-r, 0, 3), (-r, 82, 3), (r, 82, 3), (r, 0, 3)])
+    for a in range(6, 175, 4):
+        if min(abs(a - k) for k in (0, 36, 72, 108, 144, 180)) > 3 and abs(a - 90) > 4:
+            m.line([on(a, 0.70), on(a, 0.9)], "x")
+        if abs(a - 90) > 5:
+            x, y, _ = on(a, 0.93)
+            m.tree((x, y), 9)
+        x, y, _ = on(a, 0.535)
+        m.tree((x, y), 7)
+    for q in (0.12, 0.49):
+        m.line([on(3 * i, q) for i in range(4, 57)], "x")
+    # the half that was only drawn: the ring closed, and a town around it
+    city = rec.assumed["city"] / 2
+    for q in (0.56, 0.71, 1.0):
+        m.line([(r * q * math.cos(math.radians(a)), r * q * math.sin(math.radians(a)) + 0, 0) for a in range(26 if q == 1 else 14, 155 if q == 1 else 167, 3)], "ad")
+    for a in (18, 54, 90, 126, 162):
+        t = math.radians(a)
+        c = (0.635 * r * math.cos(t), 0.635 * r * math.sin(t))
+        plan = rect(c, 58, 15, a + 90)
+        for z in (0, 9):
+            m.line(lift(plan, z, close=True), "ad")
+        for p in plan:
+            m.line([(*p, 0), (*p, 9)], "ad")
+    m.line(lift(ngon((0, 0), city, 90, 0, city * 0.92), 0, close=True), "ad")
+    for i in range(28):
+        a = 360 * (i + 0.5) / 28
+        t = math.radians(a)
+        q = 0.79
+        c = (city * q * math.cos(t), city * q * 0.92 * math.sin(t))
+        if abs(a - 270) > 9 and abs(a - 90) > 9 and abs(math.sin(t)) > 0.12:
+            m.line(lift(rect(c, 44, 26, a + 90), 0, close=True), "ad")
+    for s in (-1, 1):  # church and law court
+        m.line(lift(rect((s * city * 0.76, 0), 60, 60), 0, close=True), "ad")
+    return m
 
 
-def _statue(x: float, y: float) -> str:
-    return line(x, y, x, y - 6, 1.0) + circle(x, y - 7.5, 1.3, 0, INK)
+@sheets("chaux")
+def chaux_sheets(rec: Record, m: Model) -> list[Sheet]:
+    s = Sheet(rec, "Axonometric", "Solid line: standing. Dashed: drawn")
+    r, city = rec.size["diameter"] / 2, rec.assumed["city"] / 2
+    v = s.view(m, Ortho(-16, 36, 0.80, (0, 0, 0), (360, 262)), sun=sun(47, 12, 9.4))
+    s.dim(v, (-r, 0, 0), (r, 0, 0), (20, 104), "diameter", side=-1)
+    s.note(v, "Director's House", 262, 76, (0, 14, 18.6))
+    s.note(v, "Boiling halls", 440, 82, (88, 0, 13))
+    s.note(v, "Entrance", 545, 352, on_gate(r))
+    s.note(v, "The unbuilt half", 44, 92, None)
+    del city
+    return [s]
 
 
-def soane_royal_palace() -> None:
-    """Soane's student palace: portico, saucer dome, colonnaded wings."""
-    cx, gy = 360.0, 432.0
-    b = [ground(gy)]
+def on_gate(r: float) -> V:
+    return (0.0, -0.70 * r + 1, 14.5)
 
-    # dome and drum, behind everything
-    dome = [(cx - 42, 229), *arc(cx, 229, 42, 31, 180, 0, 20), (cx + 42, 229)]
-    b += [
-        poly(dome, 1.2, PAPER),
-        hatch(
-            arc(cx, 229, 42, 31, 0, 80, 10) + arc(cx, 229, 24, 31, 80, 0, 10),
-            2.6,
-            60,
-            o=0.4,
-        ),
-        rect(cx - 5, 193, 10, 6, 0.9, PAPER),
-        circle(cx, 190, 2.4, 0.9, PAPER),
-        rect(cx - 46, 229, 92, 5, 0.9, PAPER),
-        rect(cx - 50, 234, 100, 6, 0.9, PAPER),
-        rect(cx - 54, 240, 108, 34, 1.1, PAPER),
-    ]
-    for deg in range(-75, 76, 15):
-        x = cx + 54 * math.sin(math.radians(deg))
-        b.append(line(x, 243, x, 272, 0.5))
 
-    # wings and end pavilions
-    for sx in (-1, 1):
-        inner, outer = cx + sx * 150, cx + sx * 290
-        pav = outer - sx * 50
-        lo, hi = min(inner, pav), max(inner, pav)
-        b += [
-            rect(lo, 346, hi - lo, gy - 346, 1.1, PAPER),
-            rect(lo, 338, hi - lo, 8, 0.9, PAPER),
-            rect(lo, 329, hi - lo, 9, 0.6, PAPER),
-            line(lo, 416, hi, 416, 0.6),
-        ]
-        for i in range(int((hi - lo) / 4)):
-            b.append(line(lo + 2 + i * 4, 331, lo + 2 + i * 4, 337, 0.4))
-        bay = (hi - lo) / 4
-        for i in range(5):
-            b.append(rect(lo + i * bay - 2, 346, 4, 70, 0.7, PAPER))
-        for i in range(4):
-            x = lo + (i + 0.5) * bay
-            b.append(
-                poly(
-                    [(x - 5, 410), *arc(x, 376, 5, 5, 180, 0, 6), (x + 5, 410)],
-                    0.7,
-                    INK,
-                    o=0.7,
-                )
-            )
-        plo, phi = min(pav, outer), max(pav, outer)
-        mid = (plo + phi) / 2
-        b += [
-            rect(plo, 330, 50, gy - 330, 1.2, PAPER),
-            poly([(plo - 4, 330), (mid, 311), (phi + 4, 330)], 1.2, PAPER),
-            line(plo, 416, phi, 416, 0.6),
-            poly(
-                [(mid - 7, 416), *arc(mid, 368, 7, 7, 180, 0, 6), (mid + 7, 416)],
-                0.7,
-                INK,
-                o=0.7,
-            ),
-            _statue(mid, 311),
-        ]
-        for dx in (-19, 19):
-            b.append(rect(mid + dx - 2.5, 338, 5, 78, 0.7, PAPER))
+# --- Soane ------------------------------------------------------------------
 
-    # main block
-    b += [
-        rect(cx - 150, 300, 300, gy - 300, 1.3, PAPER),
-        rect(cx - 150, 272, 300, 18, 0.9, PAPER),
-        rect(cx - 154, 290, 308, 10, 1.0, PAPER),
-        line(cx - 150, 410, cx + 150, 410, 0.8),
-    ]
-    for y in (416, 421.5, 427):
-        b.append(line(cx - 150, y, cx + 150, y, 0.35))
-    for i in range(75):
-        x = cx - 148 + i * 4
-        b.append(line(x, 276, x, 287, 0.35))
-    for sx in (-1, 1):
-        for i in range(4):
-            x = cx + sx * (79 + i * 23.6)
-            b.append(rect(x - 2.5, 300, 5, 110, 0.7, PAPER))
-            b.append(_statue(x, 272))
-        for i in range(3):
-            x = cx + sx * (90.8 + i * 23.6)
-            b.append(rect(x - 4.5, 370, 9, 28, 0.7, INK, o=0.7))
-            b.append(poly([(x - 6.5, 366), (x, 361), (x + 6.5, 366)], 0.7))
-            b.append(rect(x - 4, 318, 8, 13, 0.7, INK, o=0.7))
 
-    # portico in front
-    b.append(
-        tone([(cx - 75, 306), (cx + 75, 306), (cx + 75, 410), (cx - 75, 410)], 0.22)
-    )
-    b.append(
-        poly(
-            [(cx - 9, 410), *arc(cx, 366, 9, 9, 180, 0, 8), (cx + 9, 410)],
-            0,
-            INK,
-            o=0.75,
-        )
-    )
+def _row(m: Model, p: V, q: V, step: float, high: float, out: P2, w: str = "x") -> None:
+    """A colonnade in shorthand: shafts, a base line and an entablature."""
+    n = max(round(math.dist(p, q) / step), 1)
+    o = (out[0] * 0.12, out[1] * 0.12, 0.0)
+    for i in range(n + 1):
+        c = tuple(p[k] + (q[k] - p[k]) * i / n + o[k] for k in range(3))
+        for d in (-0.45, 0.45):
+            u = ((q[0] - p[0]) / math.dist(p, q) * d, (q[1] - p[1]) / math.dist(p, q) * d)
+            m.line([(c[0] + u[0], c[1] + u[1], c[2]), (c[0] + u[0], c[1] + u[1], c[2] + high)], w)
+    for z in (0, high, high + 1.6):
+        m.line([add(p, o), add(q, o)] if z == 0 else [add(add(p, o), (0, 0, z)), add(add(q, o), (0, 0, z))], "f")
+
+
+@model("soane-royal-palace")
+def soane(rec: Record) -> Model:
+    """A triangle with three courts, reconstructed from the plate of 1828."""
+    m = Model()
+    side = rec.assumed["side"]
+    big = side / math.sqrt(3)  # centre to corner
+    mid = big / 2  # centre to the middle of a side
+    base, order = 6.0, 12.0
+    roof = base + order + 3.0
+
+    third = Model()  # one side and one corner, repeated three times
+    # facing south: the long front, its portico and its two small domes
+    def block(x0: float, x1: float, y0: float, y1: float, z: float, **kw) -> None:
+        third.box(((x0 + x1) / 2, (y0 + y1) / 2), x1 - x0, y1 - y0, 0, z, **kw)
+
+    y = -mid
+    for s in (-1, 1):
+        a, b = sorted((s * 26, s * (side / 2 - 34)))
+        block(a, b, y - 9, y + 9, roof)
+        block(a - 0.8, b + 0.8, y - 10, y + 10, base, style="f")
+        _row(third, (a, y - 9, base), (b, y - 9, base), 4.4, order, (0, -1))
+        for i in range(12):  # figures on the cornice
+            x = a + (b - a) * (i + 0.5) / 12
+            third.line([(x, y - 8.6, roof), (x, y - 8.6, roof + 2.8)], "e")
+        c = (s * 78, y)
+        third.box(c, 24, 24, 0, roof + 3)
+        third.revolve([(9, roof + 3), (9, roof + 6), (6.6, roof + 9.4), (0, roof + 11)], c, 24)
+        third.box((s * 78, y + 22), 26, 26, 0, roof - 4)
+        third.revolve([(10, roof - 4), (8, roof - 0.8), (0, roof + 1.2)], (s * 78, y + 24), 20)
+    # the portico: eight columns wide, three deep
+    w, front = 0.33 * big, 0.7 * big
+    third.box((0, (y - front) / 2 + 4), w, front - mid + 8, 0, base)
+    third.box((0, y + 3), w + 6, 30, 0, roof + 6)
+    third.prism(rect((0, y + 3), w + 6, 30), roof + 6, roof + 11, top=0.4)
+    refs.ridge(third, (0, -front + 11), w, 21, base + 18, base + 25, "y", z0=base + 14.6)
+    for i in range(8):
+        for j in range(3):
+            third.revolve([(0.95, base), (0.8, base + 14.6)], (-w / 2 + 2.2 + (w - 4.4) * i / 7, -front + 2.4 + 6.6 * j), 8, style="f")
     for i in range(6):
-        x = cx - 68 + i * 27.2
-        b += [
-            rect(x - 3.6, 312, 7.2, 96, 0.9, PAPER),
-            rect(x - 5.2, 306, 10.4, 6, 0.8, PAPER),
-            rect(x - 5, 407, 10, 3, 0.8, PAPER),
-        ]
-    b += [
-        rect(cx - 79, 292, 158, 14, 1.1, PAPER),
-        line(cx - 79, 299, cx + 79, 299, 0.4),
-        poly([(cx - 84, 292), (cx, 257), (cx + 84, 292)], 1.3, PAPER),
-        poly([(cx - 68, 288), (cx, 262), (cx + 68, 288)], 0.5),
-        _statue(cx, 257),
-        _statue(cx - 82, 292),
-        _statue(cx + 82, 292),
-    ]
-    steps = [(cx - 75, 410), (cx + 75, 410), (cx + 94, gy), (cx - 94, gy)]
-    b.append(poly(steps, 1.0, PAPER))
-    for i in range(1, 5):
-        y = 410 + i * 4.4
-        half = 75 + 19 * (y - 410) / 22
-        b.append(line(cx - half, y, cx + half, y, 0.4))
-    for x, y in (
-        (cx - 24, 419),
-        (cx + 31, 423),
-        (cx - 118, gy),
-        (cx + 132, gy),
-        (cx + 140, gy),
-        (112, gy),
-        (590, gy),
-    ):
-        b.append(person(x, y, 9))
-    b.append(note(cx + 70, 200, "Low saucer dome", (cx + 22, 208)))
-    write(
-        "soane-royal-palace",
-        "Royal Palace at Westminster — Soane, 1779",
-        "elevation",
-        "no dimensions specified",
-        "".join(b),
-    )
+        third.box((0, -front - 1.5 - 2.6 * (5 - i) / 2), w * 0.55, 3 + 2.6 * (5 - i), 0, base * (i + 1) / 6 - 0.1, style="f")
+    for s in (-1, 1):
+        third.box((s * w * 0.36, -front - 6), 7, 13, 0, base * 0.8, style="f")
+        third.person(s * w * 0.36, -front - 9, base * 0.8, 3.4)
+    # the range from this side to the middle
+    third.box((0, -mid / 2 - 12), 17, mid - 24, 0, roof - 1)
+    for s in (-1, 1):
+        _row(third, (s * 8.5, -mid + 10, base), (s * 8.5, -30, base), 4.4, order - 1, (s, 0))
+    # the corner towards the south-east
+    corner = Model()
+    corner.box((0, 0), 46, 46, 0, roof)
+    corner.box((0, 0), 48, 48, 0, base, style="f")
+    corner.revolve([(13, roof), (13, roof + 15), (14.4, roof + 15), (14.4, roof + 17), (10, roof + 19), (10, roof + 21), (5, roof + 23)], n=32)
+    for i in range(16):
+        t = TAU * i / 16
+        corner.revolve([(0.7, roof + 1), (0.7, roof + 15)], (14 * math.cos(t), 14 * math.sin(t)), 6, style="f")
+    corner.line([(0, 0, roof + 23), (0, 0, roof + 28)], "o")
+    corner.box((0, -44), 52, 42, 0, base)
+    corner.box((0, -38), 44, 34, base, base + order + 3)
+    corner.box((0, -42), 50, 42, base + order, base + order + 3)
+    for i in range(10):
+        corner.revolve([(0.85, base), (0.75, base + order)], (-20 + 40 * i / 9, -61), 8, style="f")
+    for s in (-1, 1):  # triumphal arches at each end, with their trophies
+        corner.box((s * 28, -50), 10, 26, 0, base + order + 4)
+        corner.line(refs.arch((s * 33.05, -50, 0), (0, 1, 0), 8, 13, 8), "f")
+        corner.line(refs.arch((s * 28, -63.05, 0), (1, 0, 0), 5, 12, 8), "f")
+        corner.box((s * 28, -50), 5, 9, base + order + 4, base + order + 8, style="f")
+    for i in range(6):
+        corner.box((0, -64 - 2.4 * (5 - i) / 2 - 1.2), 30, 2.4 * (6 - i), 0, base * (i + 1) / 6 - 0.1, style="f")
+    third.add(corner, (big * math.sin(math.radians(60)), -big * math.cos(math.radians(60)), 0), 60)
+    # a fountain in the court behind this corner
+    f = (0.44 * big * math.sin(math.radians(60)), -0.44 * big * math.cos(math.radians(60)))
+    third.revolve([(12, 0), (12, 1)], f, 28, style="f")
+    third.revolve([(1.2, 1), (3.4, 5), (0, 5.4)], f, 12, style="f")
+    for k in range(3):
+        m.add(third, turn=120 * k + 60)
+    # the rotunda: a drum, a stepped Pantheon dome and a group on top
+    q = 0.12 * big
+    m.prism(ngon((0, 0), 0.19 * big, 6, 0), 0, roof)
+    m.revolve([(q + 4, roof), (q + 4, roof + 3), (q, roof + 3), (q, roof + 15)], n=48)
+    dome = [(q + 0.9, roof + 15), (q + 0.9, roof + 16.5)]
+    for i in range(4):
+        dome += [(q * (0.95 - 0.07 * i), roof + 16.5 + 1.3 * i), (q * (0.95 - 0.07 * i), roof + 17.8 + 1.3 * i)]
+    dome += [(q * 0.70 * math.cos(a), roof + 21.7 + q * 0.34 * math.sin(a)) for a in (math.radians(12 * i) for i in range(7))]
+    m.revolve(dome, n=48)
+    m.line([(0, 0, roof + 27), (0, 0, roof + 33)], "o")
+    return m
 
 
-ALL = [newton_cenotaph, chaux, soane_royal_palace]
+@sheets("soane-royal-palace")
+def soane_sheets(rec: Record, m: Model) -> list[Sheet]:
+    s = Sheet(rec, "Axonometric", "After Soane's plate of 1828")
+    scene = Model()
+    scene.extend(m)
+    big = rec.assumed["side"] / math.sqrt(3)
+    # curved ramps between columns, leading to the southern corner
+    for sgn in (-1, 1):
+        for d in (0, 9):
+            run = [(sgn * (16 + d + 70 * (1 - math.cos(t))), -1.36 * big - 95 * math.sin(t) * 0.75, 0) for t in (math.pi / 2 * i / 14 for i in range(15))]
+            scene.line(run, "f")
+            for x, y, _ in run[2::2]:
+                scene.box((x, y), 2, 4.4, 0, 2.6, style="f")
+        scene.tube((sgn * 34, -1.36 * big - 78, 0), (sgn * 34, -1.36 * big - 78, 30), 2.2, 1.8, n=10)
+        scene.line([(sgn * 34, -1.36 * big - 78, 30), (sgn * 34, -1.36 * big - 78, 35)], "o")
+    rnd = random.Random(1779)
+    while len(scene.trees) < 130:
+        a, q = rnd.uniform(0, TAU), rnd.uniform(1.0, 1.75) * big
+        x, y = q * math.cos(a), q * math.sin(a)
+        far = min(math.dist((x, y), (big * k * math.cos(t), big * k * math.sin(t))) for k in (0.9, 1.2, 1.45) for t in (math.radians(-90), math.radians(30), math.radians(150)))
+        if far > 86 and q > 1.05 * big:
+            scene.tree((x, y), rnd.uniform(11, 17))
+    v = s.view(scene, Ortho(-16, 32, 1.12, (0, -20, 0), (366, 262)), sun=sun(51.5, 14, 9.4))
+    s.note(v, "Rotunda", 330, 78, (0, -20, 38.4), "middle")
+    s.note(v, "Portico", 60, 392, (-0.866 * 122, -0.5 * 122, 31))
+    s.note(v, "Court and\nfountain", 560, 96, (0.44 * big * 0.866, 0.22 * big, 5))
+    s.note(v, "Corner entrance", 520, 446, (12, -1.22 * big, 21))
+    return [s]
+
+
+__all__ = ["chaux", "newton", "soane", "ring"]

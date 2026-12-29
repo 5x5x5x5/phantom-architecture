@@ -1,0 +1,37 @@
+part = 2
+order = 3
+name = "Soane's Royal Palace"
+short = "Soane's Royal Palace"
+year = 1779
+by = "John Soane"
+latitude = 51.5
+chip = "unbuilt — an exercise, published forty-nine years later"
+caption = "A triangle of colonnades round three courts, with a Pantheon in the middle"
+form = "Reconstructed from a single bird's-eye view. No plan with dimensions is known, so the size is a guess."
+
+[header]
+Architect = "John Soane (1753–1837)"
+Designed = "1779, in Rome; published by Soane in 1828"
+"Intended site" = "Hyde Park, London"
+"Height / scale" = "No dimension is recorded"
+
+[size]
+
+[assumed]
+side = 330
+
+[[sources]]
+text = "John Soane, *Designs for Public Improvements in London and Westminster*, London, 1827–28, pp. 14–16 and pl. 25."
+url = "https://archive.org/details/gri_33125010035083"
+
+[[sources]]
+text = "Sir John Soane's Museum, P82: J. M. Gandy, bird's-eye view of the design for a royal palace, 1828."
+url = "https://collections.soane.org/object-p82"
+
+[[sources]]
+text = "Sir John Soane's Museum, catalogue of Soane's early designs, with the drawings for the Triumphal Bridge."
+url = "https://collections.soane.org/SCHEME159"
+
+[[sources]]
+text = "John Summerson, \"Sublime Propositions\", *London Review of Books* 5.5 (1983)."
+url = "https://lrb.co.uk/the-paper/v05/n05/john-summerson/sublime-propositions"

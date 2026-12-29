@@ -6,8 +6,11 @@ designs that were drawn, modeled, or otherwise imagined but never built
 
 ## Layout
 
+    catalog/<slug>.toml                 The facts, one record per building:
+                                        header, sizes, captions, sources
     docs/
       index.md                          Front matter / introduction
+      line-up.md                        Every building at one scale
       ideas.md                          Six project directions from the
                                         original design session — this
                                         catalog is #1
@@ -20,11 +23,30 @@ designs that were drawn, modeled, or otherwise imagined but never built
       power/                            Part VI (2 entries)
       utopias/                          Part VII (6 entries)
       late/                             Part VIII (3 entries)
-      assets/illustrations/             SVGs, one per entry
+      assets/illustrations/             SVGs, generated and committed
+      assets/models/                    The same models as JSON, for the viewer
+      javascripts/model.js              The turnable-model viewer (WebGL 2)
       stylesheets/archive.css           Custom CSS (paper/blueprint palette)
-    scripts/generate_illustrations.py   Deterministic SVG generator (entry point)
-    scripts/illustrations/              One module of drawings per part, plus
-                                        kit.py (shared primitives, scale references)
+    scripts/generate_illustrations.py   Deterministic generator (entry point)
+    scripts/records.py                  Reads catalog/
+    scripts/mkdocs_hook.py              Builds each page around its prose
+    scripts/illustrations/              One module of models per part, plus
+                                        solid.py (geometry), view.py (camera,
+                                        hidden lines, shadows), sheet.py (the
+                                        page and its labels), lineup.py,
+                                        refs.py (scale references)
+    tests/                              Sizes, sources, prose, built site
+
+## Facts and drawings
+
+- A figure is written once, in the building's record. Prose may repeat it;
+  headers, tables and drawings take it from there.
+- `[size]` holds dimensions a source gives. `[assumed]` holds ones worked out
+  or guessed for the drawing. Never put a guess under `[size]`.
+- Every entry has at least two sources.
+- Models are in metres: x east, y north, z up.
+- After changing a record or a model, run the generator and commit what it
+  writes. The tests fail if the files are out of date.
 
 ## Voice
 
@@ -40,8 +62,10 @@ designs that were drawn, modeled, or otherwise imagined but never built
 
 ## Commands
 
-- `uv sync` — install mkdocs-material
+- `uv sync` — install mkdocs-material and pytest
 - `uv run mkdocs serve` — live preview
-- `uv run mkdocs build` — static output in `site/`
-- `uv run python scripts/generate_illustrations.py` — (re)generate all SVGs
-- `git push origin main` — triggers GitHub Actions deploy
+- `uv run mkdocs build --strict` — static output in `site/`
+- `uv run python scripts/generate_illustrations.py [slug …]` — (re)generate
+  the SVGs and models
+- `uv run pytest` — tests, including a strict build
+- `git push origin main` — triggers the tests, then the GitHub Actions deploy

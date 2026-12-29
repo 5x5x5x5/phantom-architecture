@@ -1,0 +1,42 @@
+part = 7
+order = 1
+name = "Dome over Manhattan"
+short = "Dome over Manhattan"
+year = 1960
+by = "R. Buckminster Fuller"
+latitude = 40.7
+chip = "unbuilt — an image and an argument"
+caption = "A hemisphere two miles across, over the Midtown of 1960"
+form = "Drawn as the hemisphere Fuller described. His photomontage shows a flatter, seamless bubble. The lattice is our conjecture, and the blocks are generic apart from a few towers."
+
+[header]
+Architect = "R. Buckminster Fuller (1895–1983), with Shoji Sadao"
+Proposed = "1960"
+"Intended site" = "Manhattan, river to river, from about 22nd to 62nd Street"
+"Height / scale" = "Two miles across and one mile high ({diameter:,} by {height:,.0f} m)"
+
+[size]
+diameter = 3219
+height = 1609.5
+
+[captions]
+section = "Section across the island. The tallest building in the world reaches a quarter of the way up"
+
+[[sources]]
+text = "\"Design: The Dymaxion American\", *Time*, 10 January 1964."
+url = "https://time.com/archive/6813253/design-the-dymaxion-american"
+
+[[sources]]
+text = "R. Buckminster Fuller, \"The Case for a Domed City\", *St. Louis Post-Dispatch*, 26 September 1965, quoted by D. Crowley, *Manhattan's Doubles*."
+url = "https://faktografia.com/2011/09/13/manhattan%E2%80%99s-doubles/"
+
+[[sources]]
+text = "Janette Kim and Erik Carver, *The Underdome Guide to Energy Reform*, Princeton Architectural Press, 2015."
+url = "https://nextcity.org/features/view/Buckminster-fuller-dome-over-manhattan-dome-of-future"
+
+[[sources]]
+text = "\"Winooski's dome idea is looking up\", *Christian Science Monitor*, 15 April 1980."
+url = "https://www.csmonitor.com/1980/0415/041538.html"
+
+[model]
+cut = [0, -1, 0, 837]

@@ -8,7 +8,7 @@ This catalog is direction #1 of six sketched during the initial design session. 
 
 ## 1. Catalog of the unbuilt (this site)
 
-A MkDocs-style catalog of ~25 real historical unbuilt buildings — each with architect, year, site, vital statistics, narrative of what it was, why it failed, and a short what-if. Schematic blueprint-style SVG elevations. Archival typography.
+A MkDocs-style catalog of ~25 real historical unbuilt buildings — each with architect, year, site, vital statistics, narrative of what it was, why it failed, and a short what-if. Drawings in one style, taken from 3D models. Archival typography.
 
 **Status:** built.
 
@@ -28,11 +28,15 @@ LLM-seeded *new* unbuilt buildings in the voice of historical architects — Bou
 
 Pick four to six iconic unbuilt buildings and render each as a navigable 3D model the reader flies through — Boullée's Newton cenotaph at dusk, Tatlin spinning, Wright's mile rising out of Chicago. Weeks of work per building but genuinely impressive output.
 
+**Status:** partly answered by this site. Every entry now has a model the reader can turn, and four can be cut open, but they are seen from outside, as drawings. Walking through one is still to do.
+
 **Effort:** one to two months for a meaningful set.
 
 ## 5. The impossible skyline
 
 Pick one real city (Manhattan, Paris, Moscow) and layer every unbuilt proposal for that city onto an interactive map — Gaudí's hotel, Ferriss's pyramids, Le Corbusier's X-towers. The city as it would have been if every architect had gotten their way. Map + story + architectural history.
+
+**Status:** [the line-up](line-up.md) puts the buildings side by side at one scale, but not in any real city. The models are in metres, so they could be set on a map.
 
 **Effort:** one to two months, primarily for the map UI and data collection.
 

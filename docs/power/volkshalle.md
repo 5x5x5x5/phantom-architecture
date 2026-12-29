@@ -1,50 +1,27 @@
----
-title: "Volkshalle, Germania (1937)"
-architect: "Albert Speer (for Adolf Hitler)"
-year: 1937
-site: "Berlin, north end of the Great Axis — Welthauptstadt Germania"
-status: "unbuilt — dismantled as a project in 1943"
----
-
-# Volkshalle, Germania
-
-<dl class="entry-meta">
-<dt>Architect</dt><dd>Albert Speer (1905–1981), to Adolf Hitler's specifications</dd>
-<dt>Designed</dt><dd>1937–1940; site preparation begun 1939, construction paused indefinitely 1943</dd>
-<dt>Intended site</dt><dd>North end of the Great Axis, Welthauptstadt Germania (the planned redevelopment of Berlin)</dd>
-<dt>Height / scale</dt><dd>290 m total; 250 m internal dome diameter; capacity 180,000 standing</dd>
-<dt>Status</dt><dd><span class="status-chip">unbuilt — regime destroyed before foundations could be laid</span></dd>
-</dl>
-
-<figure>
-  <img src="../../assets/illustrations/volkshalle.svg" alt="schematic elevation of the Volkshalle" />
-  <figcaption>A drum of columns beneath a 250-metre interior dome — the largest enclosed space ever proposed</figcaption>
-</figure>
-
 ## What it was
 
-Hitler's plan for post-war Berlin, formalised after 1937, was to transform the city into "Welthauptstadt Germania" — the World Capital Germania. The plan was drawn by Albert Speer at Hitler's direct instruction. Its centrepiece was a vast north-south boulevard, seven kilometres long, running from a new southern rail terminal to a new northern government quarter. At the north end of this axis, facing the Reichstag (which was to be retained as a library), would stand the Volkshalle — the People's Hall.
+From 1937 Albert Speer planned the rebuilding of Berlin as a capital for the empire Hitler expected to win. An avenue seven kilometres long was to run from a new southern station to a hall at the bend of the Spree. Hitler had sketched the hall himself in 1925. It was his version of the Pantheon.
 
-The Volkshalle is a domed assembly building. The drum supporting the dome is 290 metres tall and 320 metres in diameter. Around the drum runs a colonnade of sixteen stone columns, each approximately 70 metres tall. The dome itself has an internal diameter of 250 metres — larger than St Peter's (42 m), larger than the Pantheon (44 m), larger than any enclosed space built or proposed in human history. A small oculus at the crown admits light. The interior is a single volume of 21 million cubic metres, intended to hold 180,000 standing spectators for Party rallies addressed by Hitler from a central speaker's platform.
+The base is a granite block 315 metres square and 74 high. The dome springs a little above that and is 250 metres across inside, nearly six times the span of the Pantheon or of St Peter's. The hole at its top, 46 metres wide, is larger than the whole of the Pantheon's dome. A lantern was later put over it. On top of the lantern sat an eagle, holding first a swastika and then, on Hitler's instructions, a globe.
 
-The building is clad in granite quarried from concentration-camp labour in Mauthausen and Flossenbürg. Speer's drawings are explicit about the intended atmosphere: the dome should be so tall that the upper portion is perpetually lost in mist formed by the breath of the assembled crowd. Hitler wanted the Volkshalle to dwarf every earlier monument — the Pantheon, St Peter's, the US Capitol — by the simple expedient of being larger. It is a phantom built to assert through size alone the legitimacy of a regime.
+Inside was one room for 150,000 to 180,000 people, standing. At the north end, in a niche fifty metres high, another gilded eagle was set above the place where Hitler would speak.
 
-Site preparation for the axis began in 1939. Streets were widened, buildings demolished, a vast swampy marsh at the Volkshalle's proposed site was tested for load-bearing. The column for the Volkshalle's test footing — the *Schwerbelastungskörper*, a massive cylindrical concrete block — was cast in 1941 to calibrate the sinking of the Berlin subsoil. It still stands in the Tempelhof district.
+<!-- sheet: volkshalle-section -->
+
+The Reichstag was to be kept, as a library. Beside the hall it would have looked like an outbuilding.
 
 ## Why it failed
 
-Germany lost the war. Speer's designs for Germania — including the Volkshalle, the triumphal arch, and the Great Hall — depended on victory in 1940 or soon after. When the war continued, resources were redirected. Construction on Germania was paused in 1943 and never resumed. Speer himself was imprisoned at Nuremberg from 1946 to 1966. By 1945 Berlin was a ruin; by 1947 the city was divided; by 1961 the wall ran through what would have been Speer's southern rail terminal.
+The war stopped it. Clearance of the site, a built-up district called the Alsenviertel, began before 1939, and work on the plan ended in 1943. The final design was a steel dome with an inner shell hung from it, and the engineer who has studied it most closely thinks the structure would have served.
 
-There was also a structural objection to the Volkshalle that Speer himself quietly recognised. A 250-metre unsupported dome is on the edge of what reinforced concrete could achieve in 1940 — perhaps possible, perhaps not. The test footing was cast precisely because Speer's engineers were unsure the Berlin soil could carry the load. The answer, when the footing was measured in the 1940s, was that the soil could not. The Volkshalle's dome was at the limit of the materials and the foundations that existed to support it.
+The ground is less certain. In 1941 Speer's office cast a concrete cylinder of more than 12,000 tonnes in the south of Berlin to test the soil for the triumphal arch on the same avenue. It sank nineteen centimetres in two and a half years. It is still there.
+
+What was carried out was the clearance. Speer's office decided who lost their homes, and to rehouse tenants from the demolished streets it took flats from Berlin's Jews. The historian Susanne Willems has traced how those evictions led on to the deportations. The granite was to come partly from quarries worked by prisoners of the concentration camps. The hall was never built, and people died for it.
 
 ## What-if
 
-A completed Volkshalle would have been the signature building of a victorious Third Reich. It would have stood for as long as the regime stood, which in the best case for Hitler was probably a few decades. In the actual case, the regime ended in 1945, so the Volkshalle's tenure would have been short. What would have persisted is the precedent: a building whose function was explicitly to be large, to impress by scale alone, to reduce the individual citizen to a standing figure of insignificance beneath an engineered sky.
+Speer had a phrase for what happens to a man in such a building. Under the dome, he wrote, Hitler dwindled to an optical zero. He offers it as an irony that he had tried and failed to solve. It is better read as a description of what the room was for. Someone at the back would have been well over a hundred metres from the speaker and would have seen the eagle.
 
-That precedent persists anyway. The North Korean Ryugyong Hotel (330 m, construction halted 1992) is a descendant. So is the Palace of the Parliament in Bucharest (completed 1997), the second-largest administrative building in the world, commissioned by Ceaușescu in the same spirit. The architecture of authoritarianism has a remarkably consistent palette: granite cladding, stripped classicism, interior spaces at superhuman scale. The Volkshalle was not built, but its syntax was exported — and built.
+It is often repeated that the breath of the crowd would have gathered under the dome and fallen as rain. We have not found this in Speer's memoir, and the volume of air is so great that it seems doubtful.
 
-The granite that was quarried for the Volkshalle survives. Some of it was used after the war for Soviet war memorials in East Berlin, including the Treptower Park memorial. Hitler's granite became, by war's accident, the monument to the soldiers who brought the regime down. The stones outlasted the building that was going to be made of them.
-
----
-
-**Next:** [Dome over Manhattan →](../utopias/dome-over-manhattan.md)
+The bend of the Spree is occupied now by the offices of the German parliament and the Chancellery. They stand in a long band laid from east to west, across the line of the avenue. The architects, Axel Schultes and Charlotte Frank, set it at right angles to the axis on purpose. The Reichstag has a dome of glass, and the public walks about on top of the deputies.

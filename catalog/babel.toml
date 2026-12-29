@@ -1,0 +1,34 @@
+part = 1
+order = 1
+name = "The Tower of Babel"
+short = "The Tower of Babel"
+year = 1563
+by = "Pieter Bruegel the Elder"
+latitude = 51.2
+chip = "unfinished in the story, and painted that way"
+caption = "The Vienna tower as a solid: a ramp winding round a core that has outrun it"
+form = "Modelled from the one side Bruegel painted. The back, and every dimension, is conjecture."
+
+[header]
+Painter = "Pieter Bruegel the Elder (active 1551, died 1569), after Genesis 11:1–9"
+Painted = "1563 (Vienna); a second panel in Rotterdam is undated, probably later"
+Site = "In the story, the plain of Shinar; in the painting, a port much like Antwerp"
+"Height / scale" = "None given. The figures in the Vienna panel suggest 100 to 150 m"
+
+[size]
+
+[assumed]
+height = 125
+base = 156
+
+[[sources]]
+text = "Kunsthistorisches Museum, Vienna, *Tower of Babel*, 1563, inv. GG 1026."
+url = "https://www.khm.at/en/objectdb/detail/323/"
+
+[[sources]]
+text = "Barbara A. Kaminska, \"‘Come, let us make a city and a tower’\", *Journal of Historians of Netherlandish Art* 6.2 (2014)."
+url = "https://jhna.org/index.php/past-issues/vol-62-2014/295-tower-of-babel-and-harmonious-community"
+
+[[sources]]
+text = "S. A. Mansbach, \"Pieter Bruegel's Towers of Babel\", *Zeitschrift für Kunstgeschichte* 45 (1982), 43–56."
+url = "https://doi.org/10.2307/1482126"

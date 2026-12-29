@@ -1,46 +1,25 @@
----
-title: "Cenotaph for Newton (1784)"
-architect: "Étienne-Louis Boullée"
-year: 1784
-site: "Paris (unlocated; an idea-project)"
-status: "unbuilt"
----
-
-# Cenotaph for Newton
-
-<dl class="entry-meta">
-<dt>Architect</dt><dd>Étienne-Louis Boullée (1728–1799)</dd>
-<dt>Designed</dt><dd>1784; plates preserved in the Bibliothèque nationale de France</dd>
-<dt>Intended site</dt><dd>Paris; the cenotaph is notional, with no chosen lot</dd>
-<dt>Height / scale</dt><dd>Hollow sphere of approximately 150 m diameter, set on a triple-stepped cylindrical base</dd>
-<dt>Status</dt><dd><span class="status-chip">unbuilt — a thesis in drawing</span></dd>
-</dl>
-
-<figure>
-  <img src="../../assets/illustrations/newton-cenotaph.svg" alt="schematic elevation of Boullée's Cenotaph for Newton" />
-  <figcaption>A hollow sphere on a triple-tiered base, cypress trees at the perimeter</figcaption>
-</figure>
-
 ## What it was
 
-Sir Isaac Newton died in 1727. In 1784, fifty-seven years later, a Parisian architect in his middle sixties sat down to design a tomb for him. Étienne-Louis Boullée had by this point all but stopped building. The school where he taught — the Académie royale d'architecture — had given him room to produce what he called "architecture parlante," speaking architecture, buildings whose form carried their meaning directly. The cenotaph for Newton is the most extreme of these.
+In 1784 Étienne-Louis Boullée, fifty-six years old and a member of the Académie royale d'architecture for more than twenty of them, drew a monument to Isaac Newton. It is a hollow sphere set in two low drums on a broad terrace, each level planted with rings of clipped trees. From the tiny figures in the drawings it is usually judged to be about 150 metres across. Boullée wrote down no dimension. At the front the lower drum is cut away to show the underside of the sphere, and at the very bottom, on the axis, is the mouth of a tunnel.
 
-The design is a hollow sphere of approximately 150 metres in diameter, sitting on a base of three low cylindrical tiers each planted with cypress trees. The entrance is a low arched portal in the base. A visitor entering the portal steps into the sphere's enormous interior. The sphere's inner surface is pierced with small apertures, which let in pinpoints of daylight. These pinpoints, against the blackness of the sphere's interior, resolve into the constellations of the night sky. The visitor stands at the centre of a perfect representation of the cosmos, at noon, in perpetual night. In the middle of the sphere, a small sarcophagus holds Newton's name.
+A low passage leads in, climbs a stair, and comes up at the lowest point of the sphere, beside the tomb. There is nothing else in the room.
 
-Boullée described the intention directly: "O Newton! ... I conceived the idea of surrounding thee with thy discovery, and thus, somehow, surrounding thee with thyself." The sphere is a monument to the man by being a monument to the thing the man explained.
+The building was to have two states. By day, holes pierced through the vault let in points of light arranged as stars, so that inside it is night. By night, a lamp in an armillary sphere, hung at the exact centre, fills the room with light, so that inside it is day.
+
+<!-- sheet: newton-cenotaph-section -->
+
+Boullée explained himself in an address to the dead man:
+
+> O Newton! If by the reach of your understanding and the sublimity of your genius you determined the shape of the earth, I have conceived the plan of enveloping you in your discovery.
 
 ## Why it failed
 
-The cenotaph was never meant to be built. Boullée presented it as a proposal in the same way that a later architect would present a competition board: it is a demonstration of principle. The sphere's structural problem is trivial — a 150-metre sphere of masonry cannot stand against its own weight, and even in reinforced concrete it would require engineering that Boullée's century had no access to. This was obvious to Boullée, and it was obvious to his contemporaries. The drawings were received at the Académie as a theoretical work.
+There was no commission and no site. By this time Boullée was drawing buildings chiefly as arguments. His manuscript *Architecture. Essai sur l'art*, which describes the cenotaph, holds that the art of architecture lies in conceiving a building, and that constructing it comes afterwards. It was not published until 1953.
 
-What the cenotaph did do, more effectively than many built buildings, was *teach*. Boullée's plates circulated across Europe through engravings. The combined image of a vast primitive volume and a tiny human figure — the image that the engravings made inescapable — entered the architectural vocabulary and stayed. Every colossal twentieth-century monument, from the Palace of the Soviets to the Volkshalle to the Atomium, is working within terms Boullée established.
+It could not have been built either. The largest masonry domes in existence, in Florence and Rome, spanned a little over forty metres. This is more than three times that, pierced with holes, and it is a whole sphere. The lower half could have leaned on the drums around it. The upper half had nothing behind it in the building practice of the eighteenth century.
 
 ## What-if
 
-If the cenotaph had been built, Paris would have a landmark in the lineage of the Panthéon and the Eiffel Tower — a structure whose silhouette would have dominated the city's skyline for generations. The interior experience — a reconstructed sky in permanent darkness, with Newton's sarcophagus at the centre — would have been something no other building delivered. It would have been visited the way the Hagia Sophia is visited: as an interior that changes you while you stand in it.
+For a long time few people knew of the design, which survives in six ink drawings and a written description. In the last hundred years it has been reproduced so often that it is easy to forget nobody has been inside. One building acknowledges it directly: the Rose Center for Earth and Space in New York, opened in 2000, where the planetarium is a sphere hung in a glass cube.
 
-What the cenotaph actually did was more useful than what a built version could have done. By demonstrating that architecture could be about a single idea taken to an extreme, Boullée gave every architect after him permission to be extreme. The twentieth-century modernism that followed the Beaux-Arts — Le Corbusier, Wright, Mies — is unthinkable without the specific courage of Boullée's sphere. A phantom can teach more than a monument.
-
----
-
-**Next:** [Royal Saltworks at Chaux →](chaux.md)
+The planetarium is its nearest relation in another way too. The projectors that came into use in the 1920s do by machine what Boullée's day section does with sunlight. His version would have been less obedient. The stars would have brightened and faded with the hour, and gone out when a cloud passed. In between, a visitor standing beside the tomb would have had nothing on the walls to measure by, and might have found it hard to say whether the vault was a hundred metres off or a hundred miles.

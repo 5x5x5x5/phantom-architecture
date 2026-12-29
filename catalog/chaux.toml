@@ -1,0 +1,37 @@
+part = 2
+order = 2
+name = "The Ideal City of Chaux"
+short = "Ideal City of Chaux"
+year = 1804
+by = "Claude-Nicolas Ledoux"
+latitude = 47
+chip = "half built — the works of 1775–1779 still stand"
+caption = "The saltworks as built, and in dashed line the half that would have closed the ring"
+form = "The southern half follows the engraved plan of the works. The northern half and the outer ring follow the bird's-eye plate, simplified."
+
+[header]
+Architect = "Claude-Nicolas Ledoux (1736–1806)"
+Designed = "Saltworks 1774–75; the city probably from the early 1780s, published 1804"
+"Intended site" = "Between Arc and Senans, beside the forest of Chaux, Franche-Comté"
+"Height / scale" = "The built half-circle is {diameter} m across; the city about twice that"
+
+[size]
+diameter = 370
+
+[assumed]
+city = 780
+
+[[sources]]
+text = "C.-N. Ledoux, *L'Architecture considérée sous le rapport de l'art, des mœurs et de la législation*, Paris, 1804, plates 14–16."
+url = "https://socks-studio.com/2016/11/09/the-ideal-city-of-chaux-by-claude-nicolas-ledoux-1773-1806/"
+
+[[sources]]
+text = "UNESCO World Heritage List, no. 203, *From the Great Saltworks of Salins-les-Bains to the Royal Saltworks of Arc-et-Senans*."
+url = "https://whc.unesco.org/en/list/203/"
+
+[[sources]]
+text = "Saline royale d'Arc-et-Senans, *Une manufacture de sel*."
+url = "https://www.salineroyale.com/un-patrimoine/une-manufacture-de-sel/"
+
+[[sources]]
+text = "Anthony Vidler, *Claude-Nicolas Ledoux: Architecture and Social Reform at the End of the Ancien Régime*, MIT Press, 1990."

@@ -1,0 +1,143 @@
+"""Set each page from its building's record.
+
+The prose lives in ``docs/``; the facts live in ``catalog/``. When the site is
+built this hook writes the sidebar, each entry's heading, metadata, drawings,
+sources and next link, and the contents list on the front page, all from the
+same records the drawings are made from.
+"""
+
+from __future__ import annotations
+
+import re
+import sys
+from html import escape, unescape
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from mkdocs.utils import get_relative_url  # noqa: E402
+
+from records import NUMERALS, PARTS, ROOT, Record, load  # noqa: E402
+
+SHEETS = ROOT / "docs" / "assets" / "illustrations"
+
+
+def on_config(config):
+    parts = [
+        {
+            f"{NUMERALS[i]}. {title}": [
+                {f"{r.short} ({r.dates or r.year})": r.page}
+                for r in load().values()
+                if r.part == i + 1
+            ]
+        }
+        for i, title in enumerate(PARTS)
+    ]
+    config.nav = [
+        {"Front matter": "index.md"},
+        {"The line-up": "line-up.md"},
+        *parts,
+        {"Method & sources": "about.md"},
+        {"Project ideas": "ideas.md"},
+    ]
+    return config
+
+
+def _record(page) -> Record | None:
+    r = load().get(Path(page.file.src_uri).stem)
+    return r if r and r.page == page.file.src_uri else None
+
+
+def _inline(text: str) -> str:
+    """Escape a line of text, keeping *emphasis*."""
+    return re.sub(r"\*(.+?)\*", r"<em>\1</em>", escape(text, quote=False))
+
+
+def on_page_markdown(markdown, page, config, files):
+    if r := _record(page):
+        page.meta.setdefault("description", f"{r.name}, {r.by}, {r.year}. {r.caption}")
+        rows = "\n".join(
+            f"<dt>{escape(k)}</dt><dd>{_inline(r.fill(v))}</dd>"
+            for k, v in r.header.items()
+        )
+        sources = "\n".join(
+            f"- {s['text']}" + (f" [Link]({s['url']})" if "url" in s else "")
+            for s in r.sources
+        )
+        every = list(load().values())
+        i = every.index(r)
+        if i + 1 < len(every):
+            to = every[i + 1]
+            onward = f"**Next:** [{to.name} →](../{to.page})"
+        else:
+            onward = "[← Back to the catalog](../index.md)"
+        markdown = (
+            f"# {r.name}\n\n"
+            f'<dl class="entry-meta">\n{rows}\n'
+            f'<dt>Status</dt><dd><span class="status-chip">{_inline(r.chip)}</span></dd>'
+            f"\n</dl>\n\n"
+            f"<!-- sheet: {r.slug} -->\n\n"
+            f"{markdown.strip()}\n\n"
+            f"## Sources\n\n{sources}\n\n---\n\n{onward}\n"
+        )
+    elif page.file.src_uri == "index.md":
+        markdown = markdown.replace("<!-- contents -->", _contents())
+    elif page.file.src_uri == "line-up.md":
+        markdown = markdown.replace("<!-- sizes -->", _sizes())
+    return re.sub(
+        r"<!-- sheet: ([\w-]+)(?: \| (.+?))? -->",
+        lambda f: f'<div data-sheet="{f[1]}" title="{escape(f[2] or "")}"></div>',
+        markdown,
+    )
+
+
+def _contents() -> str:
+    out = []
+    for i, title in enumerate(PARTS):
+        out.append(f"**{NUMERALS[i]}. {title}**\n")
+        for r in load().values():
+            if r.part == i + 1:
+                out.append(
+                    f'- <span class="year">{r.year}</span> [{r.short}]({r.page}) — {r.by}'
+                )
+        out.append("")
+    return "\n".join(out)
+
+
+def _sizes() -> str:
+    rows = ["| | Height or scale |", "|---|---|"]
+    for r in load().values():
+        rows.append(f"| [{r.short}]({r.page}) | {r.fill(r.header['Height / scale'])} |")
+    return "\n".join(rows)
+
+
+def on_page_content(html, page, config, files):
+    r = _record(page)
+
+    def place(found: re.Match) -> str:
+        slug = found[1]
+        svg = (SHEETS / f"{slug}.svg").read_text(encoding="utf-8").strip()
+        extra = ""
+        if r and slug == r.slug:
+            caption, note = r.caption, r.form
+            url = get_relative_url(f"assets/models/{r.slug}.json", page.url)
+            extra = f' data-model="{url}" data-name="{escape(r.name)}"'
+        elif r:
+            caption, note = r.captions[slug.removeprefix(f"{r.slug}-")], ""
+        else:
+            caption, note = unescape(found[2]), ""
+        words = re.findall(r'<g class="n">.*?<text [^>]*>(.*?)</text>', svg)
+        key = "".join(
+            f"<li>{re.sub('<[^>]+>', ' ', w).strip()}</li>" for w in words
+        )
+        return (
+            f'<figure class="sheet-figure" data-search-exclude{extra}>'
+            f'<div class="sheet-slot">{svg}</div><div class="model-slot"></div>'
+            + (f'<ol class="sheet-key">{key}</ol>' if key else "")
+            + (f'<figcaption><span class="caption">{_inline(caption)}</span>' if caption else "")
+            + (f' <span class="form">{_inline(note)}</span>' if note else "")
+            + ("</figcaption>" if caption else "")
+            + "</figure>"
+        )
+
+    return re.sub(r'<div data-sheet="([\w-]+)"(?: title="(.*?)")?></div>', place, html)

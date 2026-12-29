@@ -1,0 +1,35 @@
+part = 4
+order = 1
+name = "Monument to the Third International"
+short = "Monument to the Third International"
+year = 1919
+by = "Vladimir Tatlin"
+dates = "1919–20"
+latitude = 59.9
+chip = "unbuilt — known from drawings and a lost model"
+caption = "The tower as in the elevations of 1920, with the Eiffel Tower to the same scale"
+form = "Follows the two published elevations. The model shown in 1920 differed from them, and has not survived."
+
+[header]
+Architect = "Vladimir Tatlin (1885–1953), with I. A. Meerzon, M. P. Vinogradov and T. M. Shapiro"
+Designed = "1919–1920"
+"Intended site" = "Petrograd"
+"Height / scale" = "{height} m, one hundred-thousandth of the meridian"
+
+[size]
+height = 400
+
+[[sources]]
+text = "Nikolai Punin, *Pamiatnik III Internatsionala*, Petrograd, 1920 (in Russian); English in Larissa Zhadova (ed.), *Tatlin*, Thames & Hudson, 1988."
+url = "https://tehne.com/event/koncepty/pamyatnik-iii-internacionala-proekt-v-e-tatlina-1920"
+
+[[sources]]
+text = "*Encyclopedia of the Russian Avant-Garde*, \"Pamiatnik III Internatsionalu\" (in Russian)."
+url = "https://rusavangard.ru/online/history/pamyatnik-iii-internatsionalu/"
+
+[[sources]]
+text = "Nathalie Leleu, \"The Model of Vladimir Tatlin's Monument to the Third International\", *Tate Papers* 8 (2007)."
+
+[[sources]]
+text = "Jeremy Dixon, \"Tatlin Tales\", *Architecture Today*, November 2017."
+url = "https://architecturetoday.co.uk/tatlin-tales/"

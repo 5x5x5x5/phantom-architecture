@@ -1,46 +1,19 @@
----
-title: "Cardiff Bay Opera House (1994)"
-architect: "Zaha Hadid"
-year: 1994
-site: "Cardiff Bay, Wales"
-status: "unbuilt — competition won, funding refused"
----
-
-# Cardiff Bay Opera House
-
-<dl class="entry-meta">
-<dt>Architect</dt><dd>Zaha Hadid (1950–2016)</dd>
-<dt>Designed</dt><dd>1994 — won the Cardiff Bay Opera House Trust international competition, beating 269 entries</dd>
-<dt>Intended site</dt><dd>Cardiff Bay, Wales — a regeneration zone on the waterfront</dd>
-<dt>Height / scale</dt><dd>1,900-seat opera house with supporting chamber hall, foyers, and rehearsal rooms; total approximately 25,000 m²</dd>
-<dt>Status</dt><dd><span class="status-chip">unbuilt — Millennium Commission refused Lottery funding</span></dd>
-</dl>
-
-<figure>
-  <img src="../../assets/illustrations/cardiff-opera.svg" alt="schematic elevation of Hadid's Cardiff Opera" />
-  <figcaption>Collision of tilted prismatic volumes and a sharply cantilevered fin</figcaption>
-</figure>
-
 ## What it was
 
-In 1994 the Cardiff Bay Opera House Trust ran an international competition for a new opera house on the redeveloped Cardiff waterfront. The project had political weight. Wales had campaigned for its own national opera house for decades; the Millennium Commission — the body distributing UK National Lottery funds for major cultural projects — had indicated it would consider Cardiff Bay Opera as a flagship Millennium project. The competition attracted 269 entries from around the world. The jury, chaired by the Welsh architect Norman Foster's former partner, awarded first prize to Zaha Hadid.
+In September 1994 a trust set up to build an opera house on the old docks at Cardiff announced that Zaha Hadid had won its competition. There had been 268 entries. She had been working in London for fourteen years, was admired all over the world, and had finished one small building, a fire station in Germany.
 
-Hadid's scheme is a collision of sharp angular volumes. The main opera hall — a prismatic volume — leans into a second prism containing the chamber hall and the rehearsal rooms. A sharply cantilevered fin projects over the bay. The foyers wrap around the halls at ground level in a series of tilted planes that open toward the water. The whole composition has no right angles on the exterior; every surface is tilted. The building reads, from across the bay, as a crystalline intrusion into the waterfront — something that has just landed there, still settling.
-
-The interior planning solved the opera-house problems soundly: a 1,900-seat main auditorium with a full fly-tower, a 400-seat chamber hall for recitals, rehearsal rooms sized for the Welsh National Opera and the BBC National Orchestra of Wales, and the sequence of foyers, bars, and terraces that a major cultural building needs. Hadid's engineering partners on the scheme were Ove Arup. The project was technically, programmatically, and logistically coherent.
+An opera house is mostly rooms that the audience never sees, for rehearsing, making and storing. The usual thing is to hide them behind the auditorium, so that the building has a front and a back. Hadid laid them out in a band round the edge of the site and lifted it off the ground. Her office called it a necklace turned inside out, with the larger rooms hanging from it as jewels. The band is broken at the corner nearest the water. Through the gap one sees the auditorium standing in the court, all angles and glass. The ground slopes up through the gap as well, so that anyone could walk into the middle of the building and stand on the roof of the foyer without a ticket.
 
 ## Why it failed
 
-The Millennium Commission refused to fund it. The official reason given was that the project was insufficiently commercial — the hall's seat count and programming plan, the Commission held, were not robust enough to pay back the operating subsidy. The unofficial reasons were many: Hadid's design was regarded by some Welsh political figures as too foreign, too radical, insufficiently Welsh; she was a woman; she was Iraqi; she had built almost nothing at the time (the Vitra Fire Station in Germany, 1993, was her first completed building). The tabloid press ran campaigns against the scheme. A competing proposal for a rugby stadium on the site — the Millennium Stadium — was funded instead, and was built.
+The trustees asked her to compete again, against Norman Foster and Manfredi Nicoletti. She won again. The scheme then needed the Millennium Commission, which gave out money from the new National Lottery, and on 22 December 1995 the Commission refused.
 
-The rejection was a public and humiliating one for Hadid. She later described it as the worst professional setback of her career. It was also not the only time: in 1996 she won a competition to design the Victoria and Albert Museum Boilerhouse extension in London, and that project also failed to find funding and was abandoned. The Cardiff rejection is emblematic of a specific moment in the mid-1990s in which Hadid's drawings were celebrated in the architectural press but her buildings were not being commissioned. She did not complete a second built building until 1998.
+Its chairman, Virginia Bottomley, said that the gap between the cost of building and the income could not be closed, that there were reservations about the design, and that the city and the development corporation had not given it their full support. All of this had some truth in it. The local papers had been against the project from the start, and so had *The Sun*, on the ground that the lottery was played by people who did not go to the opera. A rugby stadium in the centre of Cardiff had applied to the same fund, and got its money.
+
+Hadid did not accept that it was about accounts. "Do they want nothing but mediocrity?" she asked. Later critics have said that a woman, a foreigner and an Iraqi did not get a fair hearing. She told an interviewer in 2008 that her office had been "like a leper colony" and had gone about six years without work.
 
 ## What-if
 
-A built Cardiff Bay Opera House would have been one of the first major cultural buildings of the Deconstructivist movement, completed before Gehry's Guggenheim Bilbao (1997). Cardiff, not Bilbao, would have been the first example of the "Bilbao effect" — the regeneration of a declining industrial city by a single spectacular building. The prominence of Hadid as an architect, and the pace of her subsequent commissions, would have accelerated by several years. Her built œuvre — which grew to include the MAXXI in Rome, the Heydar Aliyev Centre in Baku, the London Aquatics Centre, and the Guangzhou Opera House — would have been bracketed on the front end by Cardiff.
+The site has an opera house on it. The Wales Millennium Centre, by a local firm, opened in 2004, with a bronze shell over the entrance and slate walls. It is liked, it is well used, and Welsh National Opera is based there. Cardiff cannot be said to have gone without.
 
-What actually happened was almost as influential. Hadid's drawings for the competition, her paintings and her constructions on paper, circulated in the architectural press for years. They taught a generation of architects that competition boards could be as consequential as built buildings. Hadid won Cardiff, lost the funding, and became better known internationally than the winners of many built competitions of the same period. By 2004 she was the first woman to win the Pritzker Prize. By her death in 2016 her practice was global and her built work was everywhere. The Cardiff Opera became, in retrospect, a kind of credential: the building she *would* have built, had she been allowed to. After its cancellation, the cancellations and near-cancellations of other projects became easier for her, and then easier still for every architect who came after, to resist. The phantom opera house helped train the institutions that later commissioned the built ones.
-
----
-
-**Next:** [Crystal Island, Moscow →](crystal-island.md)
+What was lost is a matter of dates. The house was to be ready for the millennium, a few years behind the Guggenheim in Bilbao, and it would have been among the first large buildings anywhere to make its public space by breaking a hole in itself and tipping the ground through it. Hadid built that idea many times later, in Rome, in Guangzhou, where the opera house opened in 2010, and in Baku. She was given the Pritzker Prize in 2004. By the time the clients came to her the thing was no longer a risk, and it was no longer quite so surprising.

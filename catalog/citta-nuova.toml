@@ -1,0 +1,36 @@
+part = 3
+order = 1
+name = "Città Nuova"
+short = "Città Nuova"
+year = 1914
+by = "Antonio Sant'Elia"
+latitude = 45.5
+chip = "unbuilt — sixteen sheets and a manifesto"
+caption = "A stepped house with its lift tower standing free, and four levels of street below"
+form = "After the best known of the 1914 sheets. Sant'Elia gave no dimensions, so the size here is taken from the storeys."
+
+[header]
+Architect = "Antonio Sant'Elia (1888–1916)"
+Drawn = "1914, shown in Milan that May"
+"Intended site" = "None given; the drawings are of Milan's future at large"
+"Height / scale" = "None given. Eight or nine storeys above a tall base, about {height} m as drawn here"
+
+[size]
+
+[assumed]
+height = 60
+
+[[sources]]
+text = "Raffaella Catini, \"Sant'Elia, Antonio\", *Dizionario Biografico degli Italiani* 90 (2017)."
+url = "https://www.treccani.it/enciclopedia/antonio-sant-elia_(Dizionario-Biografico)/"
+
+[[sources]]
+text = "Pinacoteca Civica di Como, drawings for the *Città Nuova*, Lombardia Beni Culturali."
+url = "https://lombardiabeniculturali.it/opere-arte/schede-complete/1m030-00144"
+
+[[sources]]
+text = "Esther da Costa Meyer, *The Work of Antonio Sant'Elia: Retreat into the Future*, Yale University Press, 1995."
+
+[[sources]]
+text = "*L'Architettura futurista. Manifesto*, 1914, in English translation."
+url = "https://www.unknown.nu/futurism/architecture.html"

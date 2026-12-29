@@ -1,272 +1,269 @@
-"""Part VIII — late phantoms."""
+"""Part VIII. Late phantoms."""
 
 from __future__ import annotations
 
 import math
+import random
 
-from .kit import (
-    EIFFEL,
-    FAINT,
-    INK,
-    PAPER,
-    Pt,
-    circle,
-    dim_v,
-    ground,
-    hatch,
-    line,
-    n,
-    note,
-    path,
-    person,
-    poly,
-    rect,
-    reference,
-    tone,
-    water,
-    write,
-)  # fmt: skip
+from records import Record
 
-GIZA: list[Pt] = [(0, 115), (139, 0)]
+from . import refs
+from .registry import model, sheets
+from .sheet import Sheet
+from .solid import P2, TAU, V, Model, lerp, lift, ngon, ring, sun
+from .view import Ortho
+
+# --- Mega-City Pyramid ------------------------------------------------------
+
+LAYERS = 8
 
 
-def mega_city_pyramid() -> None:
-    """Shimizu's TRY 2004: a truss of tubes and node-spheres, towers hung inside."""
-    cx, gy, s = 360.0, 428.0, 0.178
-    h, half, tiers = 2004 * s, 1400 * s, 8
-    top, step, rise = gy - h, 2 * half / tiers, h / tiers
-    b = [water(gy, 36, 684, 2)]
+@model("mega-city-pyramid")
+def pyramid(rec: Record) -> Model:
+    """Eight layers of octahedra; every member is the same length."""
+    m = Model()
+    edge = rec.size["base"] / LAYERS
+    rise = rec.size["height"] / LAYERS
 
-    def node(i: int, j: int) -> Pt:
-        return (cx + (j - i / 2) * step, top + i * rise)
+    def node(k: int, i: int, j: int) -> V:
+        half = (LAYERS - k) / 2
+        return ((i - half) * edge, (j - half) * edge, k * rise)
 
-    # struts on the far faces
-    for i in range(tiers - 1):
-        for j in range(i + 1):
-            b.append(line(*node(i, j), *node(i + 2, j + 1), 0.4, FAINT))
-    # skyscrapers standing inside each cell
-    for i in range(2, tiers):
-        for j in range(i + 1):
-            ax, ay = node(i, j)
-            for f in (-0.27, 0.0, 0.27):
-                ht = rise * (1 - 2 * abs(f)) * 0.62
-                b.append(
-                    rect(
-                        ax + f * step - 1.7, ay + rise - ht - 2, 3.4, ht, 0, INK, o=0.55
-                    )
-                )
-    edges = []
-    for i in range(tiers):
-        for j in range(i + 1):
-            edges += [
-                (node(i, j), node(i + 1, j)),
-                (node(i, j), node(i + 1, j + 1)),
-                (node(i + 1, j), node(i + 1, j + 1)),
-            ]
-    for wt, col in ((3.4, INK), (1.9, PAPER)):
-        for p, q in edges:
-            b.append(line(*p, *q, wt, col))
-    for i in range(tiers + 1):
-        for j in range(i + 1):
-            b.append(circle(*node(i, j), 4.4, 1.0, PAPER))
-    for j in range(tiers + 1):
-        x = node(tiers, j)[0]
-        b.append(line(x, gy + 4, x, gy + 13, 1.2))
+    for k in range(LAYERS + 1):
+        side = LAYERS - k
+        for i in range(side + 1):
+            for j in range(side + 1):
+                p = node(k, i, j)
+                if k:
+                    m.revolve([(0, p[2] - 25), (25, p[2]), (0, min(p[2] + 25, rec.size["height"]))], p[:2], 6, style="f")
+                for di, dj in ((1, 0), (0, 1)):
+                    if i + di <= side and j + dj <= side:
+                        rim = (dj and i in (0, side)) or (di and j in (0, side))
+                        m.line([p, node(k, i + di, j + dj)], "o" if rim else "x", halo=True)
+                if k:
+                    for di, dj in ((0, 0), (1, 0), (0, 1), (1, 1)):
+                        out = (i == 0 and di == 0) or (j == 0 and dj == 0) or (i == side and di == 1) or (j == side and dj == 1)
+                        m.line([node(k - 1, i + di, j + dj), p], "o" if out else "x", halo=True)
 
-    b += [
-        reference(64, gy, s, GIZA, "Great Pyramid", "139 m"),
-        reference(655, gy, s, EIFFEL, "Eiffel", "330 m"),
-        dim_v(626, top, gy, "2,004 m"),
-        note(52, 96, "Node: a sphere where the tubes meet", node(3, 0)),
-        note(52, 134, "Eight tiers, each 250 m", node(2, 0)),
-        note(
-            52,
-            290,
-            "Towers of 100 storeys",
-            (node(6, 0)[0] + 3, node(6, 0)[1] + rise * 0.6),
-        ),
-        note(52, 299, "inside every cell"),
-    ]
-    write(
-        "mega-city-pyramid",
-        "Mega-City Pyramid / TRY 2004 — Shimizu, 1989",
-        "elevation",
-        "Tokyo Bay",
-        "".join(b),
-    )
+    def tower(p: V, z0: float, z1: float) -> None:
+        for a in (90, 210, 330):
+            c = (p[0] + 26 * math.cos(math.radians(a)), p[1] + 26 * math.sin(math.radians(a)))
+            m.prism(ngon(c, 25, 6), z0, z1, style="f", tone=1)
+
+    for k in range(1, LAYERS):  # hung below a node and stood above it
+        side = LAYERS - k
+        for i in range(side + 1):
+            for j in range(side + 1):
+                x, y, z = node(k, i, j)
+                inner = 0 < i < side and 0 < j < side
+                if k in (1, 2) and (i + j + k) % 2 == 0 and not (i in (0, side) and j in (0, side)):
+                    tower((x, y, z), z - 0.8 * rise, z - 32)
+                elif k == 3 and inner:
+                    m.revolve([(0, z - 60), (80, z - 38), (0, z - 26)], (x, y), 12, style="f")
+                elif k == 6 and i in (0, 1) and j in (0, 1):
+                    tower((x, y, z), z - 0.8 * rise, z - 32)
+                elif k in (4, 5) and inner:
+                    tower((x, y, z), z - 0.7 * rise, z - 32)
+    b = rec.size["base"] / 2 + 90
+    m.line([(-b, -b, 0), (b, -b, 0), (b, b, 0), (-b, b, 0), (-b, -b, 0)], "f")
+    return m
 
 
-def cardiff_opera() -> None:
-    """Hadid's opera house: a glazed perimeter block, strung with tilted volumes."""
-    gy = 432.0
-    b = [ground(gy)]
-
-    # the auditorium, a faceted solid rising behind the perimeter block
-    r1, r2 = (300.0, 262.0), (372.0, 268.0)
-    crystal = [(196, 372), (176, 292), (238, 214), (352, 188), (428, 236), (452, 360)]
-    fly = [(288, 208), (300, 150), (350, 158), (346, 190)]
-    b += [
-        poly(fly, 1.2, PAPER),
-        hatch([(330, 155), (350, 158), (346, 190), (328, 196)], 2.8, 62, o=0.45),
-        poly(crystal, 1.6, PAPER),
-        tone([(176, 292), r1, (262, 368), (196, 372)], 0.12),
-        hatch([(352, 188), (428, 236), r2], 3, 62, o=0.45),
-        hatch([(428, 236), (452, 360), (400, 362), r2], 2.4, 62, o=0.55),
-        tone([r1, r2, (400, 362), (262, 368)], 0.05),
-    ]
-    for p, q in (
-        ((238, 214), r1),
-        ((176, 292), r1),
-        (r1, (262, 368)),
-        (r1, r2),
-        ((352, 188), r2),
-        ((428, 236), r2),
-        (r2, (400, 362)),
-        ((352, 188), r1),
-    ):
-        b.append(line(*p, *q, 0.8))
-
-    # rehearsal volumes, tipped against the block
-    for shape, ang in (
-        ([(104, 380), (140, 330), (192, 346), (168, 404)], 62),
-        ([(468, 300), (522, 286), (536, 356), (486, 364)], 118),
-    ):
-        b += [poly(shape, 1.2, PAPER), hatch(shape, 3, ang, o=0.4)]
-
-    # the perimeter block: "the necklace"
-    bar = [(86, 372), (560, 350), (560, 392), (86, 404)]
-    b += [poly(bar, 1.4, PAPER), tone(bar, 0.06)]
-    for i in range(1, 68):
-        x = 86 + i * 7
-        t = (x - 86) / 474
-        b.append(line(x, 372 - 22 * t + 2, x - 2, 404 - 12 * t - 2, 0.35))
-    b.append(line(86, 388, 560, 371, 0.6))
-    plinth = [(86, 404), (300, 398.6), (300, gy), (86, gy)]
-    b += [poly(plinth, 1.2, PAPER), hatch(plinth, 3.4, 0, o=0.4)]
-    for x in range(326, 560, 34):
-        t = (x - 86) / 474
-        b.append(line(x, 404 - 12 * t, x + 7, gy, 1.2))
-        b.append(line(x + 14, 404 - 12 * t, x + 7, gy, 1.2))
-
-    # the cantilevered prow
-    prow = [(506, 352.5), (670, 318), (560, 392)]
-    b += [
-        poly(prow, 1.6, PAPER),
-        hatch([(560, 392), (670, 318), (556, 366)], 2.4, 20, o=0.5),
-    ]
-    b.append(line(506, 352.5, 556, 366, 0.7))
-    for x, y in (
-        (470, gy),
-        (498, gy),
-        (506, gy),
-        (548, gy),
-        (590, gy),
-        (598, gy),
-        (634, gy),
-        (662, gy),
-        (60, gy),
-        (348, gy),
-        (420, gy),
-    ):
-        b.append(person(x, y, 7.5))
-    b += [
-        note(52, 96, "Auditorium, 1,900 seats: the jewel", (250, 232)),
-        note(52, 134, "Fly tower", (296, 172)),
-        note(470, 96, "Cantilevered prow", (640, 330)),
-        note(470, 134, "Glazed perimeter block: the necklace", (520, 366)),
-    ]
-    write(
-        "cardiff-opera",
-        "Cardiff Bay Opera House — Zaha Hadid, 1994",
-        "elevation",
-        "competition scheme",
-        "".join(b),
-    )
+@sheets("mega-city-pyramid")
+def pyramid_sheets(rec: Record, m: Model) -> list[Sheet]:
+    s = Sheet(rec, "Axonometric", "Tokyo Bay")
+    scene = Model()
+    scene.extend(m)
+    g = 230.3 / 2
+    at = (-1700, -1150)
+    scene.prism([(at[0] - g, at[1] - g), (at[0] + g, at[1] - g), (at[0] + g, at[1] + g), (at[0] - g, at[1] + g)], 0, 139, top=0, style="c")
+    h, b = rec.size["height"], rec.size["base"] / 2
+    v = s.view(scene, Ortho(-24, 11, 0.155, (0, 0, 0), (356, 374)), sun=sun(35.5, 10, 9.3))
+    s.dim(v, (0, 0, 0), (0, 0, h), (300, 0), "height", "{:,.0f} m")
+    s.dim(v, (-b, -b, 0), (b, -b, 0), (0, 26), "base", "{:,.0f} m", side=-1)
+    s.note(v, "Station at each joint", 60, 106, (-188, -200, 7 * h / 8), "start")
+    s.note(v, "Towers hung\nin the frame", 60, 190, (-354 * 1.5, -354 * 2.5, 2 * h / 8 - 100), "start")
+    s.note(v, "Great Pyramid, 139 m", 40, 448, (*at, 139))
+    return [s]
 
 
-def crystal_island() -> None:
-    """Foster's tent for Moscow: one skin, wound from two spirals of steel."""
-    cx, gy, s = 356.0, 432.0, 0.66
-    h, base = 450 * s, 231.0
+# --- Cardiff Bay Opera House --------------------------------------------------
 
-    def hw(z: float) -> float:
-        t = z / h
-        return base * (1 - t) ** 1.9 + 2.5 * (1 - t)
 
-    b = [ground(gy)]
-    k = 60
-    zs = [h * i / k for i in range(k + 1)]
-    b.append(
-        poly(
-            [(cx - hw(z), gy - z) for z in zs]
-            + [(cx + hw(z), gy - z) for z in zs[::-1]],
-            0,
-            PAPER,
-        )
-    )
-    b.append(
-        hatch(
-            [(cx + hw(z) * 0.5, gy - z) for z in zs]
-            + [(cx + hw(z), gy - z) for z in zs[::-1]],
-            3,
-            62,
-            o=0.4,
-        )
-    )
-    d = ""
-    for turn in (1, -1):
-        for j in range(26):
-            run = False
-            for z in zs[:-1]:
-                phi = math.tau * j / 26 + turn * 2.5 * z / h
-                if math.cos(phi) > 0:
-                    d += f"{'L' if run else 'M'}{n(cx + hw(z) * math.sin(phi))},{n(gy - z)}"
-                    run = True
-                else:
-                    run = False
-    b.append(path(d, 0.4, o=0.75))
+def _bar(m: Model, plan: list[P2], low: list[float], high: list[float], floors: int, **kw) -> None:
+    """A run of building whose underside and roof may both slope."""
+    m.loft([[(x, y, z) for (x, y), z in zip(plan, lv)] for lv in (low, high)], **kw)
+    for i in range(1, floors):
+        t = i / floors
+        run = [(x, y, a + (b - a) * t) for (x, y), a, b in zip(plan, low, high)]
+        m.line([*run, run[0]], "f")
+
+
+@model("cardiff-opera")
+def cardiff(rec: Record) -> Model:
+    """The 1994 model. The basin is to the south; the back of the site is y = 0."""
+    m = Model()
+    slope = 33 / 135  # the front line runs out towards the Pierhead
+
+    def front(x: float) -> float:
+        return -(98 + slope * x)
+
+    m.box((67, -13), 134, 26, 0, 25)  # the service range along the back
+    for z in (6, 12, 18):
+        m.line([(0, -26.05, z), (134, -26.05, z)], "x")
+    _bar(m, [(0, front(0) + 14), (20, front(20) + 14), (20, -26), (0, -26)], [9, 9, 4, 4], [24, 24, 25, 25], 3)
+    wing = [(0, front(0)), (58, front(58)), (58, front(58) + 15), (0, front(0) + 15)]
+    _bar(m, wing, [10.5] * 4, [24] * 4, 3)
+    for i in range(1, 12):  # glazing bars
+        x = 58 * i / 12
+        m.line([(x, front(x) - 0.05, 10.5), (x, front(x) - 0.05, 24)], "x")
+    for x in (6, 40):  # raking legs and a core under the front wing
+        for dx in (-5, 0, 5):
+            m.tube((x, front(x) + 7, 0), (x + dx, front(x + dx) + 7, 10.5), 0.5, n=6)
+    m.box((23, front(23) + 8), 9, 8, 0, 10.5)
+    # the long wing on Pierhead Street, rising to its prow
+    prow = [(110, -26), (134, -26), (135, -131), (110, -103)]
+    _bar(m, prow, [8, 8, 17, 14], [25, 25, 34, 31], 4)
+    for t in (0.18, 0.34, 0.5, 0.66, 0.82):  # trusses along its flanks
+        for s in (0, 1):
+            a = lerp((110, -26, 8), (110, -103, 14), t + s * 0.08)
+            b = lerp((110, -26, 25), (110, -103, 31), t + (1 - s) * 0.08)
+            m.line([(a[0] - 0.05, a[1], a[2]), (b[0] - 0.05, b[1], b[2])], "x")
+    for i in range(1, 14):
+        t = i / 14
+        a, b = lerp((110, -103, 14), (135, -131, 17), t), lerp((110, -103, 31), (135, -131, 34), t)
+        m.line([(a[0] - 0.04, a[1] - 0.04, a[2]), (b[0] - 0.04, b[1] - 0.04, b[2])], "x")
+    m.box((121, -62), 12, 20, 0, 11)
+    # the auditorium, its glass front leaning out over the plaza
+    low = [(62, -92, 4), (96, -84, 4), (99, -48, 4), (64, -46, 4)]
+    high = [(59, -99, 27), (99, -95, 41), (100, -47, 34), (63, -45, 25)]
+    m.loft([low, high])
     for i in range(1, 9):
-        z = h * i / 9.6
-        b.append(
-            path(
-                f"M{n(cx - hw(z))},{n(gy - z)}Q{cx},{n(gy - z + 0.12 * hw(z))} {n(cx + hw(z))},{n(gy - z)}",
-                0.3,
-                o=0.7,
-            )
-        )
-    b.append(
-        poly(
-            [(cx - hw(z), gy - z) for z in zs]
-            + [(cx + hw(z), gy - z) for z in zs[::-1]],
-            1.6,
-        )
-    )
-    b.append(line(cx, gy - h, cx, gy - h - 9, 0.9))
-    for i in range(-11, 12):
-        x = cx + i * 22
-        if abs(i) > 1:
-            b.append(line(x, gy, x, gy - 4, 0.5))
-            b.append(circle(x, gy - 6.5, 3.2, 0.6, PAPER))
-    b.append(
-        tone(
-            [(cx - 16, gy), (cx - 16, gy - 12), (cx + 16, gy - 12), (cx + 16, gy)], 0.6
-        )
-    )
-    b += [
-        reference(644, gy, s, EIFFEL, "Eiffel Tower", "330 m"),
-        dim_v(46, gy - h, gy, "450 m"),
-        note(52, 96, "Vented at the apex", (cx - 3, gy - h + 4)),
-        note(52, 134, "Diagrid wound as two", (cx - 46, gy - 150)),
-        note(52, 143, "opposed spirals"),
-        note(470, 96, "2.5 million m² under one skin", (cx + 60, gy - 96)),
-    ]
-    write(
-        "crystal-island",
-        "Crystal Island — Foster + Partners, 2007",
-        "elevation",
-        "Moscow",
-        "".join(b),
-    )
+        t = i / 9
+        a, b = lerp(low[0], low[1], t), lerp(high[0], high[1], t)
+        m.line([(a[0], a[1] - 0.1, a[2]), (b[0], b[1] - 0.1, b[2])], "x")
+        a, b = lerp(low[0], high[0], t), lerp(low[1], high[1], t)
+        m.line([(a[0], a[1] - 0.1, a[2]), (b[0], b[1] - 0.1, b[2])], "x")
+    m.box((82, -33), 30, 24, 0, 44)  # the fly tower
+    # the larger rooms, hung from the band into the court
+    def jewel(plan: list[P2], z0: float, z1: float, tip: float) -> None:
+        cx, cy = sum(p[0] for p in plan) / 4, sum(p[1] for p in plan) / 4
+        m.loft([[(cx + (x - cx) * 0.8, cy + (y - cy) * 0.8, z0) for x, y in plan],
+                [(x, y, z1 + (tip if i == 1 else 0)) for i, (x, y) in enumerate(plan)]])  # fmt: skip
+
+    jewel([(18, -52), (42, -40), (40, -30), (18, -32)], 9, 24, 3)
+    jewel([(18, -76), (40, -68), (38, -57), (18, -58)], 8, 22, 4)
+    jewel([(100, -92), (112, -99), (114, -82), (103, -76)], 9, 25, 3)
+    jewel([(101, -66), (112, -68), (112, -50), (102, -50)], 6, 20, 2)
+    # the ground tips up through the opening on to the foyer roof
+    m.loft([[(56, -122, 0), (104, -138, 0), (112, -28, 0), (21, -28, 0)],
+            [(56, -121.9, 0.05), (104, -137.9, 0.05), (112, -28, 5), (21, -28, 5)]], style="f")  # fmt: skip
+    return m
 
 
-ALL = [mega_city_pyramid, cardiff_opera, crystal_island]
+@sheets("cardiff-opera")
+def cardiff_sheets(rec: Record, m: Model) -> list[Sheet]:
+    s = Sheet(rec, "Axonometric", "From above the Oval Basin")
+    scene = Model()
+    scene.extend(m)
+    quay = [(x, -168 - 26 * math.sin(math.pi * (x + 70) / 260)) for x in range(-70, 191, 10)]
+    scene.line(lift(quay, 0), "o")
+    scene.line([(x, y - 3, 0) for x, y in quay], "f")
+    for x, y, t in ((20, -206, 60), (34, -212, 65), (92, -212, 100), (106, -207, 105), (128, -204, 110)):
+        refs.ship(scene, (x, y), 11, t)
+    scene.box((176, -140), 16, 34, 0, 15, style="c")  # the Pierhead, simplified
+    scene.box((168, -152), 6, 6, 0, 27, style="c")
+    rnd = random.Random(1994)
+    for _ in range(46):
+        scene.person(rnd.uniform(-10, 150), rnd.uniform(-164, -140))
+    for _ in range(14):
+        t = rnd.random()
+        scene.person(rnd.uniform(60, 104), -120 + 26 * t, 0.2 + 1.3 * t)
+    v = s.view(scene, Ortho(-13, 27, 2.5, (67, -80, 0), (338, 268)), sun=sun(51.5, 12, 10.0))
+    s.dim(v, (0, -98, 0), (135, -131, 0), (0, 56), "site", "{:.0f} m", side=-1)
+    s.note(v, "Auditorium", 330, 80, (72, -95.5, 25), "middle")
+    s.note(v, "Service rooms\nin the raised band", 44, 118, (8, -60, 24.5))
+    s.note(v, "The ground slopes up\nthrough the opening", 520, 420, (84, -112, 1.0))
+    return [s]
+
+
+# --- Crystal Island -------------------------------------------------------------
+
+TENT = [(0, 310), (13, 205), (36, 149), (63, 104), (93, 81), (123, 58), (150, 45), (184, 34), (295, 10)]
+
+
+def _tent(z: float) -> float:
+    """The radius of the skin at a height, read off the published elevation."""
+    for (z0, r0), (z1, r1) in zip(TENT, TENT[1:]):
+        if z <= z1:
+            t = (z - z0) / (z1 - z0)
+            return math.exp(math.log(r0) * (1 - t) + math.log(r1) * t)
+    return TENT[-1][1]
+
+
+@model("crystal-island")
+def crystal(rec: Record) -> Model:
+    m = Model()
+    h = rec.size["height"]
+    top = 295.0
+
+    def on(z: float, a: float, k: float = 1.0) -> V:
+        r = _tent(z) * k
+        return (r * math.cos(a), r * math.sin(a), z)
+
+    # floors stepping back inside the skin
+    prof: list[P2] = []
+    for i in range(18):
+        z0, z1 = 8.0 * i, 8.0 * (i + 1)
+        r = _tent(z1) * 0.9 - 4 if i > 2 else (150 - 9 * i)
+        prof += [(r, z0), (r, z1)]
+    m.revolve(prof, n=60)
+    zs = [0, 3, 6, 9, 13, 18, 24, 30, *range(38, 151, 8)]
+    for d in (-1, 1):  # two families of ribs, winding opposite ways
+        for i in range(10):
+            a0 = TAU * (i + 0.25) / 10
+            m.line([on(z, a0 + d * math.radians(0.9 * z)) for z in zs], "o", halo=True)
+        for i in range(20):  # finer ribs between them and higher up
+            a0 = TAU * (i + 0.5) / 20
+            m.line([on(z, a0 + d * math.radians(0.9 * z)) for z in zs if z >= 13], "x", halo=True)
+        for i in range(10):
+            a0 = TAU * (i + 0.25) / 10 + d * math.radians(135)
+            m.line([on(z, a0 + d * math.radians(0.9 * (z - 150))) for z in range(150, 296, 10)], "f", halo=True)
+    for z in (24, 48, 72, 96, 120, 150, 200, 250, 295):
+        m.line([on(z, TAU * i / 72) for i in range(73)], "f" if z < 295 else "e", halo=True)
+    for z, r in ((150, 43.7), (300, 12)):  # the two public decks
+        m.revolve([(r, z), (r, z + 5)], n=40)
+    m.tube((0, 0, 145), (0, 0, 300), 6, 4, n=10)
+    m.tube((0, 0, 305), (0, 0, h), 3.4, 0.4, n=8)
+    for i in range(10):  # low buildings between the points of the star
+        a = TAU * (i + 0.75) / 10
+        plan = [(210 * math.cos(a + t), 210 * math.sin(a + t)) for t in (-0.17, 0, 0.17)]
+        inner = [(168 * math.cos(a + t), 168 * math.sin(a + t)) for t in (0.17, 0, -0.17)]
+        m.prism([*plan, *inner], 0, 14, style="f")
+    return m
+
+
+@sheets("crystal-island")
+def crystal_sheets(rec: Record, m: Model) -> list[Sheet]:
+    s = Sheet(rec, "Axonometric", "Nagatino, Moscow")
+    scene = Model()
+    scene.extend(m)
+    scene.extend(refs.eiffel((392, 60)))
+    rnd = random.Random(2007)
+    for i in range(20):  # paths and planting that carry the ribs into the park
+        a = TAU * (i + 0.5) / 20
+        for r in range(330, 440, 16):
+            for d in (-1, 1):
+                x, y = r * math.cos(a + d * 0.05), r * math.sin(a + d * 0.05)
+                if math.hypot(x - 392, y - 60) > 95 and rnd.random() < 0.8:
+                    scene.tree((x, y), 15)
+    v = s.view(scene, Ortho(-18, 13, 0.73, (0, 0, 0), (330, 390)), sun=sun(55.7, 12, 9.4))
+    r = rec.size["diameter"] / 2
+    s.dim(v, (0, 0, 0), (0, 0, rec.size["height"]), (-262, 0), "height", side=1)
+    c, k = math.cos(math.radians(-18)), math.sin(math.radians(-18))
+    s.dim(v, (-r * c, -r * k, 0), (r * c, r * k, 0), (0, 48), "diameter", side=-1)
+    s.note(v, "Deck at 300 m", 400, 150, (0, -12, 302))
+    s.note(v, "Deck at 150 m", 430, 262, (20, -40, 152))
+    s.note(v, "Terraces under\nthe outer skin", 96, 236, (-70, -50, 84))
+    s.note(v, "Eiffel Tower", 606, 138, (392, 60, 325))
+    return [s]

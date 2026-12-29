@@ -1,48 +1,19 @@
----
-title: "Walking City (1964)"
-architect: "Ron Herron (Archigram)"
-year: 1964
-site: "Any terrestrial location — by definition mobile"
-status: "unbuilt — editorial drawing in Archigram magazine"
----
-
-# Walking City
-
-<dl class="entry-meta">
-<dt>Architect</dt><dd>Ron Herron (1930–1994), of the Archigram group</dd>
-<dt>Drawn</dt><dd>1964, published in Archigram issue 5</dd>
-<dt>Intended site</dt><dd>By design, none — the city walks from place to place</dd>
-<dt>Height / scale</dt><dd>Approximately 200 m long capsule bodies on telescoping legs; no specified passenger capacity</dd>
-<dt>Status</dt><dd><span class="status-chip">unbuilt — intentionally provocative</span></dd>
-</dl>
-
-<figure>
-  <img src="../../assets/illustrations/walking-city.svg" alt="schematic elevation of the Walking City" />
-  <figcaption>Two bug-like megastructures on telescoping legs, crossing a distant skyline</figcaption>
-</figure>
-
 ## What it was
 
-Archigram was a loose collective of six young British architects — Warren Chalk, Peter Cook, Dennis Crompton, David Greene, Ron Herron, Mike Webb — who met at the Architectural Association in London in the early 1960s and produced a magazine of the same name from 1961 to 1974. Archigram published drawings, manifestos, and photomontages of radical new building types: Plug-in cities, cushicles (inflatable dwellings), instant cities, urban robots. Most of it was drawn, almost none of it was built. The drawings themselves were the point.
+*Archigram* was a magazine before it was a group. Six young architects in London put out nine main numbers between 1961 and 1970, on cheap paper, with collages, rockets and speech balloons, because they were bored by what was being built around them. The fifth number, in 1964, was about the metropolis. Ron Herron's contribution was a set of cities with legs.
 
-The Walking City, by Ron Herron, appeared in Archigram 5 in 1964. The drawing shows enormous ovoid building-bodies — each perhaps 200 metres long, supported on eight telescoping legs — traversing a landscape that is identifiably somewhere between New York and the sea. The cities are insectoid, mechanical, clearly alive. Inside each body are dwellings, workplaces, recreation: the full programme of a small town, about 6,000 people. On the outer surface, rows of portholes; on the top, chimneys and communications masts; underneath, the legs, which telescope for walking and for settling.
+Each is a long hull, blunt at one end and drawn out into a snout at the other, with rows of windows along its side and two shells for a roof. Masts and aerials stand on its back. Four legs show on the near side, each made of tubes that slide into one another and end in a round foot. In the best known drawing several of them have come up to Manhattan and are standing in the water, joined by long corridors, with the skyline behind.
 
-The proposition was that the city should become mobile. A Walking City at Sydney on Monday could be in San Francisco on Friday. It could dock against another Walking City, or against a conventional city, by extending temporary bridges between hulls. It could wade offshore in a flood. It could leave a place when the resources of that place ran out. It was the opposite of every idea of a city up to that date — the settled city, the rooted city, the permanent city.
+The text is brief. The cities are independent of any place. They bring with them what a place needs, meet, exchange what they have, and move on. They do not in fact walk. Herron explained that the thing travelled "like a giant hovercraft" and put its legs down only to level itself when it arrived. Reyner Banham, who admired the drawing, looked at the joints and agreed that they could not have done anything else.
 
 ## Why it failed
 
-The Walking City was not submitted to a planning authority and was never expected to be built. Archigram's drawings were editorial: they were meant to shake the discipline of architecture out of what the group saw as the deadening post-war compromise between modernist utopia and municipal rationalism. The drawings were themselves the output. They were shown at the Whitechapel Gallery, at the Paris Biennale, at the Museum of Modern Art. They are now in museum collections across the world.
+It was published in a small magazine, and nobody was asked to build it. There is no structure in the drawings, no plan and no scale. If the rows of windows are storeys, a hull is something like 280 metres long, about the size of an ocean liner standing on stilts.
 
-Could a Walking City be engineered? Mechanically, yes — the telescoping-leg mechanism is tractable at reasonable scale; small mobile structures of similar principle exist (the Bagger 288 bucket-wheel excavator, the Apollo Crawler-Transporter). Nothing Herron drew violates physics. What it violates is the economic logic of buildings. A building that moves is more expensive per unit of space than a building that does not move. There is no obvious commercial market for a city that walks. The only customers would be circuses, armies, and mining companies, and each of those has settled for less ambitious solutions.
+What it met with was not indifference. In 1966 Herron showed it at a conference in Folkestone, and there were shouts from the floor of "Fascism", "war machine" and "totalitarian". The audience had seen armour, and a population sealed up inside it. To its admirers it was a comic strip with very good engineering.
 
 ## What-if
 
-A successful Walking City would have rewritten the idea of "home". People would live somewhere but not live *at* somewhere. The city would dock, for a week or a month, then walk to its next location. Employment, civic participation, school assignments, postal service — every institution that assumes a fixed residence would have to be reorganised around residential mobility at city scale. We do not know what such a society would look like because we have never produced it.
+Both readings have lasted. The cheerful one runs through films, comics and games, where cities have been getting up on legs ever since. The other needs only a little imagination. A city that owes nothing to the ground it stands on need not ask before it arrives, and it can leave when the bill comes.
 
-Archigram's larger insight — that buildings might not need to be permanent, that architecture could be considered the organisation of change rather than the creation of fixity — has had a diffuse influence on the discipline. Buckminster Fuller's Dymaxion House shares it; Yona Friedman's Spatial Cities share it; Price's Fun Palace shares it. None of these got built. The buildings that did get built since 1964 are, with rare exceptions, as permanent as buildings have always been.
-
-The Walking City is worth revisiting now because climate-driven population movement is beginning to make mobility at urban scale a live question. Some coastal Bangladeshi villages have been moving inland at a rate of tens of metres per year. Some Alaskan villages have been relocating entirely. The form these moves take is not insectoid megastructures; it is, typically, resettlement to new concrete-and-steel buildings in safer places. The underlying phenomenon — that the built environment must sometimes migrate — is nonetheless one Archigram noticed sixty years early.
-
----
-
-**Next:** [Plug-in City →](plug-in-city.md)
+There are machines of the right size. Bucket excavators the length of two football pitches crawl across the German coalfields on tracks. A large cruise ship carries more people than many towns, with a theatre and a hospital, and spends its life calling at harbours that are glad of it on some days and not on others. Venice has had some years of a very large hull standing over the rooftops at the end of a street, and in 2021 the biggest of them were kept out of the basin of St Mark's. Herron's drawing had shown what that would look like, and had also left out who would be complaining.

@@ -1,46 +1,21 @@
----
-title: "Sforzinda (1457–1464)"
-architect: "Antonio di Pietro Averlino, called Filarete"
-year: 1457
-site: "Duchy of Milan (proposed, never sited)"
-status: "unbuilt"
----
-
-# Sforzinda
-
-<dl class="entry-meta">
-<dt>Architect</dt><dd>Antonio di Pietro Averlino, called Filarete (c. 1400 – c. 1469)</dd>
-<dt>Designed</dt><dd>1457–1464, described in the *Trattato di architettura*</dd>
-<dt>Intended site</dt><dd>The Duchy of Milan, at the pleasure of Francesco Sforza. Never sited.</dd>
-<dt>Height / scale</dt><dd>City for approximately 100,000 inhabitants on an eight-pointed star plan inscribed in a circle of ~3.5 km diameter</dd>
-<dt>Status</dt><dd><span class="status-chip">unbuilt</span></dd>
-</dl>
-
-<figure>
-  <img src="../../assets/illustrations/sforzinda.svg" alt="schematic plan of Sforzinda" />
-  <figcaption>Eight-pointed star plan with eight radial streets converging on a central piazza</figcaption>
-</figure>
-
 ## What it was
 
-Sforzinda is the first complete design for an ideal city in Western architecture. Filarete drew it for Francesco Sforza, the condottiere-turned-Duke of Milan whose name the city was to carry. The plan is an eight-pointed star — two squares rotated forty-five degrees from each other — set inside a moat. Eight radial streets run from the points of the star to a central piazza. The eight valleys between the star's points hold markets and minor squares; the eight bastions of the points hold defensive towers.
+Filarete was a Florentine sculptor who had made the bronze doors of St Peter's in Rome. From 1451 he worked in Milan for its new duke, Francesco Sforza, and in 1456 he began the Ospedale Maggiore there. In the early 1460s he wrote a treatise on architecture in twenty-five books, set out as a conversation between an architect and his patron. Its main subject is the founding of a city named after the Duke.
 
-At the centre sits a complex of three piazzas: the principal square with the Duke's palace and the cathedral, and two flanking squares for the markets and for the Courts of Justice. From the central piazza rises the *Casa della Virtù e del Vizio* — the House of Virtue and Vice — a stepped tower whose lower floors contain brothels and gaming rooms and whose upper floors contain schools of music, rhetoric, and astronomy. The inhabitant of the lower floors, by climbing the tower, literally ascends from vice to virtue. Filarete's illustrations show each floor in elevation.
+The outline is two squares laid one over the other and turned through forty-five degrees, giving a star of eight points. A round tower stands at each point and a gate in each inner angle, and a circular moat passes through the points. Filarete gives the size: 28 stadia across, roughly six kilometres. Sixteen streets run to the centre, eight from the gates and eight from the towers. Each opens halfway along into a small square, with a market on the gate streets and a church on the others. The central piazza is twice as long as it is wide, with the cathedral at one end and the prince's palace at the other. The merchants' square lies to the north and the food market to the south. Canals run along every other main street.
 
-The treatise that describes Sforzinda is the *Trattato di architettura*, a manuscript of more than three hundred folios in dialogue form. It is a weird book. It contains Filarete's plans for the city's hospitals (radial wards for contagion control, a form the 19th century would eventually rediscover), its sewer system, its prison, and its harbour, along with astrological charts for siting the foundation stones. The whole city is set according to the positions of the planets on a specified date.
+The book moves without warning between the practical and the dreamed. It prices the walls by the braccio and counts the labourers. Its hospital has latrines flushed with water, like the one Filarete was building. It also has a House of Virtue and Vice, a round tower of ten storeys on a square base, with a brothel and taverns at the bottom and seven floors for the liberal arts above, from Logic up to Astrology. Two doors lead in. Behind one is a steep stair, and behind the other an easy way down.
+
+<!-- sheet: sforzinda-house -->
 
 ## Why it failed
 
-Sforzinda failed because Sforza's Milan did not want a new city; it wanted to strengthen the city it had. Filarete arrived in Milan in 1451 as a builder with an existing reputation — he had cast the bronze doors of St Peter's in Rome — and Sforza employed him on the Ospedale Maggiore, which was built and survives. The ideal-city treatise was a side project, presented to the Duke as a proposal but never acted on. Sforza's interests were in strengthening the Castello Sforzesco, paying mercenary armies, and keeping the French out of Lombardy. Founding a new city from nothing for one hundred thousand inhabitants required a peace and a treasury Milan did not possess.
+It was hardly a proposal. The valley in which the city stands is invented, along with its two rivers. Francesco Sforza already had a capital, and was spending what he could raise on its castle and its hospital.
 
-The specific obstacle was money. Filarete's estimate for the founding of Sforzinda runs to figures the Duchy's revenues could not service without taxing itself into revolt. The treatise implicitly assumes a patron with the resources of a monarch and the ambition of a god.
+Nor did the book reach many people who might have built from it. It was not printed until the nineteenth century, and circulated in a handful of manuscripts. Vasari, writing a hundred years later, thought it mostly ridiculous.
 
 ## What-if
 
-The ideal-city tradition Filarete inaugurated — the star plan, the radial streets, the central piazza — did get built, eventually, but not for Francesco Sforza. Palmanova (founded 1593 by the Venetian Republic as a frontier fortress) is the closest realisation of Sforzinda's military geometry. The planned colonial capitals of the New World — Mannheim, Karlsruhe, L'Enfant's Washington — carried pieces of the scheme forward.
+The star was built in the end, by others and for another reason. Gunfire had made pointed bastions necessary, and in 1593 the Venetians laid out Palmanova on the plain of Friuli, a nine-pointed fortress with streets running to a central piazza. It is often called Sforzinda's heir. It was a garrison town, and few people who had a choice went to live there.
 
-But an intact Sforzinda would have been the first *conceptually* modern city: every element situated by reason, nothing by historical accident. It would have been a Renaissance rehearsal for Brasília and Chandigarh. The uncomfortable thing about Sforzinda is that Filarete had the idea five hundred years before the tools existed to execute it, and when the tools existed, the cities we built were Brasília and Chandigarh. The inhabitants of those twentieth-century ideal cities did not, on the whole, enjoy them.
-
----
-
-**Next:** [Da Vinci's Ideal City →](ideal-city.md)
+Radial plans have come back many times since. At Karlsruhe, begun in 1715, thirty-two avenues fan out from the palace. What the later planners took was the figure. The other half of Filarete's idea found no followers: that a city should make deliberate provision for its citizens' vices, house them in the same tower as their education, and leave both doors open.

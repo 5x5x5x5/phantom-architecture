@@ -1,0 +1,40 @@
+part = 7
+order = 6
+name = "The Continuous Monument"
+short = "Continuous Monument"
+year = 1969
+by = "Superstudio"
+latitude = 43.8
+chip = "unbuilt — not a proposal"
+caption = "After the collage *On the Rocky Coast*"
+form = "Counted off in squares from the 1969 collage. Superstudio gave the squares no size, and the size here is only a convenience."
+
+[header]
+Architects = "Superstudio, Florence (Adolfo Natalini, Cristiano Toraldo di Francia, Gian Piero Frassinelli, Roberto and Alessandro Magris)"
+Made = "1969–1971"
+"Intended site" = "The Earth"
+"Height / scale" = "Deliberately none"
+
+[size]
+
+[assumed]
+square = 8
+
+[[sources]]
+text = "Gian Piero Frassinelli, \"Superstudio: Finding the Horizon\", Drawing Matter, 12 August 2021."
+url = "https://drawingmatter.org/superstudio-finding-the-horizon/"
+
+[[sources]]
+text = "Superstudio, text of 1969 (\"discorsi per immagini\", *Domus* 481), as reprinted by Galleria Pinksummer, Genoa."
+url = "https://www.pinksummer.com/en/superstudio-la-moglie-di-lot/"
+
+[[sources]]
+text = "Cristiano Toraldo di Francia, *Superstudio 1966–1973*."
+url = "https://www.cristianotoraldodifrancia.it/old/superstudio/SuperstudioENG.pdf"
+
+[[sources]]
+text = "Centre Pompidou, Paris, *Arizona desert*, 1969, AM 1995-2-48."
+url = "https://www.centrepompidou.fr/en/ressources/oeuvre/cGEXx4x"
+
+[model]
+view = [40, 24]

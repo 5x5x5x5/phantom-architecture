@@ -1,0 +1,31 @@
+part = 5
+order = 2
+name = "Broadacre City"
+short = "Broadacre City"
+year = 1935
+by = "Frank Lloyd Wright"
+dates = "1932–35"
+latitude = 40
+chip = "unbuilt — a model twelve feet square"
+caption = "Four square miles, two miles on a side, for about 1,400 families"
+form = "The roads, lake, school, stadium and orchards are placed from the plan published in 1935. Single houses and trees are scattered by rule."
+
+[header]
+Architect = "Frank Lloyd Wright (1867–1959)"
+Designed = "Proposed 1932; model built in the winter of 1934–35"
+"Intended site" = "Anywhere in the United States"
+"Height / scale" = "The model shows four square miles, {side:,.0f} m on a side, at roughly 1:900"
+
+[size]
+side = 3219
+
+[[sources]]
+text = "Frank Lloyd Wright, \"Broadacre City: A New Community Plan\", *Architectural Record* 77 (April 1935), 243–254."
+url = "https://usmodernist.org/AR/AR-1935-04.pdf"
+
+[[sources]]
+text = "Frank Lloyd Wright Foundation, *Revisiting Frank Lloyd Wright's Vision for Broadacre City*."
+url = "https://franklloydwright.org/revisiting-frank-lloyd-wrights-vision-broadacre-city/"
+
+[[sources]]
+text = "Frank Lloyd Wright, *The Disappearing City*, New York: William Farquhar Payson, 1932."

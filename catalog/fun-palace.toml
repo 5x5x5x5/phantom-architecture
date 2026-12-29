@@ -1,0 +1,38 @@
+part = 7
+order = 3
+name = "Fun Palace"
+short = "Fun Palace"
+year = 1964
+by = "Cedric Price"
+dates = "1961–66"
+latitude = 51.5
+chip = "unbuilt — appeal withdrawn, 1966"
+caption = "Five lines of towers, two travelling cranes, and whatever has been hung between them this week"
+form = "Towers, spacing and cranes follow the published plan and axonometric. What hangs in the frame is one arrangement among any number."
+
+[header]
+Architect = "Cedric Price (1934–2003), for and with the theatre director Joan Littlewood"
+Designed = "1961–1965"
+"Intended site" = "Mill Meads, by the river Lea in east London"
+"Height / scale" = "855 × 375 ft on plan and 120 ft high ({length} × {width} × {height} m)"
+
+[size]
+length = 261
+width = 114
+height = 37
+
+[[sources]]
+text = "Stanley Mathews, \"The Fun Palace: Cedric Price's experiment in architecture and technology\", *Technoetic Arts* 3.2 (2005), 73–91."
+url = "https://doi.org/10.1386/tear.3.2.73/1"
+
+[[sources]]
+text = "Ana Bonet Miró, *Architecture, Media and Archives: The Fun Palace of Joan Littlewood and Cedric Price as a Cultural Project*, PhD thesis, University of Edinburgh, 2020."
+url = "https://era.ed.ac.uk/bitstreams/fbea2f03-8add-4901-8af7-4fa051a2f18c/download"
+
+[[sources]]
+text = "Canadian Centre for Architecture, Cedric Price fonds, *Fun Palace Project*."
+url = "https://www.cca.qc.ca/en/archives/380477/cedric-price-fonds/396839/projects/399301/fun-palace-project"
+
+[[sources]]
+text = "Drawing Matter, *Collection guide: Cedric Price*."
+url = "https://drawingmatter.org/collection-guide-cedric-price/"

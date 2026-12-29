@@ -1,0 +1,32 @@
+part = 8
+order = 3
+name = "Crystal Island, Moscow"
+short = "Crystal Island, Moscow"
+year = 2007
+by = "Foster + Partners"
+latitude = 55.7
+chip = "unbuilt — approved in outline, never started"
+caption = "The mast and its diagonal net, with the Eiffel Tower to the same scale"
+form = "Height, base and decks are published. The curve of the tent and the spacing of the net are measured from the renderings."
+
+[header]
+Architect = "Foster + Partners"
+Designed = "Made public 2007; permission in outline, December 2007"
+"Intended site" = "Nagatino, 7.5 km from the Kremlin"
+"Height / scale" = "{height} m high and {diameter} m across the base; 1.1 million m² above ground and 1.4 million below"
+
+[size]
+height = 450
+diameter = 620
+
+[[sources]]
+text = "Foster + Partners, press release and data sheet, reproduced by *e-architect*."
+url = "https://www.e-architect.com/moscow/crystal-island-tower"
+
+[[sources]]
+text = "RIA Novosti, 22 October 2008, on the cancelling of the developer's rights (in Russian)."
+url = "https://ria.ru/20081022/153627769.html"
+
+[[sources]]
+text = "*The Moscow Times*, 12 March 2020, on the park that was built instead."
+url = "https://www.themoscowtimes.com/2020/03/12/dream-island-both-open-for-business-and-coming-soon-a69598"

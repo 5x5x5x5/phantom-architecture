@@ -1,0 +1,36 @@
+part = 8
+order = 2
+name = "Cardiff Bay Opera House"
+short = "Cardiff Bay Opera House"
+year = 1994
+by = "Zaha Hadid"
+latitude = 51.5
+chip = "unbuilt — funding refused, December 1995"
+caption = "The competition design: a raised ring of building, opened at the corner to show the auditorium"
+form = "Reconstructed from the published site plan and photographs of the 1994 model. No dimensions were published with them, and ours may be out by a tenth or more."
+
+[header]
+Architect = "Zaha Hadid (1950–2016), with Ove Arup & Partners"
+Designed = "1994, for a competition with 268 entries; revised 1995"
+"Intended site" = "The Oval Basin, Cardiff Bay"
+"Height / scale" = "25,000 m² of floor, a hall of about 1,900 seats; the site is some {site} m along the front"
+
+[size]
+
+[assumed]
+site = 139
+
+[[sources]]
+text = "Nicholas Crickhowell, *Opera House Lottery: Zaha Hadid and the Cardiff Bay Project*, University of Wales Press, 1997."
+
+[[sources]]
+text = "Kam Patel, \"No curtain to raise\", *Times Higher Education Supplement*, 26 September 1997."
+url = "https://www.timeshighereducation.com/features/no-curtain-to-raise/103842.article"
+
+[[sources]]
+text = "Lynn Barber, \"Zaha Hadid\", *The Observer*, 9 March 2008."
+url = "https://www.theguardian.com/lifeandstyle/2008/mar/09/women.architecture"
+
+[[sources]]
+text = "Zaha Hadid Foundation, *Cardiff Bay Opera House*."
+url = "https://zhfoundation.com/collections/cardiff-bay-opera-house/"

@@ -1,0 +1,32 @@
+part = 7
+order = 4
+name = "Walking City"
+short = "Walking City"
+year = 1964
+by = "Ron Herron, Archigram"
+latitude = 40.7
+chip = "unbuilt — drawings for a magazine"
+caption = "One of the cities, standing in the river off Manhattan"
+form = "Proportions are measured from the elevation of 1964. The drawing has no scale; the size is worked out from its rows of windows. The far side is assumed to match the near one."
+
+[header]
+Architect = "Ron Herron (1930–1994), of Archigram"
+Drawn = "1964, for *Archigram* 5"
+"Intended site" = "Anywhere; shown in New York and, later, in the desert"
+"Height / scale" = "None given. About {length} m long if the rows of windows are storeys"
+
+[size]
+
+[assumed]
+length = 280
+
+[[sources]]
+text = "Simon Sadler, *Archigram: Architecture without Architecture*, MIT Press, 2005."
+
+[[sources]]
+text = "Reyner Banham, *The Visions of Ron Herron*, Architectural Monographs 38, Academy Editions, 1994, excerpted at *cyberneticzoo*."
+url = "https://cyberneticzoo.com/walking-machines/1964-walking-city-ron-herron-british/"
+
+[[sources]]
+text = "Centre Pompidou, Paris, *Walking City*, 1964, AM 1992-1-280."
+url = "https://www.centrepompidou.fr/en/ressources/oeuvre/c5z5bG"

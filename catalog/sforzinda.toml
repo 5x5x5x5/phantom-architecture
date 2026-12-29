@@ -1,0 +1,36 @@
+part = 1
+order = 2
+name = "Sforzinda"
+short = "Sforzinda"
+year = 1464
+by = "Filarete"
+latitude = 45.5
+chip = "unbuilt — a city in a book"
+caption = "The city from the south: two squares make the star, and sixteen streets run to the piazza"
+form = "The outline, streets and squares follow Filarete's figures. The blocks between the streets are filled in by us; he does not describe them."
+
+[header]
+Architect = "Antonio Averlino, called Filarete (c. 1400–c. 1469)"
+Written = "About 1460 to 1464, in Milan, in the *Libro architettonico*"
+"Intended site" = "The Inda, an invented valley"
+"Height / scale" = "28 stadia across the points, or roughly 6 km"
+
+[size]
+
+[assumed]
+diameter = 6200
+braccio = 0.59
+
+[captions]
+house = "The House of Virtue and Vice: taverns at the foot of the tower, Astrology at the top"
+
+[[sources]]
+text = "W. von Oettingen (ed.), *Antonio Averlino Filarete's Tractat über die Baukunst*, Vienna, 1890. Books II, VI, XI and XVIII are used here."
+url = "https://archive.org/details/antonioaverlinof00fila"
+
+[[sources]]
+text = "Filarete, *Treatise on Architecture*, trans. John R. Spencer, 2 vols, Yale University Press, 1965."
+
+[[sources]]
+text = "Florence, Biblioteca Nazionale Centrale, MS II.I.140, the fullest illustrated copy."
+url = "https://archive.org/details/mss.-ii.-i.-140-images"

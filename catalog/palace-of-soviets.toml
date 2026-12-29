@@ -1,0 +1,33 @@
+part = 6
+order = 1
+name = "Palace of the Soviets"
+short = "Palace of the Soviets"
+year = 1934
+by = "Boris Iofan"
+latitude = 55.7
+dates = "1931–41"
+chip = "foundations laid, steel begun, dismantled"
+caption = "Iofan's palace with Lenin on top, and the Empire State Building for scale"
+form = "Follows the section and elevation in Atarov's book of 1940. The statue is simplified."
+
+[header]
+Architect = "Boris Iofan (1891–1976), with Vladimir Shchuko and Vladimir Gelfreikh"
+Designed = "Competition 1931–33; developed until 1941"
+Site = "Moscow, on the ground of the Cathedral of Christ the Saviour"
+"Height / scale" = "{height} m, of which the statue of Lenin is {statue}"
+
+[size]
+height = 415
+statue = 100
+
+[[sources]]
+text = "N. Atarov, *Dvorets Sovetov*, Moscow: Moskovskii rabochii, 1940 (in Russian)."
+url = "https://archive.org/details/dvoretssovetov00atar"
+
+[[sources]]
+text = "Ya. Kornfeld (ed.), *Dvorets Sovetov*, Moscow, 1939 (in Russian)."
+url = "https://archive.org/details/kornfeld_dvorets_sovetov"
+
+[[sources]]
+text = "Albert Speer, *Inside the Third Reich*, New York: Macmillan, 1970, p. 155, on Hitler's reaction."
+url = "https://archive.org/details/inside-the-third-reich-memoirs-by-albert-speer"

@@ -1,0 +1,33 @@
+part = 4
+order = 2
+name = "The Metropolis of Tomorrow"
+short = "The Metropolis of Tomorrow"
+year = 1929
+by = "Hugh Ferriss"
+latitude = 40.7
+chip = "unbuilt — a book"
+caption = "The Business Center, 1,200 ft high, with the next towers half a mile away"
+form = "The Business Center follows Ferriss's plate and his figures. The low city around it is filled in by us."
+
+[header]
+Author = "Hugh Ferriss (1889–1962)"
+Published = "1929, New York; some of the drawings date from 1922"
+"Intended site" = "\"An imaginary metropolis\""
+"Height / scale" = "Business Center 1,200 ft ({height} m); other towers about 1,000 ft ({tower} m), half a mile apart"
+
+[size]
+height = 366
+flanks = 183
+tower = 305
+
+[[sources]]
+text = "Hugh Ferriss, *The Metropolis of Tomorrow*, New York: Ives Washburn, 1929."
+url = "https://archive.org/details/mettomo00ferr"
+
+[[sources]]
+text = "Eva Miller, \"Modern Babylon: Ziggurat Skyscrapers and Hugh Ferriss' Retrofuturism\", *The Public Domain Review*."
+url = "https://publicdomainreview.org/essay/modern-babylon-ziggurat-skyscrapers-and-hugh-ferriss-retrofuturism/"
+
+[[sources]]
+text = "The Skyscraper Museum, *The Impact of the 1916 Zoning Resolution*."
+url = "https://skyscraper.org/skyline/impact-of-1916-zoning/"

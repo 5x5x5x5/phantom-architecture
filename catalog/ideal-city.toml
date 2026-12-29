@@ -1,0 +1,41 @@
+part = 1
+order = 3
+name = "Leonardo's Ideal City"
+short = "Leonardo's Ideal City"
+year = 1487
+by = "Leonardo da Vinci"
+dates = "1487–90"
+latitude = 45.5
+chip = "unbuilt — notebook studies, never worked up"
+caption = "Two levels of street, cut through: walkers above, carts and drains below"
+form = "Assembled from three sheets of Manuscript B. Leonardo never drew the levels together in one section."
+
+[header]
+Author = "Leonardo da Vinci (1452–1519)"
+Drawn = "1487–1490, in Paris Manuscript B"
+"Intended site" = "Not named: near the sea or a large river. Possibly meant for Vigevano"
+"Height / scale" = "Streets {street:.0f} m wide on two levels, the upper {drop} m above the lower (20 and 6 braccia)"
+
+[size]
+street = 12
+drop = 3.6
+
+[[sources]]
+text = "J. P. Richter (ed.), *The Literary Works of Leonardo da Vinci*, London, 1883, §§741–747 and 1203."
+url = "https://www.gutenberg.org/cache/epub/5000/pg5000.txt"
+
+[[sources]]
+text = "C. Ravaisson-Mollien, *Les Manuscrits de Léonard de Vinci*, vol. 2: Manuscript B in facsimile, ff. 15v, 16r, 36r, 37v and 38r."
+url = "https://archive.org/details/lesmanuscritsdel02lo"
+
+[[sources]]
+text = "Museo Nazionale Scienza e Tecnologia, Milan, record for the model *Città ideale*."
+url = "https://collezioni-online.museoscienza.org/detail/IT-MUST-NTR001-008365/citta-ideale"
+
+[[sources]]
+text = "Ann G. Carmichael, \"The Forensic Tradition in Milan's Civic Mortality Registers\", *Journal of Early Modern Studies*, 2022."
+url = "https://doi.org/10.36253/JEMS-2279-7149-14108"
+
+[model]
+cut = [0, -1, 0, 0]
+view = [-24, 26]

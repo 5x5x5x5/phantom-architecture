@@ -1,50 +1,21 @@
----
-title: "Fun Palace (1961)"
-architect: "Cedric Price, with Joan Littlewood"
-year: 1961
-site: "Mill Meads, Stratford, East London"
-status: "unbuilt — planning permission denied"
----
-
-# Fun Palace
-
-<dl class="entry-meta">
-<dt>Architect</dt><dd>Cedric Price (1934–2003), with theatre director Joan Littlewood; cybernetics by Gordon Pask</dd>
-<dt>Designed</dt><dd>1961–1965; site secured at Lea Valley; planning permission refused 1966</dd>
-<dt>Intended site</dt><dd>Mill Meads, Stratford, East London (the site that later became the Olympic Park)</dd>
-<dt>Height / scale</dt><dd>Approximately 200 m × 80 m frame; 15-storey tall; programme fitted within by crane-moved modules</dd>
-<dt>Status</dt><dd><span class="status-chip">unbuilt — planning permission denied, 1966</span></dd>
-</dl>
-
-<figure>
-  <img src="../../assets/illustrations/fun-palace.svg" alt="schematic elevation of the Fun Palace" />
-  <figcaption>A fixed steel gantry with movable activity modules suspended and cranes above</figcaption>
-</figure>
-
 ## What it was
 
-The Fun Palace began as a conversation between the theatre director Joan Littlewood and the young architect Cedric Price in 1961. Littlewood had been running the Theatre Royal Stratford East, staging experimental working-class theatre, and wanted something that could extend what theatre did — a building where audiences were not audiences but participants, where programmes were not scheduled weeks in advance but reconfigured within the week or within the day, where learning, play, and performance happened side by side.
+Joan Littlewood ran a theatre in Stratford, in the east of London, and wanted something that was not a theatre. She imagined a place where people could learn to handle tools or babies, dance, talk, try starting a riot, or lie back and stare at the sky. At the start of the 1960s she put it to Cedric Price, who was in his late twenties and had built very little.
 
-Price's architectural answer was a fixed steel gantry approximately 200 metres long, 80 metres wide, and fifteen storeys tall. The gantry itself was permanent. Everything inside was movable. Rooms, stages, workshops, classrooms, cinemas, and cafes were built as prefabricated modules. Gantry cranes running along the top of the frame moved modules into place, removed them, reconfigured them. A theatre that operated yesterday as a 500-seat proscenium might be reconfigured overnight into three separate workshops, a café, and a film studio.
+Price's answer has no outside. Five lines of steel lattice towers, 855 feet from end to end and 120 feet high, carry rails, and two cranes run along the rails. Between the towers the cranes can set down a floor, a box for an audience, a stair, a screen or an inflated hall, and take it away again when nobody is using it. Moving walkways swing on pivots. The roof is a set of blinds that fold back. The ground is left open so that people can come in from any side. There is no front door and no foyer, and there is no programme either.
 
-The building's programme was to be decided partly by its users. Price worked with the cybernetician Gordon Pask on a system of feedback mechanisms — surveys, sensors, user requests — that would inform the weekly crane schedule. The building would, in principle, *learn* what it wanted to be, and rearrange itself accordingly.
-
-The site was Mill Meads, a post-industrial tract in the Lea Valley, East London. Littlewood and Price secured preliminary financing from a group of private backers and from the London County Council, and planning permission was sought from the West Ham council in whose jurisdiction the site lay. The application was made in 1964.
+The engineer was Frank Newby. The cybernetician Gordon Pask advised on how the building might notice what its users were doing and suggest alternatives, which was the part that made people uneasy. It was to last ten years.
 
 ## Why it failed
 
-The planning permission was refused in 1966. The stated reasons were a combination of technical objections — the gantry structure was unprecedented, the fire-safety implications of movable partitions were unclear, the likely noise impact on adjacent residential areas was a concern — and political ones. West Ham's council was uneasy about a large, visibly experimental, uncontrolled building arriving in their borough. Littlewood's reputation as a left-wing theatre director did not help. The permission was refused; Price appealed; the appeal failed. By 1967 the project was formally dead.
+A site was found on Mill Meads, beside the great Victorian sewage pumping station, and plans were submitted in December 1964. The council gave no answer. In August 1965 the promoters appealed against the silence. On 2 March 1966, three weeks before the inquiry was to open, they withdrew. The land was wanted for works on the drains.
 
-The more interesting reason the Fun Palace failed is that the specific kind of institution Price and Littlewood imagined — a genuinely user-directed cultural space, operating without a programme fixed by experts — is difficult to establish under any planning regime. Every regulatory body prefers a building to declare what it is going to be. The Fun Palace's core premise was that it was going to be whatever its users, at the moment of their arrival, decided it should be. That answer does not satisfy a planning application.
+So the Fun Palace was never refused. It fell into the gap between authorities that were themselves being rearranged, for the London boroughs were abolished and redrawn while the application was in the post. It was difficult, too, to say what permission was being asked for. A planning officer has to be told what a building is, and Price's position was that it depended on the day. The Arts Council had already declined to help pay for it.
+
+In 1975 he declared the design obsolete.
 
 ## What-if
 
-The Fun Palace's technical and programmatic ideas were absorbed piecemeal over the following decades. The Centre Pompidou in Paris (Rogers and Piano, 1977) is a direct descendant — a flexible shed with services on the exterior, programme in the interior, and a reconfigurability that Price's project had prototyped on paper. The Venice Biennale pavilions, the Serpentine Gallery's annual temporary structure, the MIT Media Lab, and the Dutch "crystal palace" cultural centres of the 1980s are all Fun Palace descendants.
+Two buildings carry it on. Price himself put up a reduced version in Kentish Town, the Inter-Action Centre, finished in 1976: a steel frame with cabins placed in it. It was demolished in the early 2000s. The other is the Centre Pompidou in Paris, which opened in 1977 with its frame, its escalators and its floors free of columns. It has been a great success, and has twice had to close for years of expensive repair. The competition design had floors that could be raised and lowered. They were given up before it was built.
 
-What none of these buildings have is the cybernetic user-participation element. The Pompidou presents exhibitions curated by expert curators; the programme shifts slowly, through institutional deliberation, not responsively. The Fun Palace's claim — that the building itself should be a learning system, reshaping itself on a weekly rhythm — has never been tested at scale. Every time somebody proposes a "smart building" or a "responsive architecture," they are proposing a fragment of what Price and Littlewood imagined sixty-five years ago. The fragment usually gets built. The whole does not.
-
-The Mill Meads site, rejected for the Fun Palace in 1966, was eventually chosen as the heart of the London 2012 Olympic Park. The venue Price imagined did not get built there; the Aquatics Centre, the velodrome, and the Olympic Stadium did. Of the three, the one most in the Fun Palace tradition is Zaha Hadid's Aquatics Centre, whose wavy roof and flexible seating attempt some of what Price attempted. It is very good architecture. It is not the Fun Palace.
-
----
-
-**Next:** [Walking City →](walking-city.md)
+That may be the lesson. The cranes at the Fun Palace were not decoration. They would have needed drivers, and a budget, and somebody each week willing to take down what had been popular the week before. Institutions find it easier to keep things. Littlewood and Price were asking for a public building with the habits of a theatre between shows, when the set is struck and the stage is swept and nothing is up yet.

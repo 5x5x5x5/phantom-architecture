@@ -6,49 +6,49 @@ title: Method & sources
 
 ## What the entries try to do
 
-Each entry aims to be read in ten minutes, with enough information to:
+Each entry takes about three minutes to read, and tries to:
 
-1. Locate the project in time, space, and the career of its architect.
-2. Describe what the project was meant to be, including approximate scale.
-3. Explain why it did not get built, or — in the few partially built cases — why it stopped.
-4. Offer a short counterfactual: what would it have meant, for its city and for the discipline, had the building gone up.
+1. Place the project in time and in the career of whoever drew it.
+2. Describe what it was meant to be, including its size.
+3. Explain why it was not built or, for the few that were begun, why it stopped.
+4. Say what might have followed if it had been, or what did follow when somebody tried part of it.
 
-The fourth section is interpretive and is marked as such in the prose. The first three stay close to the shared historical record.
+The fourth is interpretation, and so are the last lines of most entries. The first three stay close to the record, and where the record is disputed the entry says so.
 
 ## Sources
 
-The catalog draws on the standard secondary literature. For a single source that covers most of the cases here, the best starting point is:
+Every entry ends with its own list of three or four. Most can be read online and are linked. Where a book is listed without a link, it is the standard work on the subject and the place to go next, and the entry's facts have been checked against the linked sources and not against the book itself.
 
-- Wilkinson, Philip. *Phantom Architecture.* Simon & Schuster, 2017.
+For a single book that covers many of these cases:
 
-For individual projects, the following were consulted either directly or via the references cited in them:
+- Philip Wilkinson, *Phantom Architecture*, Simon & Schuster, 2017.
 
-- Boullée — Jean-Marie Pérouse de Montclos, *Étienne-Louis Boullée*, 1969; and Boullée's own *Architecture, essai sur l'art* (posthumous).
-- Ledoux — Anthony Vidler, *Claude-Nicolas Ledoux*, 1990.
-- Tatlin — Camilla Gray, *The Russian Experiment in Art*, 1971; and the Christina Lodder literature on Constructivism.
-- Le Corbusier — *Urbanisme* (1925) for the primary-source presentation of Plan Voisin.
-- Wright — Neil Levine, *The Architecture of Frank Lloyd Wright*, 1996, for Broadacre and Mile-High.
-- Iofan & Speer — Sudjic and Jones, *Architecture and Democracy* (2001); Alex Scobie, *Hitler's State Architecture* (1990).
-- Archigram — Peter Cook (ed.), *Archigram*, 1972, reissued 1999.
-- Superstudio — Peter Lang and William Menking, *Superstudio: Life Without Objects*, 2003.
-- Hadid — Aaron Betsky and Patrik Schumacher, *Zaha Hadid: The Complete Works*, 2009.
+Dimensions are the ones the designers or their offices gave. Where they gave none, the header says "none given" and the figure after it is an estimate, with its basis. Where sources disagree the entry gives the figure with the better pedigree and mentions the other.
 
-Where dimensions are cited ("450 m," "2,004 m," "528 floors"), the figures are the ones the architects or their offices gave in their publications and competition submissions. They are usually the figures that appear on the drawings themselves. In a few cases the literature gives a range; where this happens the entry picks a widely-cited number and does not hedge.
+## The drawings
+
+Each building is modelled once, in metres, by a short program. The drawing on its page is a view of that model with hidden lines removed, shaded for a sun at the building's own latitude, and the model that can be turned is the same geometry. The line-up is made from the same models again.
+
+A drawing can be exact and still be wrong, so it matters what each model rests on:
+
+- **Plans or sections with a scale** survive for the Plan for Tokyo Bay, the Fun Palace, the Volkshalle, the Mile-High, Broadacre City, Plan Voisin and the part of Chaux that was built.
+- **Published elevations or views**, measured and scaled from one known figure, were used for Tatlin's Monument, the Palace of the Soviets, the Tribune Column, the Hotel Attraction, Ferriss's Business Center, Newton's cenotaph, the Mega-City Pyramid, Crystal Island and the Cardiff opera house.
+- **A single picture or a text** is all there is for Babel, Sforzinda, Leonardo's city, Soane's palace, the Città Nuova, the Walking City, the Plug-in City, the Continuous Monument and the Dome over Manhattan. The sides that nobody drew are ours.
+
+Captions say which parts are conjecture. Dimensions written on a sheet are checked against the model when it is drawn, so a drawing that disagreed with its own figures would not be made. That says nothing about whether the figures are right, which is what the sources are for.
+
+Familiar buildings drawn beside the phantoms are simplified, and are shown at the height they have now or had when they were finished.
+
+Where the original drawings are famous in their own right, as with Bruegel's painting, Boullée's washes, Ferriss's charcoals or Hadid's paintings, look at those first. Many of the older ones are on Wikimedia Commons.
 
 ## What the catalog does not do
 
-- It does not reconstruct the buildings in three dimensions. Direction #4 in the [project ideas](ideas.md) page sketches what that would look like.
-- It does not attempt a complete bibliography per entry. The full references for any individual project run to dozens of items; that is a librarian's task.
-- It does not include unbuilt infrastructure (bridges, dams, tunnels) or unbuilt urban plans without architectural content (traffic schemes, zoning maps). The subject is the *building as phantom*.
-
-## Illustrations
-
-The SVG illustrations are generated programmatically from `scripts/generate_illustrations.py`. The drawings live in `scripts/illustrations/`, one module per part of the catalog. Each is a line drawing in a unified blueprint style: warm cream paper, near-black ink, hatching for shade. Scale is given by a 1.8-metre human figure where one would be visible, and otherwise by a familiar building drawn at the same scale and shown at its present-day height (the Eiffel Tower at 330 metres, for instance). The style is inspired by the line-drawings of Robert Venturi and Denise Scott Brown, and by the plates in Ackerman's *Palladio* — clean, diagrammatic, willing to sacrifice accuracy for legibility.
-
-Where the original architect's drawings are famous in their own right (Bruegel's painting, Boullée's plate, Ferriss's charcoals, Hadid's paintings), the reader should seek out those sources. Wikipedia's Commons has public-domain reproductions of most.
+- It is not a reconstruction. The models are massing studies with some detail where a source gives it. They have no interiors except where a section is drawn.
+- It does not attempt a complete bibliography.
+- It leaves out bridges, dams, tunnels and road schemes. The subject is the building as phantom.
 
 ## Attribution
 
-All prose is original to this site. Historical facts and direct quotations are drawn from the sources above. The illustrations are original. The SVG generator is MIT-licensed (see `LICENSE`).
+The prose, drawings and models are original to this site. Facts and quotations come from the sources listed with each entry. The code is MIT-licensed (see `LICENSE`).
 
-If you spot an error — a wrong date, a misattribution, a false fact — open an issue at [github.com/5x5x5x5/phantom-architecture](https://github.com/5x5x5x5/phantom-architecture/issues).
+If you find a wrong date, a misattribution or a false fact, open an issue at [github.com/5x5x5x5/phantom-architecture](https://github.com/5x5x5x5/phantom-architecture/issues).
