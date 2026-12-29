@@ -23,6 +23,7 @@ const FLIGHTS = {
   "palace-of-soviets": { file: "./soviets.js", need: ["moscow.json"], minutes: "2 min" },
   volkshalle: { file: "./volkshalle.js", need: ["berlin.json"], minutes: "2 min" },
   "dome-over-manhattan": { file: "./manhattan.js", need: ["midtown.json"], minutes: "2 min" },
+  "tokyo-bay": { file: "./tokyo.js", need: [], minutes: "2 min" },
 };
 const ORDER = Object.keys(FLIGHTS);
 const $ = (id) => document.getElementById(id);

@@ -114,3 +114,9 @@ The city is today's map from OpenStreetMap, with recent buildings removed or low
 The buildings are those of the city's own survey that were standing in 1960, as far as it dates them, drawn as plain blocks. Four towers are done by hand. Across the rivers the blocks are generic. The lattice, the rim on legs and the helicopters are ours, and Fuller gave none of them a drawing. Lights, traffic and the smoke under the crown are staging.
 
 The view in false colour follows Fuller's argument about heat. He put the dome's surface at one eighty-fifth of the surface of the buildings beneath it. We added up the walls and roofs in the survey, some nine thousand buildings, and got about 31 square kilometres against the dome's 16. That is a rough count, without setbacks or light wells, but it is a long way from eighty-five.
+
+## A Plan for Tokyo Bay
+
+The units, cores and spans follow the dimensioned plates of 1961, as the catalog's model does. How they are arranged along the axis is one sample out of many, made by rule. The houses on the shelves are ours. Tange left them to the families.
+
+The shore is drawn by hand from its shape in about 1960, before most of the filling, and simplified. So are the old city, the steelworks and the gymnasium at Yoyogi. The rings and spokes are a diagram of Tange's argument and don't follow real roads.

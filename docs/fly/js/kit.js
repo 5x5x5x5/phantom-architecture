@@ -558,6 +558,27 @@ const GROW = /* glsl */ `
     else if (born.w == 0.0) transformed.z = born.z + (transformed.z - born.z) * k;
     else transformed.z += born.w * (1.0 - k); }`;
 
+const grows = (m, now) => {
+  const [was, key] = [m.onBeforeCompile, m.customProgramCacheKey?.() ?? ""];
+  m.onBeforeCompile = (s, r) => {
+    was?.call(m, s, r);
+    s.uniforms.uNow = now;
+    s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 born; uniform float uNow;").replace("#include <begin_vertex>", `#include <begin_vertex>\n${GROW}`);
+  };
+  m.customProgramCacheKey = () => `${key}grows`;
+  return m;
+};
+
+/** The same for a `flock`: each member rises at its own [start, span, foot, fall]. */
+export function sprout(mesh, now, born) {
+  mesh.geometry = mesh.geometry.clone();
+  mesh.geometry.setAttribute("born", new T.InstancedBufferAttribute(new Float32Array(born.flatMap(([a, b = 1, c = 0, d = 0]) => [a, b, c, d])), 4));
+  mesh.material = grows(mesh.material, now);
+  mesh.customDepthMaterial = grows(new T.MeshDepthMaterial(), now);
+  mesh.frustumCulled = false;
+  return mesh;
+}
+
 /** A building site. Each piece appears at its own time: it grows from the height
  *  `foot`, or comes down from `fall` metres above its place. One draw for the lot. */
 export class Works {
@@ -573,21 +594,10 @@ export class Works {
     return this;
   }
   mesh(material, { cast = true } = {}) {
-    const { now } = this;
     const g = this.b.geometry();
     g.setAttribute("born", new T.Float32BufferAttribute(this.born, 4));
-    const grow = (m) => {
-      const [was, key] = [m.onBeforeCompile, m.customProgramCacheKey?.() ?? ""];
-      m.onBeforeCompile = (s, r) => {
-        was?.call(m, s, r);
-        s.uniforms.uNow = now;
-        s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 born; uniform float uNow;").replace("#include <begin_vertex>", `#include <begin_vertex>\n${GROW}`);
-      };
-      m.customProgramCacheKey = () => `${key}grows`;
-      return m;
-    };
-    const m = new T.Mesh(g, grow(material));
-    m.customDepthMaterial = grow(new T.MeshDepthMaterial());
+    const m = new T.Mesh(g, grows(material, this.now));
+    m.customDepthMaterial = grows(new T.MeshDepthMaterial(), this.now);
     m.castShadow = cast;
     m.receiveShadow = true;
     m.frustumCulled = false;
