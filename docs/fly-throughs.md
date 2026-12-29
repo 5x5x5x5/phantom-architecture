@@ -53,6 +53,12 @@ The first house, its lift tower, the girder and the four levels of street are af
 
 He never drew the district. The flight repeats the one sheet along both sides of a railway, to show what the drawings leave out. The power station joins features from several of his sheets.
 
+## Hotel Attraction
+
+The towers follow Joan Matamala's section and exterior view, which do not agree with each other in detail. The colours, the vaults inside the dining halls, the order of the continents and the size of the statue are ours. The record leaves the site open, and we have used the blocks near the Hudson that were later cleared for the World Trade Center.
+
+The city around it is New York's own survey of its buildings, less everything dated after 1908. Where something has been built since, a plain block of its neighbours' height stands on the lot. The shore is drawn at West Street, before the landfill. Piers, ships and traffic are generic.
+
 ## Tatlin's tower
 
 The two spirals, the leaning mast and the four rooms are measured from the elevations Punin published in 1920. The rooms turn at the rates he gives for three of them; the hourly rate of the fourth is what is usually said. Tatlin's drawings fix no site. The tower is generally supposed to have been meant for the Neva, and it stands across the river here on that supposition.

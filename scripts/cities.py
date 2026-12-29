@@ -1,11 +1,16 @@
-"""Make the two city plans the fly-throughs stand in.
+"""Make the city plans the fly-throughs stand in.
 
-    uv run --with shapely python scripts/cities.py [--cache DIR] [petrograd] [chicago]
+    uv run --with shapely python scripts/cities.py [--cache DIR] [name …]
+
+The names are petrograd, chicago, downtown and midtown.
 
 Petrograd is today's St Petersburg from OpenStreetMap: the centre has kept its
 eighteenth- and nineteenth-century plan and roof line. Chicago is the city's own
-survey of building footprints, less everything it dates after 1956. This is run
-by hand, when the plans need to change; the tests do not need the network.
+survey of building footprints, less everything it dates after 1956. The two
+pieces of Manhattan come from New York's survey in the same way, one for 1908 and
+one for 1960. Where a building has gone up since, a plain block of its
+neighbours' height stands on its lot. This is run by hand, when the plans need to
+change; the tests do not need the network.
 
 Each plan is one JSON file. ``solids`` is a run of 16-bit integers: for every
 building its height, how far its roof slopes in, a random number for its colour,
@@ -349,10 +354,133 @@ def chicago(cache: Path) -> None:
           credit="City of Chicago building footprints; © OpenStreetMap contributors, ODbL")  # fmt: skip
 
 
+# --- New York --------------------------------------------------------------------
+
+NYC = "https://data.cityofnewyork.us/resource/5zhs-2jue.json"
+FOOT = 0.3048
+WARD = Site(40.7117, -74.0128)  # the blocks later cleared for the World Trade Center
+TIMES = Site(40.7548, -73.9845)  # half way from river to river at 42nd Street
+# West Street, which was the shore until the landfill of the 1970s
+WEST_STREET = [(40.7040, -74.0176), (40.7090, -74.0157), (40.7139, -74.0142), (40.7172, -74.0131), (40.7225, -74.0121)]
+
+
+def _newyork(cache: Path, name: str, site: Site, year: int, frame: tuple[float, float, float, float],
+             fine: float, wrong: dict[tuple[float, float], float | None]) -> None:  # fmt: skip
+    """The buildings of ``year`` in a frame (south, west, north, east); small ones as boxes."""
+    s, w, n, e = frame
+    form = {"$select": "the_geom,construction_year,height_roof", "$limit": "50000", "$order": "bin",
+            "$where": f"within_box(the_geom,{n},{w},{s},{e})"}  # fmt: skip
+    survey = fetch(cache, f"nyc_{name}.json", NYC, form)
+    coast = fetch(cache, "nyc_coast.json", OVERPASS,
+                  {"data": '[out:json][timeout:90];way["natural"="coastline"](40.66,-74.08,40.80,-73.92);out geom qt;'})  # fmt: skip
+    a, b = site.at(40.664, -74.076), site.at(40.796, -73.924)
+    sheet = box(*a, *b)
+    lines = unary_union([sheet.exterior, *(LineString(site.line(x["geometry"])).intersection(sheet) for x in coast["elements"])])
+    # OpenStreetMap draws a coast with the land on its left
+    left = [LineString(site.line(x["geometry"])) for x in coast["elements"]]
+    tree = STRtree(left)
+    land = []
+    for p in polygonize(lines):
+        q = p.representative_point()
+        line = left[tree.nearest(q)]
+        d = line.project(q)
+        (x0, y0), (x1, y1) = (line.interpolate(max(d + k, 0)).coords[0] for k in (-0.5, 0.5))
+        if (x1 - x0) * (q.y - y0) - (y1 - y0) * (q.x - x0) > 0:
+            land.append(p)
+    land = unary_union(land)
+    west = [site.at(*p) for p in WEST_STREET]
+    fill = Polygon([*west, (west[-1][0] - 60, west[-1][1] + 5), (west[-1][0] - 700, west[-1][1]), (west[0][0] - 500, west[0][1])])
+    land = land.difference(fill).buffer(-6).buffer(6).simplify(2)
+
+    known = []
+    for x in survey:
+        g = x.get("the_geom") or {"coordinates": []}
+        parts = [Polygon([site.at(la, lo) for lo, la in c[0]], [[site.at(la, lo) for lo, la in r] for r in c[1:]]) for c in g["coordinates"]]
+        p = max((q for r in parts for q in polygons(make_valid(r))), key=lambda q: q.area, default=Polygon())
+        if p.is_empty or p.area < 30 or not land.contains(p.centroid):
+            continue
+        height, built = float(x.get("height_roof") or 0) * FOOT, number(x.get("construction_year"))
+        for (la, lo), value in wrong.items():
+            if p.distance(Point(site.at(la, lo))) < 1:
+                height, built = (value, year) if value else (0, -1)
+        if built >= 0:
+            known.append((p, height, built))
+    old = [(p.centroid, h) for p, h, y in known if 0 < y <= year and h > 3]
+    near = STRtree([c for c, _ in old])
+    rnd = random.Random(year)
+    solids, houses = [], []
+
+    def put(p: Polygon, height: float) -> None:
+        r = p.minimum_rotated_rectangle
+        c = p.centroid
+        far = math.hypot(c.x, c.y)
+        if r.area and p.area / r.area > (0.8 if far < fine else 0.55) and height < 45 and p.area < (900 if far < fine else 2500):
+            (ax, ay), (bx, by), (cx, cy) = r.exterior.coords[:3]
+            wide, deep = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
+            k = math.sqrt(p.area / r.area)
+            turn = math.remainder(math.atan2(by - ay, bx - ax), math.pi)
+            houses.append((round(c.x * Q), round(c.y * Q), round(wide * k * Q), round(deep * k * Q), round(height * Q), round(turn * 1e4), rnd.randrange(32768)))
+            return
+        p = Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > 60]).simplify(0.8 if far < fine else 1.8)
+        tiers = [(0, 1.0)]
+        if year > 1916 and height > 62 and p.area > 500 and rnd.random() < 0.8:  # the zoning law of 1916
+            k = min(p.area**0.5 / 9, 7)
+            tiers = [(0, max(0.45, 45 / height)), (k, 0.8), (2 * k, 1.0)]
+        for inset, share in tiers:
+            for q in polygons(set_precision(p.buffer(-inset, join_style="mitre") if inset else p, 1 / Q)):
+                if q.area > 40:
+                    solids.append((q, height * share, 0.0))
+
+    for p, height, built in known:
+        c = p.centroid
+        if 0 < built <= year and height > 3:
+            put(p, min(height, 125) if year == 1908 else height)
+            continue
+        if built == 0 and 3 < height < 30:
+            put(p, height)
+            continue
+        # A lot built on since: plain blocks of about the neighbours' height.
+        around = sorted(old[i][1] for i in near.query(c.buffer(130)) if old[i][0].distance(c) < 130)
+        usual = min(around[len(around) // 2] if around else 14, 60)
+        r = p.minimum_rotated_rectangle
+        (ax, ay), (bx, by), (cx, cy) = r.exterior.coords[:3]
+        wide, deep = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
+        if p.area < 900 or p.area / r.area < 0.5:
+            put(p, usual * rnd.uniform(0.8, 1.15))
+            continue
+        i_, j_ = max(1, round(wide / rnd.uniform(16, 26))), max(1, round(deep / rnd.uniform(22, 32)))
+        for i in range(i_):
+            for j in range(j_):
+                if rnd.random() < 0.05:
+                    continue
+                at = lambda u, v: (ax + (bx - ax) * u + (cx - bx) * v, ay + (by - ay) * u + (cy - by) * v)  # noqa: B023, E731
+                lot = Polygon([at(i / i_, j / j_), at((i + 1) / i_, j / j_), at((i + 1) / i_, (j + 1) / j_), at(i / i_, (j + 1) / j_)]).intersection(p)
+                for q in polygons(lot):
+                    if q.area > 60:
+                        put(q, usual * rnd.uniform(0.7, 1.25))
+    flat = [v for h in houses for v in h]
+    write(name, count=len(solids) + len(houses), quarter=Q, solids=pack(solids, year),
+          houses=base64.b64encode(struct.pack(f"<{len(flat)}h", *flat)).decode(), land=rings_of(land, 2500),
+          credit="City of New York building footprints; © OpenStreetMap contributors, ODbL")  # fmt: skip
+
+
+def downtown(cache: Path) -> None:
+    # The survey's spires that are not walls, and what the flight draws itself.
+    wrong = {(40.70549, -74.01287): 40.0, (40.7055, -74.01586): 60.0, (40.70807, -74.01224): None, (40.71111, -74.00781): None}
+    _newyork(cache, "downtown", WARD, 1908, (40.699, -74.022, 40.7340, -73.9715), 900, wrong)
+
+
+def midtown(cache: Path) -> None:
+    # Two later towers dated by the houses they grew from, and four that the flights draw themselves.
+    wrong = {(40.76491, -73.97757): 68.0, (40.76353, -73.98414): 60.0, (40.76735, -73.96163): 40.0,
+             (40.74858, -73.98599): None, (40.7516, -73.97534): None, (40.75912, -73.97958): None, (40.74128, -73.98732): None}  # fmt: skip
+    _newyork(cache, "midtown", TIMES, 1960, (40.7330, -74.012, 40.7745, -73.955), 0, wrong)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd", "chicago"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)
