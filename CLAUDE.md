@@ -27,6 +27,7 @@ designs that were drawn, modeled, or otherwise imagined but never built
       late/                             Part VIII (3 entries)
       assets/illustrations/             SVGs, generated and committed
       assets/models/                    The same models as JSON, for the viewer
+      assets/cards/                     Pictures for shared links, by cards.py
       javascripts/model.js              The turnable-model viewer (WebGL 2)
       stylesheets/archive.css           Custom CSS (paper/blueprint palette)
       fly/                              The fly-throughs: a page of its own, no
@@ -55,6 +56,8 @@ designs that were drawn, modeled, or otherwise imagined but never built
                                         refs.py (scale references), tours.py
                                         (facts for the fly-throughs)
     scripts/cities.py, stars.py         City plans and stars for the flights
+    scripts/cards.py                    Preview pictures for shared links (by hand,
+                                        needs Chrome)
     tests/                              Sizes, sources, prose, built site, flights
 
 ## Facts and drawings
@@ -91,5 +94,7 @@ designs that were drawn, modeled, or otherwise imagined but never built
 - `uv run mkdocs build --strict` — static output in `site/`
 - `uv run python scripts/generate_illustrations.py [slug …]` — (re)generate
   the SVGs and models
+- `uv run --with pillow python scripts/cards.py` — remake the preview pictures of
+  the entries whose drawing, poster or name has changed
 - `uv run pytest` — tests, including a strict build
 - `git push origin main` — triggers the tests, then the GitHub Actions deploy

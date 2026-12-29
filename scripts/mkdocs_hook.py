@@ -17,6 +17,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+from mkdocs.exceptions import PluginError  # noqa: E402
 from mkdocs.utils import get_relative_url  # noqa: E402
 
 import captions  # noqa: E402
@@ -24,6 +25,7 @@ from records import NUMERALS, PARTS, ROOT, Record, load  # noqa: E402
 
 SHEETS = ROOT / "docs" / "assets" / "illustrations"
 POSTERS = ROOT / "docs" / "fly" / "posters"
+CARDS = ROOT / "docs" / "assets" / "cards"
 
 
 def on_config(config):
@@ -122,6 +124,27 @@ def _words(r: Record) -> str:
         for s in captions.filled(r.slug)
     )
     return f'<details class="tour" id="tour">\n<summary>Read the fly-through instead</summary>\n{said}\n</details>\n\n'
+
+
+def on_post_page(output, page, config):
+    """Say what a link to the page should look like where it is shared."""
+    r = _record(page)
+    card = r.slug if r else "fly-throughs" if page.file.src_uri == "fly-throughs.md" else "phantom-architecture"
+    if not (CARDS / f"{card}.jpg").is_file():
+        raise PluginError(f"{card} has no preview picture: run scripts/cards.py")
+    tags = {
+        "og:type": "article" if r else "website",
+        "og:site_name": config.site_name,
+        "og:title": r.name if r else page.title if page.url else config.site_name,
+        "og:description": page.meta.get("description") or config.site_description,
+        "og:url": page.canonical_url,
+        "og:image": f"{config.site_url}assets/cards/{card}.jpg",
+        "og:image:width": "1200",
+        "og:image:height": "630",
+        "og:image:alt": f"{r.name}: the drawing, and a still from the fly-through" if r else "Drawings of buildings that were never built",
+    }
+    head = "".join(f'<meta property="{k}" content="{escape(unescape(str(v)))}">\n' for k, v in tags.items())
+    return output.replace("</head>", f'{head}<meta name="twitter:card" content="summary_large_image">\n</head>', 1)
 
 
 def _contents() -> str:

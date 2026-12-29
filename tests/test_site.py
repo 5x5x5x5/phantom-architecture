@@ -1,9 +1,12 @@
 """The built site."""
 
+import json
 import re
+import struct
 
 import pytest
 
+import cards
 from records import load
 
 
@@ -37,3 +40,26 @@ def test_line_up(site):
     html = (site / "line-up" / "index.html").read_text(encoding="utf-8")
     assert html.count('class="sheet-figure"') == 3
     assert html.count("<tr>") == 26
+
+
+def test_every_page_has_a_preview_picture(site):
+    home = "https://danielsiegle.com/phantom-architecture/"
+    pages = [p for p in site.rglob("*.html") if p.name != "404.html"]
+    assert len(pages) > 30
+    for page in pages:
+        html = page.read_text(encoding="utf-8")
+        tags = dict(re.findall(r'<meta property="(og:[\w:]+)" content="([^"]*)">', html))
+        assert all(tags.get(f"og:{k}") for k in ("title", "description", "url", "image")), page
+        assert tags["og:image"].startswith(home)
+        picture = (site / tags["og:image"].removeprefix(home)).read_bytes()
+        frame = re.search(rb"\xff[\xc0\xc2]..\x08(....)", picture, re.S)[1]
+        assert struct.unpack(">HH", frame) == (630, 1200)
+    for r in load().values():
+        html = (site / r.page).with_suffix("") / "index.html"
+        assert f'content="{home}assets/cards/{r.slug}.jpg"' in html.read_text(encoding="utf-8")
+
+
+def test_preview_pictures_are_up_to_date():
+    made = json.loads(cards.LIST.read_text(encoding="utf-8"))
+    stale = [k for k, body in cards.pages().items() if made.get(k) != cards.fingerprint(body)]
+    assert not stale, "run scripts/cards.py"
