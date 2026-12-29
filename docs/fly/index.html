@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fly-throughs</title>
+<meta name="claude:search" content="Guided 3D fly-throughs of unbuilt buildings from the Phantom Architecture catalog. Choose a building and the camera flies round and through a full-size model with short captions. Pause, scrub, drag to look about, or steer round it yourself at the end. Also known as a virtual tour, walkthrough or three.js animation.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Fly round and through buildings that were never built.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono&display=swap">
+<link rel="stylesheet" href="fly.css">
+</head>
+<body data-site="../">
+<main id="hub">
+  <header>
+    <h1>Fly-throughs</h1>
+    <p>Buildings from the <a data-to="">catalog</a> that were never built, at full size and, where we know it, on the site meant for them. Each flight takes about two minutes. You can stop it, look about, or steer round the building yourself at the end.</p>
+  </header>
+  <nav id="cards" aria-label="Fly-throughs"></nav>
+</main>
+
+<section id="show" hidden aria-label="Fly-through">
+  <canvas id="view" tabindex="0" aria-label="The view from the flight. Drag to look about."></canvas>
+  <div id="wait" role="status"><h2></h2><p></p><i><b></b></i></div>
+  <header>
+    <a href="#" id="back">All flights</a>
+    <a id="entry">Catalog entry</a>
+    <span></span>
+    <button id="words" aria-pressed="true">Captions</button>
+    <button id="wide" hidden>Full screen</button>
+  </header>
+  <div id="say" aria-live="polite"><h2></h2><p></p></div>
+  <div id="over" hidden>
+    <button id="round">Steer round it yourself</button>
+    <button id="again">Fly again</button>
+    <a id="next"></a>
+  </div>
+  <footer>
+    <button id="play" aria-label="Pause"></button>
+    <button id="prev" aria-label="Previous stop"></button>
+    <button id="skip" aria-label="Next stop"></button>
+    <div id="line"><div id="marks"></div><input id="time" type="range" min="0" step="0.05" value="0" aria-label="Place in the flight"></div>
+    <small id="credit"></small>
+  </footer>
+</section>
+<noscript>The fly-throughs need JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

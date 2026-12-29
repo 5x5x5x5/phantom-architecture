@@ -2,7 +2,8 @@
 
 Each building is modelled once, in metres, in ``scripts/illustrations/`` (one
 module per part of the catalog). The sheets are views of that model, and the
-turnable model on the entry's page is the same geometry. Output is
+turnable model on the entry's page is the same geometry. The dimensions the
+fly-throughs are built from are written out as well. Output is
 deterministic: running this twice writes byte-identical files.
 
 Run:
@@ -16,7 +17,7 @@ import argparse
 import logging
 from concurrent.futures import ProcessPoolExecutor
 
-from illustrations import build
+from illustrations import build, tours
 
 
 def main() -> None:
@@ -31,6 +32,7 @@ def main() -> None:
     with ProcessPoolExecutor() as pool:
         for report in pool.map(build.build, slugs, [opts.draft] * len(slugs)):
             logging.info(report)
+    tours.write()
 
 
 if __name__ == "__main__":

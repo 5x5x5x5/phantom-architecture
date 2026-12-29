@@ -10,7 +10,7 @@ from records import Record
 from . import refs
 from .registry import model, sheets
 from .sheet import Sheet
-from .solid import TAU, P2, V, Model, ngon, sun
+from .solid import TAU, P2, V, Model, lift, ngon, sun
 from .view import Ortho, Persp
 
 # --- Tatlin -------------------------------------------------------------------
@@ -29,6 +29,16 @@ BAND_A = [(0, 109), (0.5, 112), (0.75, 130), (1, 187), (1.25, 246), (1.5, 298),
 BAND_B = [(-0.5, 58), (-0.25, 165), (0, 250), (0.5, 231), (0.75, 240), (1, 269),
           (1.25, 322), (1.5, 362), (2, 397), (2.5, 389), (2.8, 398), (3, 409)]  # fmt: skip
 GIRTH = [(58, 132), (110, 121), (187, 111), (260, 93), (338, 57.5), (402, 32.5), (460, 25)]
+MAST = {"height": 372, "over": 185, "inner": 356, "foot": 38, "tip": 2, "half": (13, 6)}
+RUNGS = (57, 115, 166, 211, 246, 278, 312, 338)  # heights of the mast's cross-pieces
+
+# The rooms: where each stands, its size, its height, and the axis it turns on.
+ROOMS = {
+    "cube": {"at": (-183, 6), "size": (146, 138), "z": (41, 148), "axis": (-183, 6), "hours": 8760},
+    "pyramid": {"base": ((-231, -57), (-121, 57)), "apex": (-228, -4), "z": (163, 252), "axis": (-176, 0), "hours": 730},
+    "cylinder": {"at": (-198, -2), "radius": 22, "z": (262, 328), "axis": (-198, -2), "hours": 24},
+    "hemisphere": {"at": (-209, -2), "radius": 15, "z": (329.5, 344.5), "axis": (-209, -2), "hours": 1},
+}  # fmt: skip
 
 
 def _along(table: list[P2], t: float) -> float:
@@ -56,8 +66,8 @@ def _wound(half: float, u: float) -> V:
 
 
 def _mast(z: float, inner: bool) -> float:
-    k = z / 372
-    return -185 * k - (0 if not inner else 38 * (1 - k) + 2)
+    k = z / MAST["height"]
+    return -MAST["over"] * k - (0 if not inner else MAST["foot"] * (1 - k) + MAST["tip"])
 
 
 @model("tatlin")
@@ -65,16 +75,17 @@ def tatlin(rec: Record) -> Model:
     h = rec.size["height"]
     m = Model()
 
-    m.box((-183, 6), 146, 138, 41, 148, part="cube", tone=1)
-    low = [(-231, -57, 163), (-121, -57, 163), (-121, 57, 163), (-231, 57, 163)]
-    m.loft([low, [(-228.0, -4.0, 252.0)] * 4], part="pyramid", tone=1)
-    m.revolve([(22, 262), (22, 328)], (-198, -2), 32, part="cylinder")
-    dome = [(15 * math.cos(a), 329.5 + 15 * math.sin(a)) for a in (math.pi / 12 * i for i in range(7))]
-    m.revolve(dome, (-209, -2), 24, part="hemisphere")
-    m.turns = {
-        "cube": (-183, 6, 8760), "pyramid": (-176, 0, 730),
-        "cylinder": (-198, -2, 24), "hemisphere": (-209, -2, 1),
-    }  # fmt: skip
+    cube, pyramid, cylinder, half = ROOMS.values()
+    m.box(cube["at"], *cube["size"], *cube["z"], part="cube", tone=1)
+    (x0, y0), (x1, y1) = pyramid["base"]
+    low = lift([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], pyramid["z"][0])
+    m.loft([low, [(*pyramid["apex"], pyramid["z"][1])] * 4], part="pyramid", tone=1)
+    r = cylinder["radius"]
+    m.revolve([(r, z) for z in cylinder["z"]], cylinder["at"], 32, part="cylinder")
+    r, z = half["radius"], half["z"][0]
+    dome = [(r * math.cos(a), z + r * math.sin(a)) for a in (math.pi / 12 * i for i in range(7))]
+    m.revolve(dome, half["at"], 24, part="hemisphere")
+    m.turns = {k: (*v["axis"], v["hours"]) for k, v in ROOMS.items()}
 
     def band(table: list[P2], t0: float, t1: float, drop: float) -> list[V]:
         k = round((t1 - t0) * 44)
@@ -90,7 +101,6 @@ def tatlin(rec: Record) -> Model:
         m.ribbon(band(table, *edge, 9), band(table, *edge, 0), tone=3)
 
     # Struts hang from each pass of a band to the one below it, front and back.
-    top = 0.0
     u1 = (h + 14 * OVER) / UP  # the cage's high side at h
     for k in range(-9, 21):
         t = k / 10
@@ -113,21 +123,21 @@ def tatlin(rec: Record) -> Model:
         foot = _wound(t, _along(BAND_B, 2 + t if t <= 1 else 3 - (t - 1)))
         m.line([foot, _wound(t, u1)], "f", halo=True)
     m.line([_wound(i / 24, u1) for i in range(49)], "e", halo=True)
-    top = max(p[2] for p in m.lines[-1].pts)
-    assert abs(top - h) < 1.5, top
+    highest = max(p[2] for p in m.lines[-1].pts)
+    assert abs(highest - h) < 1.5, highest
 
     # The mast: a ladder girder in two planes, wide at the foot.
-    rungs = (57, 115, 166, 211, 246, 278, 312, 338)
+    top, up_to, (wide, thin) = MAST["height"], MAST["inner"], MAST["half"]
 
     def side(z: float, inner: bool, y0: float) -> V:
-        return (_mast(z, inner), y0 * (13 - 7 * z / 372), z)
+        return (_mast(z, inner), y0 * (wide + (thin - wide) * z / top), z)
 
     for y0 in (-1, 1):
-        m.beam(side(0, False, y0), side(372, False, y0), 5.5, tone=3)
-        m.beam(side(0, True, y0), side(356, True, y0), 5.5, tone=3)
-        for z in rungs:
+        m.beam(side(0, False, y0), side(top, False, y0), 5.5, tone=3)
+        m.beam(side(0, True, y0), side(up_to, True, y0), 5.5, tone=3)
+        for z in RUNGS:
             m.beam(side(z, False, y0), side(z, True, y0), 4, tone=3)
-    for z in rungs:
+    for z in RUNGS:
         for inner in (False, True):
             m.line([side(z, inner, -1), side(z, inner, 1)], "f", halo=True)
     for s in (-1, 1):  # the arches that brace its foot
@@ -139,7 +149,7 @@ def tatlin(rec: Record) -> Model:
             arch.append((a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, 56 * math.sin(c) ** 0.8))
         m.ribbon([(x, y, max(z - 5, 0)) for x, y, z in arch], arch, tone=3)
     # a flag at the tip, as drawn
-    x, z = _mast(372, False), 372
+    x, z = _mast(top, False), top
     m.line([(x, 0, z), (x, 0, z + 20)], "f")
     m.face([(x, 0, z + 20), (x + 15, 0, z + 15), (x + 19, 0, z + 6), (x, 0, z + 9)],
            open=True, style="a", tone=2)  # fmt: skip
