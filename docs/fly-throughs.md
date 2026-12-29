@@ -71,6 +71,12 @@ The two spirals, the leaning mast and the four rooms are measured from the eleva
 
 The rivets, the glazing, the lifts and everything seen inside the rooms are ours. So is the hour of the projection on the clouds, though the words are the ones on the banner over the model. The city is today's St Petersburg, whose centre has kept its old plan and most of its roof line.
 
+## The Metropolis of Tomorrow
+
+The picture is finished in grey, on a toothed paper, because Ferriss worked in charcoal and that is how the city is known. The four stages of the zoning law are drawn on one block of our own, after his plates of 1922, and the mass changes from each to the next.
+
+The Business Center follows his plate and his figures. The low city, the other towers and the detail of the three planes of traffic are filled in by us from his description. The crowd of towers near the end is not in the book. It shows what the land law might have done to his plan.
+
 ## The Mile-High
 
 The shape is measured from Wright's plan and three elevations. The lifts climb at the mile a minute he promised, and between the ground and the top the camera climbs with them. The shadow is worked out for Chicago on 16 October, the day he unveiled the drawing, by sun time.

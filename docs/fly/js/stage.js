@@ -108,7 +108,8 @@ export class Stage {
         gl_FragColor = vec4(o / 16.0 * 0.9, 1.0);
       }`, { src: { value: null }, px: { value: new T.Vector2() } }, { blending: T.AdditiveBlending });
     this.last = raw(/* glsl */ `
-      varying vec2 vUv; uniform sampler2D src, glow; uniform float exposure, bloom, clock, fade, aspect; uniform vec3 fadeTo;
+      varying vec2 vUv; uniform sampler2D src, glow; uniform float exposure, bloom, clock, fade, aspect, charcoal; uniform vec3 fadeTo;
+      float tooth(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); vec4 h = fract(sin(vec4(dot(i, vec2(127.1, 311.7)), dot(i + vec2(1.0, 0.0), vec2(127.1, 311.7)), dot(i + vec2(0.0, 1.0), vec2(127.1, 311.7)), dot(i + 1.0, vec2(127.1, 311.7)))) * 43758.5453); return mix(mix(h.x, h.y, f.x), mix(h.z, h.w, f.x), f.y); }
       vec3 curve(vec3 x){ vec3 x2 = x * x, x4 = x2 * x2; return 15.5 * x4 * x2 - 40.14 * x4 * x + 31.96 * x4 - 6.868 * x2 * x + 0.4298 * x2 + 0.1191 * x - 0.00232; }
       vec3 agx(vec3 c){
         const mat3 m = mat3(0.842479062253094, 0.0423282422610123, 0.0423756549057051, 0.0784335999999992, 0.878468636469772, 0.0784336, 0.0792237451477643, 0.0791661274605434, 0.879142973793104);
@@ -126,9 +127,15 @@ export class Stage {
         c *= 1.0 - 0.42 * smoothstep(0.25, 1.05, length(q));
         c = mix(c, fadeTo, fade);
         c = agx(c);
+        if (charcoal > 0.0) { /* rubbed on paper with a tooth */
+          float l = dot(clamp(c, 0.0, 1.0), vec3(0.3, 0.55, 0.15)); vec2 p = gl_FragCoord.xy;
+          float t = 0.5 * tooth(p * 0.55) + 0.3 * tooth(p * 0.23 + 7.0) + 0.2 * tooth(vec2(p.x * 0.9 + p.y * 0.25, p.y * 0.06));
+          l = clamp(l + (t - 0.5) * 0.30 * l * (1.15 - l) + (t - 0.5) * 0.03, 0.0, 1.0);
+          c = mix(c, mix(vec3(0.050, 0.047, 0.045), vec3(0.93, 0.90, 0.84), smoothstep(0.02, 0.98, l)), charcoal);
+        }
         float g = fract(sin(dot(gl_FragCoord.xy + fract(clock) * 61.0, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
         gl_FragColor = vec4(clamp(c, 0.0, 1.0) + g * 0.016, 1.0);
-      }`, { src: { value: null }, glow: { value: null }, exposure: { value: 1 }, bloom: { value: 0.5 }, clock: { value: 0 }, fade: { value: 0 }, fadeTo: { value: new T.Vector3() }, aspect: { value: 1 } });
+      }`, { src: { value: null }, glow: { value: null }, exposure: { value: 1 }, bloom: { value: 0.5 }, clock: { value: 0 }, fade: { value: 0 }, charcoal: { value: 0 }, fadeTo: { value: new T.Vector3() }, aspect: { value: 1 } });
     this.size();
   }
 
@@ -159,7 +166,7 @@ export class Stage {
     c.updateProjectionMatrix();
   }
 
-  draw(scene, { exposure = 1, bloom = 0.5, fade = 0, fadeTo = [0, 0, 0], clock = 0, water = null, shadows = false } = {}) {
+  draw(scene, { exposure = 1, bloom = 0.5, charcoal = 0, fade = 0, fadeTo = [0, 0, 0], clock = 0, water = null, shadows = false } = {}) {
     const r = this.renderer;
     r.info.reset();
     r.autoClear = false;
@@ -190,6 +197,7 @@ export class Stage {
     u.exposure.value = exposure;
     u.bloom.value = bloom;
     u.fade.value = fade;
+    u.charcoal.value = charcoal;
     u.fadeTo.value.set(...fadeTo);
     u.clock.value = clock;
     u.aspect.value = this.w / this.h;
