@@ -16,14 +16,37 @@ from .view import Ortho
 # --- Babel ----------------------------------------------------------------------
 
 STEPS = 48  # facets in one turn of the ramp
-TURNS = 5.0
+TURNS = 6 + 1 / 12
+# Read off the panel in Vienna, in turns of the ramp from its foot. The pale facing is
+# unfinished in front and to the right; beyond the gaps some of it stands in bare brick.
+GAPS = ((1.13, 1.23), (2.17, 2.23), (3.23, 3.42), (4.13, 4.35), (5.10, 5.35))
+BARE = ((3.42, 3.55), (4.35, 4.55), (5.35, 5.60))
+# The red core: radius, foot and top of each drum, for a tower 125 m high.
+CORE = ((40, 0, 61), (27, 61, 89), (18.5, 89, 98.5), (17, 98.5, 105), (14.5, 105, 117))
+# Living rock: bearing, distance from the middle, breadth, foot, top.
+CRAGS = (
+    (255, 74, 9, 0, 24), (263, 76, 10, 0, 33), (272, 74, 10, 0, 45), (281, 73, 8, 0, 38), (268, 86, 10, 0, 13), (280, 85, 8, 0, 10),
+    (300, 54, 7, 44, 60), (309, 51, 8, 44, 70), (318, 49, 8, 44, 82), (327, 49, 8, 44, 76), (337, 52, 8, 44, 66), (345, 56, 6, 44, 60),
+)  # fmt: skip
 
 
 def _ramp(rec: Record, t: float) -> tuple[float, float]:
-    """Radius and height of the ramp after t turns."""
-    base, h = rec.assumed["base"] / 2, rec.assumed["height"]
-    u = max(t, 0.0) / TURNS
-    return base * (1 - 0.40 * u), 0.70 * h * (1 - (1 - u) ** 1.35) / 1.0
+    """Radius and height of the ramp after t turns: curves through the six ledges at the
+    left edge of the panel, taking the base as 156 m and the height as 125 m."""
+    u = max(t, 0.0)
+    wide, high = rec.assumed["base"] / 156, rec.assumed["height"] / 125
+    return (78 - 5.269 * u + 0.071 * u * u) * wide, (29.946 * u - 3.549 * u * u + 0.226 * u**3) * high
+
+
+def _state(t: float) -> str:
+    """What stands under the ramp at t turns: facing, bare brick, or nothing yet."""
+    if any(a <= t < b for a, b in GAPS):
+        return ""
+    return "brick" if any(a <= t < b for a, b in BARE) else "stone"
+
+
+def _core(z: float, h: float) -> float:
+    return next((r for r, _, top in CORE if z < top * h / 125 - 1), 14.5)
 
 
 @model("babel")
@@ -37,11 +60,6 @@ def babel(rec: Record) -> Model:
         a = TAU * t + math.radians(205)
         return (r * math.cos(a), r * math.sin(a), z)
 
-    def built(t: float) -> bool:
-        """The right-hand side, seen from the front, has fallen behind."""
-        a = (math.degrees(TAU * t) + 205) % 360
-        return t < 2.9 or not (285 < a < 352) or t < 2.0
-
     body = tower.body()
     k = int(TURNS * STEPS)
     for i in range(-STEPS, k):
@@ -49,17 +67,18 @@ def babel(rec: Record) -> Model:
         n0, n1 = t0 + 1, t1 + 1  # the same place one turn later
         lo0, lo1 = _ramp(rec, t0)[1], _ramp(rec, t1)[1]
         hi0, hi1 = _ramp(rec, n0)[1], _ramp(rec, n1)[1]
-        if n1 > TURNS:
+        if n1 > TURNS + 1e-6 or not _state((n0 + n1) / 2):
             continue
-        if not built(n0):
-            continue
+        brick = _state((n0 + n1) / 2) == "brick"
         a, b = at(n0, lo0), at(n1, lo1)
         c, d = at(n1, hi1), at(n0, hi0)
         for tri in ((a, b, c), (a, c, d)):  # the wall of this turn
-            tower.face(tri, body, soft=True, open=True)
+            tower.face(tri, body, soft=True, open=True, **({"tone": 2} if brick else {}))
         e, f = at(n0 + 1, hi0), at(n1 + 1, hi1)
-        if n0 + 1 > TURNS:
+        if n1 + 1 > TURNS:
             e, f = at(n0, hi0, -13), at(n1, hi1, -13)
+        elif not _state((n0 + n1) / 2 + 1):  # nothing above: the ledge runs back to the core
+            e, f = ((lambda k_: (k_ * math.cos(TAU * q + math.radians(205)), k_ * math.sin(TAU * q + math.radians(205)), z_))(_core(z_, h)) for q, z_ in ((n0, hi0), (n1, hi1)))
         for tri in ((d, c, f), (d, f, e)):  # and the ramp on top of it
             tower.face(tri, body, soft=True, open=True)
         tower.line([d, c], "o")
@@ -90,34 +109,45 @@ def babel(rec: Record) -> Model:
                      at(u1, zl1 + (zh1 - zl1) * 0.8, 1.2), at(u1, zl1 + (zh1 - zl1) * 0.8, -1)],
                 ], style="f")  # fmt: skip
     # the brick core, which has got ahead of everything else
-    c = (5.0, 4.0)
-    for r, z0, z1, n in ((39, 0, 0.76 * h, 22), (31, 0.76 * h, 0.90 * h, 18)):
-        tower.revolve([(r, z0), (r, z1)], c, 44, tone=2)
-        for i in range(n):
-            a = TAU * i / n
-            p = (c[0] + (r + 0.15) * math.cos(a), c[1] + (r + 0.15) * math.sin(a), z1 - (0.115 * h if r < 35 else 0.13 * h))
-            tower.line(refs.arch(p, (-math.sin(a), math.cos(a), 0), 5.2, 9.5, 6), "e")
+    c = (3.0, 2.0)
+    k = h / 125
+    for r, z0, z1 in CORE:
+        tower.revolve([(r, z0 * k), (r, z1 * k)], c, 44, tone=2)
+        rows = 1 if z1 - z0 < 15 else 2
+        n = max(10, round(TAU * r / 7.5))
+        for row in range(rows):
+            if z1 < 62:
+                continue
+            tall = (z1 - z0) * k / rows
+            for i in range(n):
+                a = TAU * i / n
+                q = (c[0] + (r + 0.15) * math.cos(a), c[1] + (r + 0.15) * math.sin(a), z0 * k + tall * (row + 0.14))
+                tower.line(refs.arch(q, (-math.sin(a), math.cos(a), 0), min(4.6, 0.62 * TAU * r / n), tall * 0.62, 6), "e")
+    for i in range(9):  # raking walls between the core and the unfinished front
+        a = math.radians(254 + 9 * i)
+        u, v = (math.cos(a), math.sin(a)), (-math.sin(a) * 0.9, math.cos(a) * 0.9)
+        side = [[(u[0] * r + e * v[0], u[1] * r + e * v[1], z * k) for r, z in ((26, 64), (51, 64), (50, 69), (28, 88))] for e in (-1, 1)]
+        tower.loft(side, tone=2, style="f")
     rnd = random.Random(1563)
-    stump = [(c[0] + 24 * math.cos(TAU * i / 18), c[1] + 24 * math.sin(TAU * i / 18)) for i in range(18)]
+    stump = [(c[0] + 13 * math.cos(TAU * i / 18), c[1] + 13 * math.sin(TAU * i / 18)) for i in range(18)]
     for i, p in enumerate(stump):  # broken off at different heights
         q = stump[(i + 1) % 18]
-        z = h * (0.93 + 0.07 * max(math.sin(i * 0.7), 0) * (0.6 + 0.4 * rnd.random()))
-        z = h if i == 2 else z
+        z = h * (0.945 + 0.05 * max(math.sin(i * 0.7), 0) * (0.6 + 0.4 * rnd.random()))
+        z = h if i == 11 else z
         inner = [(c[0] + (x - c[0]) * 0.76, c[1] + (y - c[1]) * 0.76) for x, y in (q, p)]
-        tower.prism([p, q, *inner], 0.90 * h, z, tone=2, style="f")
+        tower.prism([p, q, *inner], 117 * k, z, tone=2, style="f")
     # it leans, because the ramp does
     m.extend(tower.mapped(lambda p: (p[0] - 0.05 * p[2], p[1], p[2])))
     # living rock, not yet cut away, at the front and to the right
-    for a, r, wide, top in ((292, 66, 13, 21), (302, 62, 12, 32), (314, 60, 14, 42), (326, 62, 13, 35), (338, 66, 13, 24), (308, 75, 12, 13), (322, 76, 13, 12), (284, 76, 10, 9)):
+    for a, r, wide, foot, top in CRAGS:
         x, y = r * math.cos(math.radians(a)), r * math.sin(math.radians(a))
         rings = []
-        for z, s in ((0, 1.25), (0.45, 1.0), (0.8, 0.72), (1.0, 0.36)):
-            rings.append([(x + (u + rnd.uniform(-1.6, 1.6)) * s, y + (v + rnd.uniform(-1.6, 1.6)) * s, top * z + (rnd.uniform(-1.5, 1.5) if z else 0)) for u, v in ngon((0, 0), wide, 7, rnd.uniform(0, 50))])
+        for z, big in ((0, 1.25), (0.45, 1.0), (0.8, 0.72), (1.0, 0.36)):
+            zz = (foot + (top - foot) * z) * k
+            rings.append([(x - 0.05 * zz + (u + rnd.uniform(-1.6, 1.6)) * big, y + (v + rnd.uniform(-1.6, 1.6)) * big, zz + (rnd.uniform(-1.5, 1.5) if z else 0)) for u, v in ngon((0, 0), wide, 7, rnd.uniform(0, 50))])
         m.loft(rings, style="f")
     # cranes and huts on the ramp
-    for t in (1.32, 2.36, 3.38, 1.62, 2.66):
-        if not built(t):
-            continue
+    for t in (1.36, 2.36, 3.16, 1.62, 2.66, 4.06, 5.02):
         r, z = _ramp(rec, t)
         x, y, _ = at(t, z, -4)
         x -= 0.05 * z
@@ -126,8 +156,8 @@ def babel(rec: Record) -> Model:
         m.line([(x - 3 * math.cos(a), y - 3 * math.sin(a), z + 8), (x + 9 * math.cos(a), y + 9 * math.sin(a), z + 14)], "e")
         m.line([(x + 9 * math.cos(a), y + 9 * math.sin(a), z + 14), (x + 9 * math.cos(a), y + 9 * math.sin(a), z + 3)], "x")
     for _ in range(60):
-        t = rnd.uniform(0.6, 4.4)
-        if built(t):
+        t = rnd.uniform(0.6, 5.9)
+        if _state(t):
             r, z = _ramp(rec, t)
             x, y, _ = at(t, z, -rnd.uniform(1.5, 5))
             m.person(x - 0.05 * z, y, z)
@@ -154,7 +184,7 @@ def babel_sheets(rec: Record, m: Model) -> list[Sheet]:
     h = rec.assumed["height"]
     v = s.view(scene, Ortho(-6, 13, 2.35, (0, 0, 0), (336, 386)), sun=sun(51.2, 14, 9.3))
     s.dim(v, (0, 0, 0), (0, 0, h), (302, 0), "height", "about {:.0f} m, by its figures")
-    s.note(v, "Brick core", 470, 108, (26, -14, 0.84 * h))
+    s.note(v, "Brick core", 470, 108, (3 + 18.7 * math.cos(-0.9) - 0.05 * 0.75 * h, 2 + 18.7 * math.sin(-0.9), 0.75 * h))
     s.note(v, "Ramp", 96, 176, (*_edge(rec, 3.02), _ramp(rec, 3.02)[1] + 0.1), "start")
     s.note(v, "Uncut rock", 500, 446, (53.1, -66.0, 5.9))
     s.note(v, "The king", 96, 452, None)

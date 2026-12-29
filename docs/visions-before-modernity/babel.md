@@ -1,6 +1,6 @@
 ## What it was
 
-Genesis 11 says little about the building. Its makers "had brick for stone, and slime had they for morter", they wanted a tower "whose top may reach unto heaven", and when the Lord came down to look at it he confounded their language and they stopped. There is no height, no plan and no architect. Nimrod, usually taken to be the king in the pictures, comes from Flavius Josephus and not from Genesis.
+Genesis 11 says little about the building. Its makers "had brick for stone, and slime had they for morter", they wanted a tower "whose top may reach unto heaven", and when the Lord came down to look at it he confounded their language and they stopped. There is no height, no plan and no architect. Nimrod, usually taken to be the king in the Vienna picture, is king of Babel in the chapter before, but it is Flavius Josephus and not Genesis who makes him the builder.
 
 The tower most people now see when they hear the word was painted by Pieter Bruegel the Elder. He painted it at least three times. A large panel in Vienna is signed and dated 1563. A smaller one in Rotterdam is undated and probably later. A miniature on ivory is lost.
 

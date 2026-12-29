@@ -11,15 +11,15 @@ import { CLAD, DRESS, LAMP, T, beacon, boat, car, flight, flock, ground, group, 
 import { Water } from "./water.js";
 
 export const stops = [
-  { t: 0, title: "Cardiff, September 1994", text: "A trust set up to build an opera house on the old docks announced that Zaha Hadid had won its competition. There had been 268 entries. She had finished one small building, a fire station in Germany." },
+  { t: 0, title: "Cardiff, September 1994", text: "A trust set up to build an opera house on the old docks announced that Zaha Hadid had won its competition. There had been 268 entries. She had finished two buildings, a small fire station and a block of flats, both in Germany." },
   { t: 12, title: "Front and back", text: "An opera house is mostly rooms that the audience never sees, for rehearsing, making and storing. The usual thing is to hide them behind the auditorium, so that the building has a front and a back." },
   { t: 23, title: "A necklace turned inside out", text: "Hadid laid them out in a band round the edge of the site and lifted it off the ground. The larger rooms hang from the band into the court. Her office called them jewels." },
   { t: 37, title: "The gap", text: "The band is broken at the corner nearest the water. Through the opening one sees the auditorium standing in the court, all angles and glass." },
   { t: 48, title: "Without a ticket", text: "The ground slopes up through the gap as well. Anyone could walk into the middle of the building and stand on the roof of the foyer." },
-  { t: 61, title: "About 1,900 seats", text: "The hall was to hold that many. We worked from a site plan and photographs of the model, and they do not show the inside. The balconies, the timber and the opera on the stage are our guess." },
-  { t: 74, title: "Chosen twice", text: "The trustees asked her to compete again, against Norman Foster and Manfredi Nicoletti. She won again. We have not drawn the other two." },
+  { t: 61, title: "About 1,900 seats", text: "The hall was to hold that many. Hadid painted the inside in 1995, and our hall follows her painting, down to the red platform on the stage. The ochre walls were to move, to suit the sound to opera or musicals. The sizes are guessed." },
+  { t: 74, title: "Chosen twice", text: "The trustees asked her to submit again, along with Norman Foster and Manfredi Nicoletti. Foster declined. She won again. We have not drawn the others." },
   { t: 84, title: "22 December 1995", text: "The Millennium Commission, which gave out the lottery’s money, refused. It said the costs could not be met, and that the city was not behind it. A rugby stadium in the centre of Cardiff got its grant." },
-  { t: 96, title: "What stands there", text: "The Wales Millennium Centre, by a local firm, opened in 2004, with a bronze shell and slate walls. It is liked and well used. Cardiff cannot be said to have gone without." },
+  { t: 96, title: "What stands there", text: "The Wales Millennium Centre, by a local firm, opened in 2004, with a bronze-coloured shell and slate walls. It is liked and well used. Cardiff cannot be said to have gone without." },
   { t: 106, title: "A matter of dates", text: "Hers was to be ready for the millennium, a few years behind Bilbao. She built the idea many times afterwards, when the thing was no longer a risk, and no longer quite so surprising." },
 ];
 
@@ -378,33 +378,54 @@ export async function make({ facts, load, stage }) {
   const uHouse = { value: 1 };
   const LIT = /* glsl */ `
     { vec3 S = vec3(82.0, -43.0, 15.0) - vWorld; float d2 = dot(S, S); vec3 s_ = S * inversesqrt(d2); float onStage = ss(-49.6, -48.6, vWorld.y);
-      vec3 li = vec3(1.0, 0.80, 0.58) * uHouse * (0.32 + 0.30 * max(worldN.z, 0.0) + 0.16 * fbm(vWorld.yz * 0.2)) + vec3(1.0, 0.80, 0.56) * (0.05 + 150.0 * (0.25 + max(dot(worldN, s_), 0.0)) / (d2 + 260.0)) * (1.0 - onStage) * 0.9;
+      vec3 li = vec3(1.0, 0.92, 0.80) * uHouse * (0.32 + 0.30 * max(worldN.z, 0.0) + 0.16 * fbm(vWorld.yz * 0.2)) + vec3(1.0, 0.86, 0.68) * (0.05 + 150.0 * (0.25 + max(dot(worldN, s_), 0.0)) / (d2 + 260.0)) * (1.0 - onStage) * 0.9;
       float spot = ss(3.4, 1.6, length(vWorld.xy - vec2(80.0, -43.5) - 0.1 * (vWorld.z - 8.0)));
       vec3 st = vec3(1.0, 0.82, 0.62) * (0.30 + 0.95 * max(dot(worldN, normalize(vec3(-0.35, -0.6, 0.72))), 0.0)) + vec3(0.35, 0.45, 1.0) * 0.35 * max(dot(worldN, normalize(vec3(0.8, 0.5, 0.4))), 0.0) + vec3(1.6, 1.45, 1.2) * spot * max(dot(worldN, normalize(vec3(0.0, -0.6, 0.8))), 0.0);
       outgoingLight = diffuseColor.rgb * mix(li, st, onStage); }`;
   const uh = { uHouse };
   const nave = new Builder();
-  const WOODS = [[0.33, 0.19, 0.115], [0.39, 0.23, 0.14], [0.28, 0.155, 0.095]];
-  const wood3 = () => { nave.color = shade(WOODS[Math.floor(rnd() * 3)], rnd(0.9, 1.1)); };
   const [X0, X1, Y0, Y1] = [64.6, 96.4, -88.4, -49]; // the lining
-  const crease = (nu, nv, at) => { // a folded surface, seen from both sides
-    const P = Array.from({ length: nu + 1 }, (_, i) => Array.from({ length: nv + 1 }, (_, j) => at(i / nu, j / nv, i && j && i < nu && j < nv ? 1 : 0)));
-    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const [a, c, d, e] = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]; const way = (i + j) % 2; wood3(); nave.tri(...(way ? [a, c, d] : [a, c, e])); wood3(); nave.tri(...(way ? [a, d, e] : [c, d, e])); }
-  };
-  const top = (s) => 24.5 + 9 * Math.sin(Math.PI * Math.min(s * 0.8 + 0.05, 1)); // the ceiling, from the stage back
-  crease(9, 5, (u, v, k) => { const y = Y1 + (Y0 - Y1) * u; return [X0 + k * rnd(0, 2.2), y + k * rnd(-1.2, 1.2), 3 + (top(u) + 1 - 3) * v]; });
-  crease(9, 5, (u, v, k) => { const y = Y1 + (Y0 - Y1) * u; return [X1 - k * rnd(0, 2.2), y + k * rnd(-1.2, 1.2), 3 + (top(u) + 1 - 3) * v]; });
-  crease(7, 5, (u, v) => [X0 + (X1 - X0) * u, Y0, 3 + (top(1) + 1 - 3) * v]);
-  crease(8, 7, (u, v, k) => [X0 + (X1 - X0) * u + k * rnd(-1, 1), Y1 + (Y0 - Y1) * v + k * rnd(-1, 1), top(v) + k * rnd(-1.6, 0.6)]);
   const [SL, SR, SZ, ST] = [73, 91, 8, 19.6]; // the opening of the stage
-  nave.color = [0.24, 0.125, 0.075];
-  for (const [a, c, z0, z1] of [[X0, SL, 3, 26], [SR, X1, 3, 26], [SL, SR, ST, 26], [SL, SR, 3, SZ]]) nave.box([(a + c) / 2, Y1 - 0.1, z0], [c - a, 0.6, z1 - z0]);
-  nave.color = [0.62, 0.36, 0.12];
-  for (const [a, c] of [[[SL, ST], [SR, ST]], [[SL, SZ], [SL, ST]], [[SR, SZ], [SR, ST]]]) nave.beam([a[0], Y1 - 0.5, a[1]], [c[0], Y1 - 0.5, c[1]], 0.35, 0.35);
+  // After Hadid's painting "Auditorium Interior" of 1995: dark blue behind everything, a pale ceiling
+  // with loose panels hanging under it, two curved walls the colour of brass, a red front and a blue
+  // one to the balconies, and a black frame round the stage.
+  const NIGHT = [0.010, 0.020, 0.036];
+  const lining = (x, y0, z0, x1_, y1_, z1, tone) => { nave.color = tone; nave.quad([x, y0, z0], [x1_, y1_, z0], [x1_, y1_, z1], [x, y0, z1]); };
+  lining(X0, Y0, 3, X0, Y1, 34, NIGHT);
+  lining(X1, Y0, 3, X1, Y1, 34, NIGHT);
+  lining(X0, Y0, 3, X1, Y0, 34, NIGHT);
+  nave.color = [0.80, 0.80, 0.77];
+  nave.quad([X0, Y1, 27.5], [X1, Y1, 27.5], [X1, Y0, 33.5], [X0, Y0, 33.5]);
+  // the panels: [middle, length, breadth, turn, height, tilt, grey]
+  for (const [x, y, l, w, a, z, k, g] of [[70, -80, 15, 2.6, 0.75, 31, 0.3, 0.46], [73.5, -77, 11, 3, 0.55, 30.6, -0.3, 0.36], [69, -70, 13, 2.8, 0.9, 29.6, 0.5, 0.52], [85, -83, 17, 4, -0.1, 31.4, 0.4, 0.42], [90, -76, 12, 3.4, 0.3, 30.4, -0.4, 0.34], [81, -72, 16, 3.8, 0.15, 29.2, 0.5, 0.40], [76, -65, 14, 3, -0.2, 28.2, -0.3, 0.48], [89, -67, 14, 3.4, -0.15, 28.4, 0.4, 0.36], [83, -61.5, 18, 3.4, 0.08, 26.8, 0.6, 0.44], [73, -58, 12, 2.6, 0.25, 26.4, -0.4, 0.38], [90.5, -58.5, 11, 2.8, -0.3, 26, 0.5, 0.50], [80, -55.5, 17, 2.8, -0.06, 24.8, 0.7, 0.40], [88, -53, 14, 2.4, 0.12, 23.8, 0.8, 0.34], [76.5, -52.2, 13, 2.2, 0.02, 23.2, 0.8, 0.46]]) {
+    const [c, n] = [Math.cos(a), Math.sin(a)];
+    const P = (u, v) => [x + (u * c - v * n) * 1, y + u * n + v * c, z + (v / w) * k + (u / l) * 0.5];
+    nave.color = [g, g, g * 0.985];
+    nave.quad(P(-l / 2, -w * 0.05), P(-l * 0.12, -w / 2), P(l * 0.5, -w * 0.28), P(l * 0.36, w * 0.5));
+    nave.color = [g * 0.8, g * 0.8, g * 0.8];
+    nave.tri(P(-l / 2, -w * 0.05), P(l * 0.36, w * 0.5), P(-l * 0.2, w * 0.36));
+  }
+  // the brass-coloured walls: feet on the floor, tops rising to a point beside the stage
+  const sail = (line, foot, head_) => {
+    const n = 18;
+    const curve = new T.CatmullRomCurve3(line.map(([x, y]) => new T.Vector3(x, y, 0)));
+    const q = Array.from({ length: n + 1 }, (_, i) => curve.getPoint(i / n));
+    nave.color = [0.58, 0.345, 0.095];
+    for (let i = 0; i < n; i++) nave.quad([q[i].x, q[i].y, foot(i / n)], [q[i + 1].x, q[i + 1].y, foot((i + 1) / n)], [q[i + 1].x, q[i + 1].y, head_((i + 1) / n)], [q[i].x, q[i].y, head_(i / n)], Array(4).fill([0, 0, -3, 0]));
+    nave.color = [0.8, 0.78, 0.7];
+    for (let i = 0; i < n; i++) nave.beam([q[i].x, q[i].y, head_(i / n)], [q[i + 1].x, q[i + 1].y, head_((i + 1) / n)], 0.22, 0.1, undefined, false);
+  };
+  sail([[65.6, -88], [65.7, -76], [67.2, -64], [70.6, -54.6]], () => 3, (u) => 26.8 - 4.2 * u + 3.4 * Math.max(0, u - 0.7) / 0.3);
+  sail([[95.4, -84], [95.4, -70], [94.6, -60], [92.6, -52.6]], () => 3, (u) => 15 + 13.5 * Math.pow(u, 1.5));
+  // the frame of the stage
+  const slab_ = (x0, x1_, z0, z1, y0, y1_, tone) => { nave.color = tone; nave.box([(x0 + x1_) / 2, (y0 + y1_) / 2, z0], [x1_ - x0, Math.abs(y1_ - y0), z1 - z0]); };
+  for (const [a, c, z0, z1] of [[X0, SL - 4.5, 3, 34], [SR + 3.5, X1, 3, 34]]) slab_(a, c, z0, z1, Y1 - 0.2, Y1 + 0.2, NIGHT);
+  for (const [a, c, z0, z1] of [[SL - 4.5, SL, 3, 27], [SR, SR + 3.5, 3, 27], [SL, SR, ST, 27], [SL, SR, 3, SZ - 0.4]]) slab_(a, c, z0, z1, Y1 - 0.4, Y1 + 0.4, [0.085, 0.09, 0.105]);
+  for (const [a, c, z0, z1] of [[SL - 1.6, SL, SZ, ST + 1.6], [SR, SR + 1.6, SZ, ST + 1.6], [SL, SR, ST, ST + 1.6]]) slab_(a, c, z0, z1, Y1 - 1.6, Y1, [0.006, 0.006, 0.008]);
   const [px, py] = [80.5, -24]; // what the rows curve round
   const seats = [];
   const seat = (x, y, z, from = [px, py]) => { if (x > X0 + 1 && x < X1 - 1 && y > Y0 + 0.8) seats.push([x, y, z, Math.atan2(from[1] - y, from[0] - x), 1]); };
-  nave.color = [0.13, 0.055, 0.045];
+  nave.color = [0.17, 0.17, 0.175];
   for (let i = 0; i < 25; i++) { // the stalls
     const [r, z] = [32.4 + i * 1.02, 6.4 + 0.10 * i + 0.0075 * i * i];
     const arc = (q, a) => [px + q * Math.sin(a), py - q * Math.cos(a)];
@@ -413,14 +434,14 @@ export async function make({ facts, load, stage }) {
     for (let k = 0; k < n; k++) { const a = ((k + 0.5) / n - 0.5) * 1.1; if (Math.abs(Math.abs(a * r) - 6.4) < 0.62) continue; seat(...arc(r, a), z); }
   }
   /** A balcony: rows set back one behind another from a bent front edge. */
-  const tier = (edge_, back, rise, slots_) => {
+  const tier = (edge_, back, rise, slots_, tone) => {
     const out = edge_.map((p, i) => { const [a, c] = [edge_[Math.max(i - 1, 0)], edge_[Math.min(i + 1, edge_.length - 1)]]; const d = unit([c[0] - a[0], c[1] - a[1], 0]); return [d[1], -d[0]]; });
     const row = (k) => edge_.map(([x, y, z], i) => [x + out[i][0] * k * 0.95, y + out[i][1] * k * 0.95, z + Math.max(k, 0) * rise]);
     for (let k = 0; k < back; k++) {
       const [a, c] = [row(k), row(k + 1)];
       for (let i = 0; i + 1 < edge_.length; i++) {
         const lift = (p, z) => [p[0], p[1], z];
-        nave.color = [0.13, 0.055, 0.045];
+        nave.color = [0.17, 0.17, 0.175];
         nave.quad(a[i], [c[i][0], c[i][1], a[i][2]], [c[i + 1][0], c[i + 1][1], a[i + 1][2]], a[i + 1]);
         nave.quad(lift(c[i], a[i][2]), c[i], c[i + 1], lift(c[i + 1], a[i + 1][2]));
         const L = Math.hypot(a[i + 1][0] - a[i][0], a[i + 1][1] - a[i][1]);
@@ -432,35 +453,59 @@ export async function make({ facts, load, stage }) {
       const [p, q] = [edge_[i], edge_[i + 1]];
       const [o, u] = [out[i], out[i + 1]];
       const F = (e, n, d, z) => [e[0] + n[0] * d, e[1] + n[1] * d, e[2] + z];
-      wood3(); nave.quad(F(p, o, 0, 0.75), F(q, u, 0, 0.75), F(q, u, -0.5, -0.5), F(p, o, -0.5, -0.5));
-      wood3(); nave.quad(F(p, o, -0.5, -0.5), F(q, u, -0.5, -0.5), F(q, u, 0.7, -1.5), F(p, o, 0.7, -1.5));
-      wood3(); nave.quad(F(p, o, 0.7, -1.5), F(q, u, 0.7, -1.5), F(q, u, slots_, -0.7 + slots_ * 0.12), F(p, o, slots_, -0.7 + slots_ * 0.12));
-      nave.color = [1, 0.8, 0.5]; nave.beam(F(p, o, -0.53, -0.52), F(q, u, -0.53, -0.52), 0.07, 0.07, undefined, false); nave.a.splice(-16 * 4, 16 * 4, ...Array(16).fill([0, 0, -2, 0]).flat());
+      nave.color = tone;
+      nave.quad(F(p, o, 0, -0.35), F(q, u, 0, -0.35), F(q, u, 0, 0.92), F(p, o, 0, 0.92));
+      nave.color = shade(tone, 0.8);
+      nave.quad(F(p, o, 0.16, 0), F(q, u, 0.16, 0), F(q, u, 0.16, 0.92), F(p, o, 0.16, 0.92));
+      nave.color = tone.map((v) => 0.35 + 0.65 * v);
+      nave.quad(F(p, o, 0, 0.92), F(q, u, 0, 0.92), F(q, u, 0.16, 0.92), F(p, o, 0.16, 0.92));
+      nave.color = [0.30, 0.30, 0.30];
+      nave.quad(F(p, o, 0, -0.35), F(q, u, 0, -0.35), F(q, u, slots_, -0.35 + slots_ * 0.1), F(p, o, slots_, -0.35 + slots_ * 0.1));
     }
+    const [e, n_] = [edge_[0], out[0]]; // the side of it, where it ends in a point
+    nave.color = tone;
+    nave.quad([e[0], e[1], e[2] - 0.35], [e[0] + n_[0] * 1.2, e[1] + n_[1] * 1.2, e[2] - 0.35], [e[0] + n_[0] * 1.2, e[1] + n_[1] * 1.2, e[2] + 0.92], [e[0], e[1], e[2] + 0.92]);
   };
-  tier([[66.6, -55, 13.4], [68.4, -70, 14.2], [81, -76.5, 15.4], [92, -73, 15], [94.4, -62, 14]], 9, 0.42, 11);
-  tier([[67.2, -60, 20.2], [70, -74, 21.4], [84, -79, 22.6], [93.4, -72, 21.6], [94.6, -58, 20]], 8, 0.55, 10);
-  for (let k = 0; k < 9; k++) { nave.color = [1, 0.8, 0.5]; const [u, v] = [rnd(0.1, 0.9), 0.12 + k * 0.095]; const y = Y1 + (Y0 - Y1) * v; const x = X0 + (X1 - X0) * u; nave.beam([x - 3, y, top(v) - 1.5], [x + 3, y - rnd(-2, 2), top(v) - 1.5], 0.12, 0.12); nave.a.splice(-24 * 4, 24 * 4, ...Array(24).fill([0, 0, -2, 0]).flat()); }
-  // the stage, and an opera on it
-  nave.color = [0.10, 0.085, 0.075];
+  const [RED, BLUE, GREEN] = [[0.60, 0.075, 0.025], [0.02, 0.14, 0.42], [0.03, 0.34, 0.23]];
+  tier([[70.6, -56.4, 15.8], [71.8, -60.8, 14.2], [70.6, -69, 14.3], [73.2, -73.6, 14.6], [86.4, -77, 15.2], [90.4, -70.5, 14.8], [92.2, -56.6, 15]], 9, 0.42, 11, BLUE);
+  tier([[68.2, -59, 22.4], [69.8, -63.6, 20.4], [68.4, -72.6, 20.6], [71, -77.4, 21], [86, -80.8, 21.6], [91.6, -75, 21], [93.4, -61, 21.4]], 8, 0.55, 10, RED);
+  tier([[92.0, -62.5, 17.6], [93.2, -54.2, 18.6]], 2, 0.4, 3, GREEN);
+  // the stage, with the tilted red platform and the coloured lights of the painting
+  nave.color = [0.30, 0.30, 0.31];
   nave.box([82, -36.5, SZ - 0.4], [30, 26, 0.4]);
   nave.color = [0.012, 0.012, 0.014];
   for (const x of [68, 96]) nave.box([x, -36, SZ], [0.4, 25, 20]);
   nave.box([82, -36, 24], [30, 25, 0.3]);
-  for (const [x, y, w, z, a, tone] of [[75.5, -33, 4.6, 10.5, 0.5, [0.30, 0.035, 0.03]], [88.5, -31, 5.6, 12, -0.6, [0.34, 0.045, 0.03]], [82.5, -28.5, 3.4, 8, 0.15, [0.22, 0.03, 0.035]], [70.5, -40, 3, 9, 0.9, [0.26, 0.035, 0.03]], [93.5, -40, 3, 8, -0.9, [0.26, 0.035, 0.03]]]) { nave.color = tone; const [c, s] = [Math.cos(a), Math.sin(a)]; const P = (u, v, h_) => [x + u * c - v * s, y + u * s + v * c, SZ + h_]; const r = [[-w / 2, -0.4], [w / 2, -0.4], [w / 2, 0.4], [-w / 2, 0.4]]; for (let i = 0; i < 4; i++) { const [p, q] = [r[i], r[(i + 1) % 4]]; const hh = (u) => z * (0.72 + (0.28 * u) / w); nave.quad(P(...p, 0), P(...q, 0), P(q[0] + 0.8, q[1] - 0.7, hh(q[0])), P(p[0] + 0.8, p[1] - 0.7, hh(p[0]))); } }
-  nave.color = [0.24, 0.20, 0.17];
-  for (let i = 0; i < 5; i++) nave.box([82, -30.5 + i * 0.9, SZ], [13 - i * 0.6, 0.95, 1.5 - i * 0.3]);
-  nave.color = [0.05, 0.03, 0.025]; // the pit
+  const RAKE = (x, y) => SZ + 0.25 + Math.max(0, (y + 45) * 0.12);
+  const plate = (tone, pts, up = 0) => { const q = pts.map(([x, y]) => [x, y, RAKE(x, y) + up]); nave.color = tone; nave.quad(...q); nave.color = shade(tone, 0.6); q.forEach((a, i) => { const c = q[(i + 1) % 4]; nave.quad([a[0], a[1], a[2] - 0.3], [c[0], c[1], c[2] - 0.3], c, a); }); };
+  plate([0.72, 0.10, 0.02], [[76.6, -43.6], [84.6, -46.2], [87.4, -37.4], [78.2, -34.2]]);
+  plate([0.62, 0.40, 0.08], [[84, -40.6], [90, -41.8], [91, -34], [82, -32]], 0.05);
+  plate([0.36, 0.045, 0.02], [[79, -40], [84.4, -39], [83, -31.4], [77.8, -33]], 0.1);
+  // the pit, a white lens between the stage and the stalls
+  nave.color = [0.05, 0.05, 0.055];
   nave.box([80.5, -69, 3], [34, 41, 0.3]);
-  nave.box([81.5, -52.6, 3.6], [22, 6, 0.3]);
+  nave.color = [0.66, 0.66, 0.64];
+  const lens = [[72, -49.6], [75.4, -54.2], [81.6, -56], [88, -54.4], [91.6, -49.6]];
+  for (let i = 0; i + 1 < lens.length; i++) {
+    const [a, c] = [lens[i], lens[i + 1]];
+    nave.quad([...a, 4.4], [...c, 4.4], [c[0], -49.4, 4.4], [a[0], -49.4, 4.4]);
+    nave.quad([...a, 4.4], [...c, 4.4], [...c, 7.3], [...a, 7.3]);
+    nave.beam([...a, 7.3], [...c, 7.3], 0.25, 0.12, undefined, false);
+  }
   const back = new T.Mesh(new T.PlaneGeometry(34, 22).rotateX(Math.PI / 2).translate(82, -24.4, 18), shader({
     side: T.DoubleSide,
     vertexShader: "varying vec3 vWorld; void main(){ vWorld = position; gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0); }",
-    fragmentShader: "varying vec3 vWorld; void main(){ float z = (vWorld.z - 8.0) / 15.0; vec3 c = mix(vec3(1.15, 0.30, 0.07), vec3(0.05, 0.07, 0.24), ss(0.0, 0.85, z + 0.12 * fbm(vWorld.xz * vec2(0.09, 0.3) + uClock * 0.01))); float r = length(vWorld.xz - vec2(84.0, 15.4)); c = mix(c, vec3(1.7, 1.25, 0.72) * (0.8 + 0.3 * fbm(vWorld.xz * 0.5)), ss(3.5, 3.35, r)); c += vec3(0.5, 0.2, 0.06) * exp(-max(r - 3.4, 0.0) * 0.4); gl_FragColor = vec4(c, 1.0); }",
+    fragmentShader: `varying vec3 vWorld;
+      float cone(vec2 p, float x, float lean, float wide){ float h = 21.0 - p.y; return ss(0.12, -0.12, abs(p.x - x - lean * h) - wide * h) * step(0.0, h); }
+      void main(){ vec2 p = vWorld.xz; vec3 c = vec3(0.20, 0.20, 0.21) * (0.7 + 0.5 * fbm(p * 0.12)) + vec3(0.10) * ss(74.0, 79.0, p.x);
+        c = mix(c, vec3(1.15, 0.14, 0.03), cone(p, 78.6, -0.06, 0.16) * 0.92);
+        c = mix(c, vec3(1.5, 1.45, 1.35), cone(p, 82.6, 0.02, 0.13) * 0.85);
+        c = mix(c, vec3(1.35, 1.3, 1.22), cone(p, 87.0, 0.03, 0.15) * 0.8);
+        gl_FragColor = vec4(c, 1.0); }`,
   }));
-  const naveMesh = nave.mesh(stuff({ key: "nave", rough: 0.16, grain: 0.6, side: T.DoubleSide, uniforms: uh, head: "uniform float uHouse;", glow: `${LIT} if (vAux.z < -1.5) outgoingLight = vec3(2.6, 1.9, 1.05) * (0.25 + 0.75 * uHouse);` }), { cast: false });
+  const naveMesh = nave.mesh(stuff({ key: "nave", rough: 0.16, grain: 0.6, side: T.DoubleSide, uniforms: uh, head: "uniform float uHouse;", color: "if (vAux.z < -2.5) { float m = fbm(vWorld.xz * vec2(0.22, 0.3) + vWorld.y * 0.17), n = fbm(vWorld.yz * vec2(0.9, 0.6)); c *= mix(0.42, 1.2, ss(0.25, 0.7, m)) * (0.85 + 0.3 * n); }", glow: LIT }), { cast: false });
   const chair = new Builder();
-  chair.color = [0.20, 0.03, 0.03];
+  chair.color = [0.13, 0.13, 0.14];
   chair.box([0, 0, 0.05], [0.46, 0.5, 0.40]); chair.box([-0.27, 0, 0.1], [0.12, 0.5, 0.92]);
   const sitter = new Builder();
   sitter.color = [1, 1, 1];
@@ -469,17 +514,30 @@ export async function make({ facts, load, stage }) {
   sitter.color = [0.55, 0.38, 0.28]; sitter.lathe([[0.055, 1.05], [0.10, 1.2], [0.07, 1.31], [0, 1.33]], [-0.04, 0, 0], 7);
   sitter.color = [0.09, 0.065, 0.045]; sitter.lathe([[0.11, 1.17], [0.115, 1.26], [0.07, 1.35], [0, 1.37]], [-0.075, 0, 0], 7);
   const dim = (key) => stuff({ key, rough: 0.05, uniforms: uh, head: "uniform float uHouse;", glow: LIT });
-  const FROCK = [[0.055, 0.055, 0.065], [0.08, 0.075, 0.075], [0.10, 0.11, 0.16], [0.36, 0.05, 0.05], [0.10, 0.22, 0.20], [0.42, 0.36, 0.26], [0.055, 0.05, 0.06], [0.30, 0.14, 0.24]];
+  const FROCK = [[0.055, 0.055, 0.065], [0.08, 0.075, 0.075], [0.10, 0.11, 0.16], [0.26, 0.07, 0.06], [0.13, 0.17, 0.17], [0.36, 0.34, 0.30], [0.055, 0.05, 0.06], [0.20, 0.18, 0.19]];
   const chairs = flock(chair.geometry(), dim("chairs"), seats);
   const taken = seats.filter(() => rnd() < 0.94).map((s) => [...s.slice(0, 4), rnd(0.94, 1.06)]);
   const audience = flock(sitter.geometry(), dim("sat"), taken, () => shade(FROCK[Math.floor(rnd() * 8)], rnd(0.8, 1.2)));
   chairs.castShadow = audience.castShadow = false;
   const cast = traffic(person("robe"), [
-    ...Array.from({ length: 34 }, (_, i) => { const a = -0.95 + (1.9 * (i % 17)) / 16; const r = 6.6 + Math.floor(i / 17) * 1.1; return { from: [81.5 + r * Math.sin(a) * 1.15, -39.6 + r * Math.cos(a) * 0.95, SZ], turn: -Math.PI / 2 - a * 0.5, tint: shade([[0.30, 0.26, 0.20], [0.36, 0.34, 0.30], [0.22, 0.17, 0.13]][i % 3], rnd(0.8, 1.15)) }; }),
-    { from: [80, -43.5, SZ], turn: -Math.PI / 2, tint: [0.72, 0.68, 0.60], size: 1.05 }, { from: [84.2, -42.4, SZ], turn: -2.2, tint: [0.10, 0.12, 0.24], size: 1.06 },
+    ...[[79, -38, 0.3], [80.6, -36.2, -1.2], [81.8, -41, 0.9], [83.6, -37.6, -2], [85.6, -39, -1.4], [82.4, -34.4, 0.1], [87.6, -37.6, 2.6], [88.6, -35.6, -1.8], [78.6, -41.4, 0.5], [85, -43.6, -2.4]].map(([x, y, t], i) => ({ from: [x, y, RAKE(x, y) + (y > -40 ? 0.1 : 0)], turn: t - 1.2, tint: shade([[0.55, 0.54, 0.52], [0.30, 0.30, 0.32], [0.62, 0.50, 0.30]][i % 3], rnd(0.8, 1.15)), size: 1.04 })),
+    { from: [80, -43.5, RAKE(80, -43.5)], turn: -Math.PI / 2, tint: [0.72, 0.68, 0.60], size: 1.05 }, { from: [86.6, -45.6, SZ], turn: -2.2, tint: [0.60, 0.05, 0.03], size: 1.06 },
   ], { glow: LIT.replaceAll("uHouse", "1.0") });
-  const band_ = flock(sitter.geometry(), dim("sat"), Array.from({ length: 58 }, (_, i) => [71.5 + (i % 20) * 1.02 + rnd(-0.1, 0.1), -54.6 + Math.floor(i / 20) * 1.5, 3.9, i < 20 ? Math.PI / 2 : rnd(-2.6, -0.5), 1]), () => [0.045, 0.045, 0.05]);
-  const auditorium = place(naveMesh, back, chairs, audience, cast, band_);
+  const band_ = flock(sitter.geometry(), dim("sat"), Array.from({ length: 58 }, (_, i) => [82 + ((i % 20) - 9.5) * (0.62 + 0.14 * Math.floor(i / 20)) + rnd(-0.1, 0.1), -53.6 + Math.floor(i / 20) * 1.4, 4.4, i < 20 ? Math.PI / 2 : rnd(-2.6, -0.5), 1]), () => [0.045, 0.045, 0.05]);
+  // spotlights from the fronts of the balconies, crossing over the stalls
+  const rays = [[[70.4, -57, 16], [80.5, -42.5, 8.6], 1.7, [1.0, 0.80, 0.10]], [[69, -61.5, 21.6], [80, -41, 9], 1.5, [1, 0.97, 0.9]], [[70.4, -67, 14.6], [82, -43, 8.6], 1.2, [1, 0.97, 0.9]], [[92.4, -58, 15.6], [84, -42, 8.6], 1.7, [1.0, 0.78, 0.10]], [[93, -63, 21.8], [83, -40, 9], 1.4, [1.0, 0.34, 0.12]]].map(([a, c, r, tone]) => {
+    const d = new T.Vector3(...sub(c, a));
+    const m = new T.Mesh(new T.CylinderGeometry(r, 0.12, d.length(), 28, 1, true).translate(0, d.length() / 2, 0), shader({
+      transparent: true, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, uniforms: { ...uh, uTone: { value: new T.Vector3(...tone) } },
+      vertexShader: "varying vec3 vWorld, vN; varying float vOn; void main(){ vOn = uv.y; vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; vN = normalize(mat3(modelMatrix) * normal); gl_Position = projectionMatrix * viewMatrix * w; }",
+      fragmentShader: "uniform vec3 uTone; uniform float uHouse; varying vec3 vWorld, vN; varying float vOn; void main(){ vec3 look = normalize(vWorld - cameraPosition); float e = pow(abs(dot(look, normalize(vN))), 1.3); gl_FragColor = vec4(uTone * e * (0.30 - 0.18 * uHouse) * mix(1.5, 0.55, vOn) * ss(1.0, 5.0, distance(vWorld, cameraPosition)), 1.0); }",
+    }));
+    m.position.set(...a);
+    m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), d.normalize());
+    m.frustumCulled = false;
+    return m;
+  });
+  const auditorium = place(naveMesh, back, chairs, audience, cast, band_, ...rays);
 
   // --- the room with the entries --------------------------------------------------------------------------------------------------------------------------
 
@@ -608,7 +666,7 @@ export async function make({ facts, load, stage }) {
     [[37, 158, -292, 12, 82, -86, 15, 42], [42.5, 119, -218, 7.5, 82, -88, 15, 50], [48, 96, -162, 4.6, 80, -88, 15.5, 58]],
     [[48, 84, -141, 2.0, 62, -98, 9, 64], [52, 63, -119, 2.4, 42, -70, 10, 66], [55.4, 48, -88, 3.7, 34, -46, 11, 68], [58, 41, -62, 4.9, 66, -90, 13, 68], [61, 43, -45, 5.6, 64, -128, 9, 66]],
     [[61, 86.5, -31.5, 11.6, 79, -70, 14, 56], [67.4, 77, -40.6, 10.8, 81, -74, 16, 62]],
-    [[67.4, 72, -80, 26.6, 82, -46, 10, 60], [74, 77.5, -66, 19.5, 82, -40, 11.5, 50]],
+    [[67.4, 69.2, -84.6, 28.2, 83, -52, 11, 66], [74, 75, -70, 21.8, 82, -42, 11, 54]],
     [[74, RX - 11.4, RY - 5.6, RZ + 2.6, RX - 6, RY + 7, RZ + 1.7, 58], [79, RX - 3.4, RY - 4.6, RZ + 2.5, RX - 0.2, RY + 1.6, RZ + 1.2, 52], [84, RX + 0.9, RY - 2.35, RZ + 1.95, RX + 0.05, RY + 0.1, RZ + 1.06, 44]],
     [[84, 76, -244, 24, 66, -66, 13, 48], [90, 16, -216, 36, 68, -66, 9, 48]],
     [[90, -960, -60, 116, -1918, 165, 26, 26], [96, -1130, -40, 104, -1918, 165, 30, 24]],
@@ -643,7 +701,7 @@ export async function make({ facts, load, stage }) {
       uNow.value = t;
       uPlain.value = smooth(33.6, 36, t);
       auditorium.visible = indoors;
-      uHouse.value = t < 67.4 ? 1 : 0.16;
+      uHouse.value = t < 67.4 ? 1 : 0.3;
       chamber.visible = picking;
       refused.visible = during(84, 96);
       lines.visible = winter;

@@ -22,8 +22,11 @@ SUN = -8.9  # the Sun's declination on 16 October, the day the mile-high flight 
 
 def _babel(rec) -> dict:
     n = visions.STEPS
-    ramp = [visions._ramp(rec, i / n) for i in range(int(visions.TURNS * n) + 1)]
-    return {"steps": n, "turns": visions.TURNS, "ramp": [[round(r, 2), round(z, 2)] for r, z in ramp]}
+    ramp = [visions._ramp(rec, i / n) for i in range(round(visions.TURNS * n) + 1)]
+    return {
+        "steps": n, "turns": round(visions.TURNS, 4), "ramp": [[round(r, 2), round(z, 2)] for r, z in ramp],
+        "gaps": visions.GAPS, "bare": visions.BARE, "core": visions.CORE, "crags": visions.CRAGS,
+    }  # fmt: skip
 
 
 def _sforzinda(rec) -> dict:

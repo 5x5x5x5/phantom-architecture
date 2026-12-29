@@ -13,13 +13,13 @@ They are made from the same measurements as the drawings, and what cannot be mea
 
 ## The Tower of Babel
 
-The arrangement is Bruegel's: the ramp, the arcades set square to it, the red core, the rock at the front, the king, the town on the left and the harbour on the right. He gives no size. Ours comes from measuring his figures against the storeys they stand on.
+The arrangement is Bruegel's: the ramp, the arcades set square to it, the red core, the rock at the front, the king, the town on the left and the harbour on the right. The height of each storey, the narrowing towards the top, the gaps in the pale facing and the drums of the core were measured off the Vienna panel. He gives no size. Ours comes from measuring his figures against the storeys they stand on.
 
 He painted one side. The back is a continuation of the front, and the inside of each arch is a guess. The stretch that shows the tower going up is our own story. The panel shows only one moment, and nothing says in what order the parts were built. The town is made of plain gabled houses and is not Antwerp's plan.
 
 ## Sforzinda
 
-The star, the moat, the sixteen streets, the squares halfway along them and the piazza follow the figures in Filarete's second and sixth books. So do the waterways between arcaded walks. The height and the ten storeys of the House of Virtue and Vice come from the eighteenth book.
+The star, the sixteen streets, the squares halfway along them and the piazza follow the figures in Filarete's second, fifth and sixth books. The round moat follows his drawing. In the text the ditch keeps close to the wall. So do the waterways between arcaded walks. The height and the ten storeys of the House of Virtue and Vice come from the eighteenth book.
 
 He names the kinds of building that belong in each place and seldom describes them. The houses, the arcades and the cathedral are ours, and so is the valley. The city is shown rising in ten seconds. In the book it takes rather longer, and he counts the labourers.
 
@@ -153,9 +153,9 @@ The shore of the bay is the present one. Shimizu named no exact spot, and we hav
 
 ## Cardiff Bay Opera House
 
-The shape of the building is the catalog's model, made from the published site plan and photographs of the 1994 model, and it may be out by a tenth or more. The materials, the windows, the rooms behind them and the glass sides of the foyer are ours. We have seen no drawing of the inside of the hall, so the auditorium is invented, with about the right number of seats. The scene in which an ordinary opera house comes apart and becomes this one is a diagram. The colours in it stand for kinds of room and not for a schedule of them.
+The shape of the building is the catalog's model, made from the published site plan and photographs of the 1994 model, and it may be out by a tenth or more. The materials, the windows, the rooms behind them and the glass sides of the foyer are ours. The hall follows *Auditorium Interior*, which Hadid painted in 1995: the ochre walls, the red and blue fronts of the balconies, the loose panels under the ceiling, the pit, the black frame, and the lights and the red platform on the stage. The painting looks from the back towards the stage and gives no sizes, so the other end of the room, the rows and their number are ours. The scene in which an ordinary opera house comes apart and becomes this one is a diagram. The colours in it stand for kinds of room and not for a schedule of them.
 
-The docks are the present ones from OpenStreetMap, less the Millennium Centre, the Senedd and a car park. In 1994 there was more empty ground. We had no pictures of all 268 entries, and the sheets on the wall are patterns. The two models under cloths stand for Norman Foster's and Manfredi Nicoletti's. The stadium and the Millennium Centre are simplified, the second on its true plan.
+The docks are the present ones from OpenStreetMap, less the Millennium Centre, the Senedd and a car park. In 1994 there was more empty ground. We had no pictures of all 268 entries, and the sheets on the wall are patterns. The two models under cloths stand for the first-round schemes of Norman Foster and Manfredi Nicoletti. The stadium and the Millennium Centre are simplified, the second on its true plan.
 
 ## Crystal Island
 
