@@ -144,3 +144,9 @@ A crane on the roof of a tower that widens upwards can reach only the topmost ho
 There is nothing here to measure. The monument was a series of collages, and the squares were deliberately given no size. The wall on the cliff is counted off in squares from the coastal collage of 1969, with each square taken as eight metres. The desert, the river and New York follow descriptions of the other pictures and not the pictures themselves. The New York is that of about 1960.
 
 The table, the jewel and the city use one model at three sizes, to show what Gian Piero Frassinelli said about the squares: three centimetres, three millimetres and thirty metres. What stands beside each is ours. So are the caravan and the park among the old skyscrapers, and so is the moment when the building sinks into the ground. Superstudio's later pictures show only the grid that was left.
+
+## Mega-City Pyramid
+
+The frame is exact geometry from the published height and layers, and the towers are placed after photographs of Shimizu's model, as in the catalog. The thickness of the struts, the tubes and pods inside them, the platforms in the stations and the parks on the dishes are ours. So is the way the bags of air are used. The accounts say only that they would lift the frame layer by layer.
+
+The shore of the bay is the present one. Shimizu named no exact spot, and we have put the pyramid in open water about sixteen kilometres from Tokyo station. The city is made of plain blocks set down by rule, tall in the districts that have tall buildings. The street is invented. In the earthquake everything moves many times farther than it would.

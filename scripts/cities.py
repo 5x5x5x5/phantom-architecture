@@ -821,10 +821,37 @@ def lea(cache: Path) -> None:
           land=rings_of(disc.buffer(300).difference(water)), credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
 
 
+# --- Tokyo Bay --------------------------------------------------------------------
+
+# Shimizu said only "Tokyo Bay". This is open water with the city to the north-west.
+PYRAMID = Site(35.572, 139.885)
+
+
+def tokyobay(cache: Path) -> None:
+    """The present shore of the bay, to about forty metres, with no buildings."""
+    south, west, north, east = 35.28, 139.60, 35.72, 140.16
+    data = fetch(cache, "tokyobay_coast.json", OVERPASS, {
+        "data": f'[out:json][timeout:60];way["natural"="coastline"]({south},{west},{north},{east});out geom;'})  # fmt: skip
+    frame = box(*PYRAMID.at(south, west), *PYRAMID.at(north, east))
+    lines = [LineString(PYRAMID.line(e["geometry"])) for e in data["elements"]]
+    steps = [LineString(pair) for r in lines for pair in zip(r.coords, r.coords[1:])]
+    tree, shore = STRtree(steps), []
+    for face in polygonize(unary_union([*lines, frame.exterior])):
+        p = face.representative_point()
+        if not frame.contains(p):
+            continue
+        (ax, ay), (bx, by) = steps[tree.nearest(p)].coords
+        if (bx - ax) * (p.y - ay) - (by - ay) * (p.x - ax) > 0:  # a coastline has its land on the left
+            shore.append(face)
+    land = unary_union(shore).intersection(frame).buffer(35).buffer(-70).buffer(35).simplify(28)
+    rings = [[[round(v) for v in r] for r in rs] for rs in rings_of(unary_union(polygons(land)), 60_000)]
+    write("tokyobay", count=0, land=rings, credit="© OpenStreetMap contributors, ODbL")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin", "lea"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin", "lea", "tokyobay"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)
