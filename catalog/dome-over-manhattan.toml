@@ -19,6 +19,9 @@ Proposed = "1960"
 diameter = 3219
 height = 1609.5
 
+[assumed]
+small = 76
+
 [captions]
 section = "Section across the island. The tallest building in the world reaches a quarter of the way up"
 

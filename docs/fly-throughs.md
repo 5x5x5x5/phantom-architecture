@@ -108,3 +108,9 @@ The city is today's map, from OpenStreetMap, with some later buildings removed a
 The hall takes its profile, tiers and columns from the catalog's model, which follows the section of 1937. The flight shows it as a room with people in it, one to every 0.27 square metres, because its size is the subject. The flags and party emblems of the time are left out.
 
 The city is today's map from OpenStreetMap, with recent buildings removed or lowered. The houses of the Alsen quarter are a guess. We knew where the quarter was, but we did not have a plan of its buildings. The position of the hall in the bend of the river is read from the published plans and may be some tens of metres out. St Peter's, the Reichstag and the test cylinder are simplified. The ground beside the cylinder is cut away to show its foot.
+
+## Dome over Manhattan
+
+The buildings are those of the city's own survey that were standing in 1960, as far as it dates them, drawn as plain blocks. Four towers are done by hand. Across the rivers the blocks are generic. The lattice, the rim on legs and the helicopters are ours, and Fuller gave none of them a drawing. Lights, traffic and the smoke under the crown are staging.
+
+The view in false colour follows Fuller's argument about heat. He put the dome's surface at one eighty-fifth of the surface of the buildings beneath it. We added up the walls and roofs in the survey, some nine thousand buildings, and got about 31 square kilometres against the dome's 16. That is a rough count, without setbacks or light wells, but it is a long way from eighty-five.

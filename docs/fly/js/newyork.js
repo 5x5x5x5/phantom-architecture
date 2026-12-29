@@ -154,3 +154,57 @@ export function liberty(b, [x, y, z], high, turn = 0, tone = [0.27, 0.42, 0.36],
   b.color = gold;
   b.lathe([[0.5, 0], [0.95, 0.9], [0.5, 2.1], [0, 3]].map(([r, h]) => [r * k, h * k]), at([0.2, -3.9, 43]), 8);
 }
+
+// Midtown's grid runs twenty-nine degrees off north. `a` counts along the streets from
+// Sixth Avenue and 42nd Street, `b` up the avenues.
+const [GC, GS] = [Math.cos((29 * Math.PI) / 180), Math.sin((29 * Math.PI) / 180)];
+export const GRID = (-29 * Math.PI) / 180;
+export const midtown = (a, b) => [a * GC + b * GS, b * GC - a * GS];
+export const AVENUES = [-1071, -796, -522, -248, 26, 338, 492, 804, 960, 1176];
+
+/** The four towers the plan of Midtown leaves out, as they stood in 1960. */
+export function towers(b, z = 2.5) {
+  const up = (a, c) => (da, dc, [w, d], z0, z1) => b.box([...midtown(a + da, c + dc), z + z0], [w, d, z1 - z0], GRID);
+  const LIME = [0.56, 0.53, 0.47];
+  let t = up(225, -665); // the Empire State Building
+  b.color = LIME;
+  for (const [w, d, z0, z1] of [[129, 57, 0, 24], [106, 52, 24, 76], [90, 47, 76, 98], [76, 41, 98, 288], [66, 36, 288, 304], [50, 30, 304, 321]]) t(0, 0, [w, d], z0, z1);
+  for (const s of [-1, 1]) t(s * 31, 0, [16, 45], 98, 262);
+  const [ex, ey] = midtown(225, -665);
+  b.color = [0.50, 0.51, 0.51];
+  b.lathe([[9, 321], [8, 326], [6, 328], [5.4, 362], [6.6, 364], [6.2, 370], [3.4, 378], [1.2, 381], [0.9, 412], [0.35, 414], [0.2, 443], [0, 443.4]], [ex, ey, z], 16);
+  for (let i = 0; i < 4; i++) { const r = GRID + (Math.PI / 2) * (i + 0.5); b.box([ex + 6 * Math.cos(r), ey + 6 * Math.sin(r), z + 321], [7, 1.6, 34], r); }
+  t = up(849, 64); // the Chrysler Building
+  b.color = [0.55, 0.54, 0.52];
+  for (const [w, d, z0, z1] of [[61, 61, 0, 60], [52, 46, 60, 90], [42, 42, 90, 118], [33, 33, 118, 214]]) t(0, 0, [w, d], z0, z1);
+  b.color = [0.30, 0.29, 0.28];
+  for (const s of [-1, 1]) for (const e of [-1, 1]) t(s * 15, e * 15, [5, 5], 118, 210);
+  const [cx, cy] = midtown(849, 64);
+  const steps = [[14.6, 214], [13.2, 226], [11.4, 238], [9.2, 250], [6.8, 261], [4.4, 271], [2.4, 280]];
+  steps.forEach(([w, h], i) => {
+    const next = steps[i + 1]?.[1] ?? 287;
+    b.color = [0.58, 0.60, 0.61];
+    b.box([cx, cy, z + h - 4], [w * 1.72, w * 1.72, next - h + 4], GRID);
+    for (let k = 0; k < 4; k++) { // an arch of steel on each side, with its lights
+      const r = GRID + (k * Math.PI) / 2;
+      const at = (u, v, o) => [cx + (w * 0.86 + o) * Math.cos(r) - u * Math.sin(r), cy + (w * 0.86 + o) * Math.sin(r) + u * Math.cos(r), z + v];
+      const arch = Array.from({ length: 13 }, (_, j) => { const q = (Math.PI * j) / 12; return [w * 0.98 * Math.cos(q), h - 6 + (next - h + 9) * Math.sin(q)]; });
+      b.color = [0.62, 0.64, 0.65];
+      b.flat(arch, [], ([u, v]) => at(u, v, 1.2), [Math.cos(r), Math.sin(r), 0], () => [0, 0, -1, 0]);
+      b.color = [0.06, 0.06, 0.07];
+      for (let j = 1; j < 6; j++) { const q = (Math.PI * j) / 6; const [u, v] = [w * 0.72 * Math.cos(q), h - 6 + (next - h + 9) * 0.72 * Math.sin(q)]; b.tri(at(u - 1.1, v - 1.4, 1.3), at(u + 1.1, v - 1.4, 1.3), at(u, v + 1.8, 1.3), Array(3).fill([0, 0, -2, 0])); }
+    }
+  });
+  b.color = [0.58, 0.60, 0.61];
+  b.lathe([[2, 284], [1.2, 296], [0.4, 319], [0, 319.4]], [cx, cy, z], 8);
+  t = up(131, 621); // the RCA Building
+  b.color = [0.55, 0.52, 0.46];
+  for (const [w, d, z0, z1] of [[164, 42, 0, 40], [100, 30, 40, 259], [118, 24, 40, 222], [134, 18, 40, 176], [84, 38, 40, 206], [70, 42, 40, 150]]) t(0, 0, [w, d], z0, z1);
+  t = up(520, -1429); // the Metropolitan Life tower
+  b.color = [0.60, 0.57, 0.50];
+  for (const [w, d, z0, z1] of [[26, 23, 0, 150], [29, 26, 118, 122], [29, 26, 146, 150], [21, 18, 150, 163]]) t(0, 0, [w, d], z0, z1);
+  const [mx, my] = midtown(520, -1429);
+  b.color = [0.36, 0.38, 0.36];
+  b.prism([[-11, -10], [11, -10], [11, 10], [-11, 10]].map(([u, v]) => { const [p, q] = midtown(520 + u, -1429 + v); return [p, q]; }), z + 163, z + 198, { top: 0.24, about: [mx, my] });
+  b.lathe([[3, 198], [3, 206], [1, 211], [0, 213]], [mx, my, z], 8);
+}

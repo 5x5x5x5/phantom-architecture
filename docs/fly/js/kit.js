@@ -420,9 +420,9 @@ const LEAVES = /* glsl */ `
   else { c *= 0.62 + 0.5 * ss(-0.7, 0.9, N.z); if (c.g > c.r) { float near_ = ss(0.4, 0.05, px); vec3 p = vLocal; c *= mix(1.0, 0.5 + 0.85 * ss(0.25, 0.75, (vnoise(p.xy * 2.6) + vnoise(p.yz * 2.6 + 7.0) + vnoise(p.zx * 2.6 + 3.0)) / 3.0), near_); } }`;
 
 /** Trees at [x, y, height, z], coloured from a few greens or the given ones. */
-export function trees(list, { kind = "round", tones = LEAF, seed = 9, snow = "0.0", uniforms = {}, fine = false } = {}) {
+export function trees(list, { kind = "round", tones = LEAF, seed = 9, snow = "0.0", uniforms = {}, head = "", fine = false } = {}) {
   const rnd = dice(seed);
-  const leaf = stuff({ key: `leaf${kind}`, rough: 0.55, grain: 3.2, snow, uniforms, color: LEAVES });
+  const leaf = stuff({ key: `leaf${kind}`, rough: 0.55, grain: 3.2, snow, uniforms, head, color: LEAVES });
   const m = flock(tree(kind, seed, fine), leaf, list.map(([x, y, h, z = 0]) => [x, y, z, rnd(0, TAU), h * rnd(0.85, 1.12), h]), () => tones[Math.floor(rnd() * tones.length)].map((c) => c * rnd(0.85, 1.15)));
   return m;
 }
