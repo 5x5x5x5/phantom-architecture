@@ -35,6 +35,12 @@ The sphere, its terraces, the tunnel, the stair and the tomb follow Boullée's p
 
 He gives no date for the stars. We have used the sky over London on the night Newton died, with 438 of its stars carried back to 1727 from a modern catalogue. The holes in his section slope down towards the tomb, and from that slope it follows that one star would sometimes let the Sun through. That is our deduction, and it needs the tomb to face south at the latitude of Paris. Nothing we have found says he intended it.
 
+## Chaux
+
+The southern half is the saltworks that stands at Arc-et-Senans. Its plan and its buildings are the ones in this catalog's drawing. The trees, the garden plots and the inside of the boiling hall are ours.
+
+The other half and the town follow the bird's-eye plate, simplified. The plate shows the houses, the church and the law court too small to copy, so we have designed them after others in the book. The surveyors' house is after its own plate. Ledoux does not say where on the river it stands.
+
 ## Tatlin's tower
 
 The two spirals, the leaning mast and the four rooms are measured from the elevations Punin published in 1920. The rooms turn at the rates he gives for three of them; the hourly rate of the fourth is what is usually said. Tatlin's drawings fix no site. The tower is generally supposed to have been meant for the Neva, and it stands across the river here on that supposition.

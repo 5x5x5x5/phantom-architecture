@@ -377,8 +377,30 @@ export function tree(kind = "round", seed = 4, fine = false) {
   b.color = [0.17, 0.125, 0.09];
   b.tube([[0, 0, 0], [0.01, 0, 0.5]], kind === "round" ? 0.032 : 0.02, 5);
   b.color = [1, 1, 1];
-  const lump = (x, y, z, r, h = r) => b.lathe((fine ? [[0, -1], [0.62, -0.72], [0.98, -0.1], [0.72, 0.62], [0, 1]] : [[0, -1], [0.9, -0.42], [0.86, 0.36], [0, 1]]).map(([a, u]) => [a * r * rnd(0.9, 1.1), u * h]), [x, y, z], fine ? 7 : 6);
-  if (kind === "round" && fine) for (const [x, y, z, r] of [[0, 0, 0.68, 0.32], [0.18, 0.1, 0.52, 0.23], [-0.17, 0.09, 0.56, 0.23], [0.02, -0.19, 0.53, 0.23], [-0.05, 0.12, 0.8, 0.19]]) lump(x, y, z, r);
+  const lump = (x, y, z, r, h = r) => b.lathe((fine ? [[0, -1], [0.6, -0.76], [0.95, -0.3], [0.93, 0.28], [0.6, 0.76], [0, 1]] : [[0, -1], [0.9, -0.42], [0.86, 0.36], [0, 1]]).map(([a, u]) => [a * r * rnd(0.9, 1.1), u * h]), [x, y, z], fine ? 9 : 6);
+  if (kind === "round" && fine) {
+    // sprays of leaves about a few boughs, cut out in the shader; aux is [u, v, , how deep in the crown]
+    b.color = [0.17, 0.125, 0.09];
+    for (const [x, y, z] of [[0.16, 0.08, 0.6], [-0.15, 0.1, 0.62], [0.02, -0.17, 0.6], [0, 0.02, 0.8]]) b.tube([[0, 0, 0.36], [x, y, z]], (k) => 0.018 - 0.012 * k, 4);
+    b.color = [1, 1, 1];
+    const boughs = [[0, 0, 0.66, 0.29], [0.2, 0.1, 0.55, 0.2], [-0.19, 0.11, 0.57, 0.2], [0.03, -0.21, 0.55, 0.2], [-0.05, 0.12, 0.79, 0.18], [0.12, -0.1, 0.75, 0.18]];
+    for (let i = 0; i < 120; i++) {
+      const [x, y, z, r] = boughs[i % 6];
+      const way = unit([rnd(-1, 1), rnd(-1, 1), rnd(-0.85, 1)]);
+      const k = 1 - 0.45 * rnd() ** 2;
+      const c = [x + way[0] * r * k, y + way[1] * r * k, z + way[2] * r * k];
+      const f = unit(way.map((v) => v + rnd(-0.7, 0.7)));
+      const side = unit(cross(f, Math.abs(f[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]));
+      const up = cross(f, side);
+      const s = rnd(0.075, 0.12);
+      const n = unit([c[0] * 1.3 + way[0] * 0.3, c[1] * 1.3 + way[1] * 0.3, (c[2] - 0.5) + way[2] * 0.3]);
+      const q = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+      const at = q.map(([u, v]) => c.map((o, j) => o + s * (side[j] * u + up[j] * v)));
+      const aux = q.map(([u, v]) => [u, v, 3, k]);
+      b.quad(...at, aux, [n, n, n, n]);
+      b.quad(...[...at].reverse(), [...aux].reverse(), [n, n, n, n]);
+    }
+  }
   else if (kind === "round") for (const [x, y, z, r] of [[0.03, 0.02, 0.69, 0.33], [0.15, -0.1, 0.51, 0.27], [-0.17, 0.07, 0.54, 0.26]]) lump(x, y, z, r);
   else if (kind === "poplar") for (const [z, r, h] of [[0.3, 0.08, 0.2], [0.52, 0.1, 0.3], [0.74, 0.075, 0.26]]) lump(rnd(-0.01, 0.01), 0, z, r, h);
   else if (kind === "cypress") b.lathe([[0.02, 0.04], [0.09, 0.12], [0.105, 0.32], [0.065, 0.7], [0, 1]], [0, 0, 0], 8);
@@ -388,10 +410,18 @@ export function tree(kind = "round", seed = 4, fine = false) {
 
 const LEAF = [[0.085, 0.125, 0.035], [0.115, 0.150, 0.045], [0.14, 0.165, 0.055], [0.075, 0.105, 0.04]];
 
+/** Sprays are cut to leaves; plain crowns get clumps of light and dark close to. */
+const LEAVES = /* glsl */ `
+  if (vAux.z > 2.5) { vec2 u = vAux.xy, p = u * 3.4 + floor(vLocal.xy * 0.7) * 0.0; float seed_ = dot(floor(N * 40.0), vec3(3.1, 7.7, 1.3));
+    float leaf = vnoise(p * 1.9 + seed_), gone = length(u) * 0.95 + 0.75 * leaf + 0.25 * vnoise(p * 5.0 + seed_);
+    if (gone > mix(1.06, 1.25, ss(0.02, 0.3, px))) discard;
+    c *= (0.5 + 0.62 * ss(0.55, 1.0, vAux.w)) * (0.72 + 0.6 * leaf) * (0.62 + 0.5 * ss(-0.7, 0.9, N.z)); }
+  else { c *= 0.62 + 0.5 * ss(-0.7, 0.9, N.z); if (c.g > c.r) { float near_ = ss(0.4, 0.05, px); vec3 p = vLocal; c *= mix(1.0, 0.5 + 0.85 * ss(0.25, 0.75, (vnoise(p.xy * 2.6) + vnoise(p.yz * 2.6 + 7.0) + vnoise(p.zx * 2.6 + 3.0)) / 3.0), near_); } }`;
+
 /** Trees at [x, y, height, z], coloured from a few greens or the given ones. */
 export function trees(list, { kind = "round", tones = LEAF, seed = 9, snow = "0.0", uniforms = {}, fine = false } = {}) {
   const rnd = dice(seed);
-  const leaf = stuff({ key: `leaf${kind}`, rough: 0.55, grain: 3.2, snow, uniforms, color: "c *= 0.62 + 0.5 * ss(-0.7, 0.9, N.z);" });
+  const leaf = stuff({ key: `leaf${kind}`, rough: 0.55, grain: 3.2, snow, uniforms, color: LEAVES });
   const m = flock(tree(kind, seed, fine), leaf, list.map(([x, y, h, z = 0]) => [x, y, z, rnd(0, TAU), h * rnd(0.85, 1.12), h]), () => tones[Math.floor(rnd() * tones.length)].map((c) => c * rnd(0.85, 1.15)));
   return m;
 }
@@ -626,6 +656,86 @@ export function arcade(b, at, wide, tall, { half = wide * 0.32, foot = 0, crown 
     b.color = dark;
     b.flat(big, [], ([u, v]) => at(u, v, deep + back * 0.4), n);
   }
+}
+
+/** An opening in a wall: round-headed, or square if `flat`. */
+const opening = (x, h, f, c, flat, n = 8) => {
+  if (flat) return [[x - h, f], [x + h, f], [x + h, c], [x - h, c]];
+  const spring = Math.max(c - h, f + 0.05);
+  return [[x - h, f], [x + h, f], ...Array.from({ length: n + 1 }, (_, i) => [x + h * Math.cos((Math.PI * i) / n), spring + (c - spring) * Math.sin((Math.PI * i) / n)])];
+};
+
+/** A wall from p to q, seen from its right, with openings [along, half width, sill, crown, flat]. */
+export function wall(b, p, q, z0, z1, holes = [], { tone, deep = 0.45, behind = [0.05, 0.042, 0.035], open = false, mark = LAMP, lamps = 0.4, inside = false } = {}) {
+  const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const e = [(q[0] - p[0]) / L, (q[1] - p[1]) / L];
+  const n = inside ? [-e[1], e[0]] : [e[1], -e[0]];
+  const at = (u, v, d = 0) => [p[0] + e[0] * u - n[0] * d, p[1] + e[1] * u - n[1] * d, v];
+  const rings = holes.map(([u, h, f, c, flat]) => opening(u, h, z0 + f, z0 + c, flat));
+  b.color = tone;
+  b.flat([[0, z0], [L, z0], [L, z1], [0, z1]], rings, ([u, v]) => at(u, v), [n[0], n[1], 0]);
+  rings.forEach((ring, k) => {
+    b.color = tone;
+    ring.forEach((a, i) => {
+      const c = ring[(i + 1) % ring.length];
+      const four = [at(...a), at(...c), at(...c, deep), at(...a, deep)];
+      b.quad(...(inside ? four.reverse() : four));
+    });
+    if (open) return;
+    b.color = behind;
+    b.flat(ring, [], ([u, v]) => at(u, v, deep), [n[0], n[1], 0], () => ((k * 0.618 + p[0] * 0.13 + p[1] * 0.37) % 1 + 1) % 1 < lamps ? mark : BARE);
+  });
+}
+
+/** Four walls about [x, y], with openings given for each side from its middle: front (south), right, back, left. */
+export function mass(b, [x, y], [dx, dy], z0, z1, turn = 0, { front = [], right = [], back = [], left = [], lid = true, ...o } = {}) {
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  const at = (u, v) => [x + (u * dx * c - v * dy * s) / 2, y + (u * dx * s + v * dy * c) / 2];
+  const ring = [at(-1, -1), at(1, -1), at(1, 1), at(-1, 1)];
+  [front, right, back, left].forEach((holes, i) => wall(b, ring[i], ring[(i + 1) % 4], z0, z1, holes.map(([u, ...r]) => [u + (i % 2 ? dy : dx) / 2, ...r]), o));
+  if (lid) {
+    b.color = o.tone;
+    b.quad(...ring.map((p) => [...p, z1]), Array(4).fill(BARE));
+  }
+}
+
+/** A pitched roof on an oblong, its ridge along the longer side (or `along` 0/1). `inset` hips
+ *  the ends; 0 leaves gables, filled in `wall`. */
+export function pitched(b, [x, y, z], [dx, dy], rise, turn = 0, { inset = null, over = 0.6, tone, gable = null, along = dx >= dy ? 0 : 1, thick = 0.25, trim = 0 } = {}) {
+  if (along) return pitched(b, [x, y, z], [dy, dx], rise, turn + Math.PI / 2, { inset, over, tone, gable, along: 0, thick, trim });
+  const [c, s] = [Math.cos(turn), Math.sin(turn)];
+  const at = (u, v, h) => [x + u * c - v * s, y + u * s + v * c, z + h];
+  const [a, d] = [dx / 2 + over, dy / 2 + over];
+  const k = inset === 0 ? 0 : Math.min(a - 0.01, inset === null ? d : inset + over);
+  const flag = Array(4).fill(BARE);
+  b.color = tone;
+  b.quad(at(-a, -d, 0), at(a, -d, 0), at(a - k, 0, rise), at(-a + k, 0, rise), flag);
+  b.quad(at(a, d, 0), at(-a, d, 0), at(-a + k, 0, rise), at(a - k, 0, rise), flag);
+  if (trim) {
+    b.color = gable;
+    for (const e of [-1, 1]) {
+      for (const o of [-1, 1]) b.beam(at(e * (a - 0.35), o * d, 0), at(e * (a - 0.35), 0, rise), 0.9, trim, [0, 0, 1]);
+      b.beam(at(e * (a - 0.35), -d, 0), at(e * (a - 0.35), d, 0), 0.9, trim, [0, 0, 1]);
+    }
+  }
+  if (k) {
+    b.tri(at(a, -d, 0), at(a, d, 0), at(a - k, 0, rise), flag);
+    b.tri(at(-a, d, 0), at(-a, -d, 0), at(-a + k, 0, rise), flag);
+  } else {
+    b.color = gable ?? tone;
+    const g = [dx / 2, dy / 2, rise * (1 - over / d)];
+    b.tri(at(g[0], -g[1], 0), at(g[0], g[1], 0), at(g[0], 0, g[2]), flag);
+    b.tri(at(-g[0], g[1], 0), at(-g[0], -g[1], 0), at(-g[0], 0, g[2]), flag);
+  }
+  // the edge of the eaves, and the soffit
+  b.color = tone.map((t) => t * 0.8);
+  const o = [[-a, -d], [a, -d], [a, d], [-a, d]];
+  if (thick) o.forEach((p, i) => {
+    const q = o[(i + 1) % 4];
+    if (!k && i % 2) return;
+    b.quad(at(...p, -thick), at(...q, -thick), at(...q, 0), at(...p, 0), flag);
+  });
+  b.quad(at(-a, d, -thick), at(a, d, -thick), at(a, -d, -thick), at(-a, -d, -thick), flag);
 }
 
 /** An oblong building of arcaded storeys under a low hipped roof. */
