@@ -7,7 +7,7 @@
    captions, and the technical grid that surrounds each entry. */
 
 :root,
-[data-md-color-scheme="default"] {
+[data-md-color-scheme="default"][data-md-color-primary] {
   --md-default-bg-color: #f4ecd8;
   --md-default-bg-color--light: #f7f1e1;
   --md-default-bg-color--lighter: #fbf6ea;
@@ -24,7 +24,7 @@
   --md-typeset-a-color: #8b3a2e;
 }
 
-[data-md-color-scheme="slate"] {
+[data-md-color-scheme="slate"][data-md-color-primary] {
   --md-default-bg-color: #0b1e3f;
   --md-default-bg-color--light: #122749;
   --md-default-bg-color--lighter: #1a3057;
@@ -69,10 +69,14 @@
 /* The metadata header at the top of each entry reads as if
    stamped onto the folio. Monospace, small caps, lightly spaced. */
 .md-typeset dl,
-.md-typeset .field-list,
-.md-typeset table:not([class]) {
+.md-typeset .field-list {
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.68rem;
+}
+
+.md-typeset table:not([class]) {
+  font-size: 0.72rem;
+  border-color: var(--md-default-fg-color--lightest);
 }
 
 .entry-meta {
@@ -100,8 +104,19 @@
   margin: 0;
 }
 
-/* Illustrations — the SVG elevations should feel pinned to the page.
-   A thin rule, a centered figure, and a caption in monospace. */
+@media (max-width: 30em) {
+  .entry-meta {
+    grid-template-columns: 1fr;
+    row-gap: 0;
+  }
+
+  .entry-meta dd {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* Drawings are set into the page as SVG, so that they take the page's
+   colors and type. The four names below are the only colors they use. */
 .md-typeset figure {
   margin: 2rem auto;
   max-width: 100%;
@@ -119,10 +134,214 @@
 .md-typeset figcaption {
   font-family: "IBM Plex Mono", monospace;
   font-size: 0.65rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
+  font-style: normal;
+  letter-spacing: 0.02em;
+  line-height: 1.55;
   color: var(--md-default-fg-color--light);
-  margin-top: 0.7rem;
+  max-width: 34rem;
+  margin: 0.7rem auto 0;
+}
+
+.md-typeset figcaption .form {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--md-default-fg-color--lighter);
+}
+
+.md-typeset .sheet-figure {
+  width: 100%;
+}
+
+.sheet-figure {
+  --ink: #1f1a14;
+  --paper: #f4ecd8;
+  --faint: #6e6352;
+  --mark: #8b3a2e;
+}
+
+[data-md-color-scheme="slate"] .sheet-figure {
+  --ink: #e8ddc4;
+  --paper: #0b1e3f;
+  --faint: #a89d80;
+  --mark: #f0b067;
+}
+
+.sheet-figure svg.sheet {
+  --ink: inherit;
+  --paper: inherit;
+  --faint: inherit;
+  --mark: inherit;
+  width: 100%;
+}
+
+/* The way in to a fly-through: a strip on an entry, a tall card on their own page. */
+.md-typeset a.flight {
+  position: relative;
+  display: block;
+  height: 8.5rem;
+  margin: 1.4rem 0 2rem;
+  overflow: hidden;
+  color: #f7f1e1;
+  background: #14171c;
+}
+
+.md-typeset a.flight img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  opacity: 0.86;
+  transition: opacity 0.25s;
+}
+
+.md-typeset a.flight:hover img,
+.md-typeset a.flight:focus-visible img {
+  opacity: 1;
+}
+
+.md-typeset a.flight:focus-visible {
+  outline: 2px solid var(--md-accent-fg-color);
+  outline-offset: 3px;
+}
+
+.md-typeset a.flight span {
+  position: absolute;
+  inset: auto 0 0;
+  padding: 2.4rem 1rem 0.7rem;
+  background: linear-gradient(transparent, rgb(12 14 18 / 0.82));
+  line-height: 1.25;
+}
+
+.md-typeset a.flight strong {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.md-typeset a.flight small {
+  font-size: 0.78rem;
+  opacity: 1;
+}
+
+.flights {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0.5rem;
+  margin: 1.6rem 0 2rem;
+}
+
+.md-typeset .flights a.flight {
+  height: auto;
+  aspect-ratio: 10 / 13;
+  margin: 0;
+}
+
+/* On a narrow screen the labels on a drawing become numbers, and this list
+   says what they stand for. */
+.md-typeset ol.sheet-key:not([hidden]) {
+  display: none;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.65rem;
+  text-align: left;
+  color: var(--md-default-fg-color--light);
+  columns: 2;
+  margin: 0.6rem 0 0;
+}
+
+.md-typeset ol.sheet-key li {
+  margin: 0 0 0.15rem 1.4em;
+  break-inside: avoid;
+}
+
+@media (max-width: 560px) {
+  .md-typeset ol.sheet-key:not([hidden]) {
+    display: block;
+  }
+}
+
+/* The turnable model takes the place of the drawing it came from. */
+.is-model > .sheet-slot,
+.is-model .caption,
+.is-model > .sheet-key,
+.sheet-figure:not(.is-model) > .model {
+  display: none !important;
+}
+
+.model canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 36 / 25;
+  background: var(--paper);
+  border: 1px solid var(--faint);
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.model canvas:active {
+  cursor: grabbing;
+}
+
+.model canvas:focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 2px;
+}
+
+.model-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  align-items: center;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+.model-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.model-bar label {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.model-bar,
+.model-slot {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.62rem;
+  letter-spacing: 0.04em;
+  color: var(--md-default-fg-color--light);
+}
+
+.model-slot {
+  margin-top: 0.6rem;
+}
+
+.sheet-figure button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--md-accent-fg-color);
+  border: 1px solid currentColor;
+  padding: 0.25rem 0.7rem;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.sheet-figure button:hover {
+  background: var(--md-default-bg-color--lighter);
+}
+
+.sheet-figure button[aria-pressed="true"] {
+  color: var(--md-default-bg-color);
+  background: var(--md-accent-fg-color);
+}
+
+.model-bar input[type="range"] {
+  width: 7rem;
+  accent-color: var(--md-accent-fg-color);
 }
 
 /* An "unbuilt" or "partially built" status chip, set into the metadata
