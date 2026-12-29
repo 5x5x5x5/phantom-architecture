@@ -1045,7 +1045,7 @@ export async function make({ facts, load, stage }) {
     [146, [-900, -3700, 430], [-230, 200, 700], 46],
   ];
   const curve = new Curve(path.map((k) => k[0]), path.map((k) => [...k[1], ...k[2], k[3]]));
-  const DECLINATION = -8.9; // of the Sun, on 16 October
+  const DECLINATION = f.shape.sun;
   // by the flight's time: the climb is quick, the morning slow, the afternoon quicker
   const HOURS = [[0, 6.98], [START, 7.36], [101, 7.5], [102.5, 7.62], [109, 9.6], [110.5, 10.3], [119, 15.9], [121, 16.9], [123, 17.18], [129, 17.43], [136.5, 17.6], [146, 18.0]];
   const clock = (t) => {
@@ -1055,15 +1055,6 @@ export async function make({ facts, load, stage }) {
     return a + ((b - a) * min(max(t - t0, 0), t1 - t0)) / (t1 - t0);
   };
 
-  // what the captions say, worked out
-  const deg = 180 / PI;
-  const noon = sunAt(f.latitude, DECLINATION, 12);
-  const dip = 0.0293 * sqrt(H);
-  const set = (alt) => {
-    for (let h = 15; h < 19; h += 0.0005) if (asin(sunAt(f.latitude, DECLINATION, h).z) * deg < alt) return h;
-    return 18;
-  };
-
   return {
     scene,
     water,
@@ -1071,18 +1062,11 @@ export async function make({ facts, load, stage }) {
     path: curve,
     credit: `City: ${plan.credit}`,
     near: (t) => (t < 25 ? 6 : t < 100 ? 3 : 20),
-    fill: {
-      bank: f.shape.lifts.floors[0],
-      garden: f.shape.garden.top.toLocaleString("en"),
-      across: round(2 * f.shape.kite.corner[0] * s.k(H)),
-      noon: ((H * hypot(noon.x, noon.y)) / noon.z / 1000).toFixed(1),
-      later: round((set(-dip) - set(0)) * 60),
-    },
     orbit: { target: [0, 0, 760], radius: [330, 6000], start: [3300, -1.75, 0.02], low: 6, fov: 46, dip: 0.24 },
     update(t, w, camera, free) {
       const hour = clock(t);
       const sun = sunAt(f.latitude, DECLINATION, hour);
-      const alt = asin(sun.z) * deg;
+      const alt = (asin(sun.z) * 180) / PI;
       air.uClock.value = w;
       air.uTurn.value = ((hour - 12) / 24) * TAU;
       uniforms.uAlt.value = alt;

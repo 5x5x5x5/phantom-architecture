@@ -501,7 +501,6 @@ export async function make({ facts, stage }) {
 
   return flight({
     f, scene, sky, shots,
-    fill: { height: f.size.height },
     near: (t) => (t > 13 && t < 56 ? 0.12 : 1),
     orbit: { target: [30, AXIS, 6], radius: [60, 1500], start: [430, -2.2, 0.45], low: -8, fov: 46 },
     hours: [[0, 8.4], [13, 9.4], [25.9, 10.6], [26.1, 9.6], [40, 11.4], [48.4, 12], [48.6, 13.4], [56, 14.4], [71, 17.8], [77, 18.9], [84, 19.4], [100, 19.95]],

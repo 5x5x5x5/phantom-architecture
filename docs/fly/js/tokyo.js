@@ -14,7 +14,7 @@ export const stops = [
   { t: 24, title: "A line", text: "He proposed an axis instead. It would start among the old districts, run some eighteen kilometres over the water, and be extended a link at a time." },
   { t: 37, title: "One direction", text: "Each link is a loop of motorway hung from towers, forty metres above the bay. Cars go round in one direction only, and change from one loop to the next without crossing." },
   { t: 49, title: "Offices in the air", text: "Service cores stand {pitch} m apart inside the loops. Whole blocks of building bridge from one to another, high up, and leave the ground open." },
-  { t: 61, title: "Housing", text: "Branch roads run out at right angles to housing on the water. The largest units are {wide} m wide and {high} m high, two curved leaves that lean together like the roof of a shrine." },
+  { t: 61, title: "Housing", text: "Branch roads run out at right angles to housing on the water. The largest units are {width} m wide and {height} m high, two curved leaves that lean together like the roof of a shrine." },
   { t: 73, title: "Build your own", text: "Every third level is a platform with services. Families would build their own houses on it as they liked. About five million people were to live on the bay." },
   { t: 84, title: "Under the leaves", text: "Between the leaves is a hall as long as a street, lit from the slot at the ridge." },
   { t: 94, title: "What the shore was for", text: "The government had promised to double incomes in ten years. It was filling the shore at great speed for steelworks and refineries. No ministry could have taken on a plan like this." },
@@ -580,7 +580,6 @@ export async function make({ facts, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { pitch: Math.round(PITCH), wide: Math.round(WIDE), high: Math.round(HIGH) },
     near: (t) => ((t > 37 && t < 61) || (t > 73 && t < 94) ? 0.8 : 6),
     orbit: { target: [0, L, 60], radius: [260, 9000], start: [3200, -2.4, 0.3], low: 6, fov: 50 },
     hours: [[0, 7.6], [12, 8.4], [12.1, 9.4], [24, 10.4], [24.1, 8.8], [37, 10.2], [37.1, 8.4], [49, 9], [49.1, 9.6], [61, 10.6], [61.1, 14.8], [73, 15.4], [73.1, 14.4], [84, 15], [84.1, 12.2], [94, 12.8], [94.1, 15.6], [106, 16.4], [106.1, 16.8], [120, 17.9]],

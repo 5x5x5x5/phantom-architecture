@@ -564,7 +564,6 @@ export async function make({ facts, load, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { height: H.toLocaleString("en-US"), base: B.toLocaleString("en-US") },
     near: (t) => ((t >= 38 && t < 58) || (t >= 79 && t < 101) ? 0.3 : 12),
     orbit: { target: [0, 0, 820], radius: [900, 9000], start: [5200, -1.9, 0.12], low: 8, fov: 44 },
     hours: [[0, 8.4], [12, 9.2], [12.1, 9.4], [24, 10.2], [24.1, 8.2], [38, 16.4], [38.1, 15.4], [58, 16.1], [58.1, 15.2], [69, 15.9], [69.1, 14.2], [79, 14.4], [79.1, 9.6], [90, 10.4], [90.1, 18.15], [101, 18.5], [101.1, 18.4], [116, 20.6]],

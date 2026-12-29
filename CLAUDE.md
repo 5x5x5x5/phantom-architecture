@@ -46,6 +46,7 @@ designs that were drawn, modeled, or otherwise imagined but never built
         vendor/                         three.js r184, MIT
     scripts/generate_illustrations.py   Deterministic generator (entry point)
     scripts/records.py                  Reads catalog/
+    scripts/captions.py                 Reads the captions out of the flights
     scripts/mkdocs_hook.py              Builds each page around its prose
     scripts/illustrations/              One module of models per part, plus
                                         solid.py (geometry), view.py (camera,
@@ -65,7 +66,8 @@ designs that were drawn, modeled, or otherwise imagined but never built
 - Every entry has at least two sources.
 - Models are in metres: x east, y north, z up.
 - A fly-through takes its dimensions from `facts.json`, not from numbers typed
-  into its module. Its captions, or `docs/fly-throughs.md`,
+  into its module. A caption quotes one as `{height}`, and is printed on the
+  building's page as well. Its captions, or `docs/fly-throughs.md`,
   say what is conjecture.
 - After changing a record or a model, run the generator and commit what it
   writes. The tests fail if the files are out of date.

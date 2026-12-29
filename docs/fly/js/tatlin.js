@@ -961,7 +961,6 @@ export async function make({ facts, load }) {
     path: curve,
     bars: bars.map(([a, c, w]) => [L(...a), L(...c), w]),
     credit: `City plan: ${plan.credit}`,
-    fill: { lean: (f.shape.mast.over / f.shape.mast.height && (f.shape.lean * 180) / PI).toFixed(1), cubeFloor: f.shape.rooms.cube.z[0], slot: f.shape.rooms.pyramid.z[0] - f.shape.rooms.cube.z[1] },
     orbit: { target: [0, 150, 180], radius: [270, 1100], start: [620, -2.2, 0.16], low: 8 },
     update(t, w) {
       const hour = linear(t);

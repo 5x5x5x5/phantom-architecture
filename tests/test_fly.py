@@ -5,20 +5,16 @@ import base64
 import json
 import math
 import re
+from html import escape
 
 import pytest
 
+import captions
 from illustrations import tours
 from records import ROOT, load
 
 FLY = ROOT / "docs" / "fly"
-MAIN = (FLY / "js" / "main.js").read_text(encoding="utf-8")
-FLIGHTS = {
-    slug.strip('"'): (file, re.findall(r'"([^"]+)"', need))
-    for slug, file, need in re.findall(
-        r'^  ("?[\w-]+"?): \{ file: "\./([\w.]+)", need: \[(.*?)\]', MAIN, re.M
-    )
-}
+FLIGHTS = captions.flights()
 
 
 def test_every_flight_has_its_parts():
@@ -44,17 +40,25 @@ def test_imports_resolve(path):
 
 @pytest.mark.parametrize("slug", FLIGHTS)
 def test_captions(slug):
-    code = (FLY / "js" / FLIGHTS[slug][0]).read_text(encoding="utf-8")
-    stops = re.search(r"export const stops = \[\n(.*?)\n\];", code, re.S)[1].splitlines()
-    fill = re.search(r"\n    fill: \{(.*?)\},\n", code, re.S)[1]
-    before = -1
-    for stop in stops:
-        for name in re.findall(r"\{(\w+)\}", stop.split("text:")[1]):
-            assert re.search(rf"\b{name}\b", fill), name
-        at = re.search(r"t: (\w+)", stop)[1]
-        at = int(at) if at.isdigit() else int(re.search(rf"const {at} = (\d+)", code)[1])
-        assert at > before
-        before = at
+    at = [s["t"] for s in captions.stops(slug)]
+    assert at[0] == 0 and at == sorted(set(at))
+    for s in captions.filled(slug):
+        assert not re.search(r"[{}\\]", s["title"] + s["text"])
+
+
+def test_figures_worked_out_for_the_captions():
+    words = lambda slug: tours.facts()[slug]["words"]  # noqa: E731
+    assert words("mile-high")["later"] == "6" and words("mile-high")["noon"] == "2.0"
+    assert words("tatlin") == {"cubeFloor": "41", "lean": "23.5", "slot": "15"}
+    assert words("mega-city-pyramid") == {"base": "2,834", "height": "2,004"}
+
+
+@pytest.mark.parametrize("slug", FLIGHTS)
+def test_the_words_are_on_the_page(slug, site):
+    page = (site / load()[slug].page).with_suffix("") / "index.html"
+    told = re.search(r'<details class="tour" id="tour">(.*?)</details>', page.read_text("utf-8"), re.S)[1]
+    for s in captions.filled(slug):
+        assert escape(s["text"], quote=False) in told
 
 
 def test_linked_from_the_site(site):

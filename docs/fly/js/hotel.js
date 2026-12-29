@@ -418,7 +418,6 @@ export async function make({ facts, load, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { height: H },
     credit: `City: ${plan.credit}`,
     near: (t) => (t > 26 && t < 48 ? 0.4 : t > 60 && t < 82 ? 0.3 : 1.5),
     orbit: { target: [0, 0, 150], radius: [120, 3200], start: [700, -2.5, 0.2], low: -6, fov: 46 },

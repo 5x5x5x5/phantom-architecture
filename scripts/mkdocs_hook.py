@@ -4,7 +4,8 @@ The prose lives in ``docs/``; the facts live in ``catalog/``. When the site is
 built this hook writes the sidebar, each entry's heading, metadata, drawings,
 sources and next link, and the contents list on the front page, all from the
 same records the drawings are made from. A building with a poster in
-``docs/fly/posters/`` has a fly-through, and gets a link to it.
+``docs/fly/posters/`` has a fly-through, and gets a link to it and its captions
+in print, for anyone who cannot see the flight or would rather read.
 """
 
 from __future__ import annotations
@@ -18,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from mkdocs.utils import get_relative_url  # noqa: E402
 
+import captions  # noqa: E402
 from records import NUMERALS, PARTS, ROOT, Record, load  # noqa: E402
 
 SHEETS = ROOT / "docs" / "assets" / "illustrations"
@@ -80,7 +82,7 @@ def on_page_markdown(markdown, page, config, files):
             f'<dt>Status</dt><dd><span class="status-chip">{_inline(r.chip)}</span></dd>'
             f"\n</dl>\n\n"
             f"<!-- sheet: {r.slug} -->\n\n"
-            f"{_flight(r, page)}"
+            f"{_flight(r, page)}{_words(r)}"
             f"{markdown.strip()}\n\n"
             f"## Sources\n\n{sources}\n\n---\n\n{onward}\n"
         )
@@ -109,6 +111,17 @@ def _flight(r: Record, page) -> str:
         f"<span><strong>{'Fly through it' if _record(page) else escape(r.name)}</strong>"
         f"<small>{'At full size, in a minute or two' if _record(page) else escape(f'{r.by}, {r.dates or r.year}')}</small></span></a>\n\n"
     )
+
+
+def _words(r: Record) -> str:
+    """What the fly-through says at each stop."""
+    if r.slug not in captions.flights():
+        return ""
+    said = "\n".join(
+        f"<p><b>{escape(s['title'], quote=False)}</b> {escape(s['text'], quote=False)}</p>"
+        for s in captions.filled(r.slug)
+    )
+    return f'<details class="tour" id="tour">\n<summary>Read the fly-through instead</summary>\n{said}\n</details>\n\n'
 
 
 def _contents() -> str:

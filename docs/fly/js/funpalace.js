@@ -642,7 +642,6 @@ export async function make({ facts, load }) {
   const ropeAt = (i, x, y, z0, z1) => { o.position.set(x, y, z0); o.rotation.set(0, 0, 0); o.scale.set(1, 1, Math.max(z1 - z0, 0.01)); o.updateMatrix(); ropes.setMatrixAt(i, o.matrix); };
   return flight({
     f, scene, sky, shots, water,
-    fill: { length: LONG, height: H },
     near: (t) => (t > 24 && t < 72) || t > 108 ? 0.35 : 1.5,
     orbit: { target: [0, 0, 12], radius: [30, 900], start: [280, 2.2, 0.42], low: 2, fov: 50 },
     hours: [[0, 9.4], [24, 11], [24.1, 10.2], [36, 11], [36.1, 14.6], [48, 15.4], [48.1, 14], [60, 14.8], [60.1, 11.4], [72, 12.6], [72.1, 9], [84, 9 + 72], [84.1, 20.9], [96, 21.5], [96.1, 13.4], [108, 14.4], [108.1, 5.0], [122, 6.0]],

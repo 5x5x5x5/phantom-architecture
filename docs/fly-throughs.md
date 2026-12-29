@@ -5,7 +5,7 @@ description: Buildings from the catalog, at full size, to fly round and through.
 
 # Fly-throughs
 
-The buildings below can be flown round and through at full size. A flight lasts a minute or two and keeps to a path, with a few lines of text at each stop. You can pause it, drag to look about, skip from stop to stop, and at the end steer round the building yourself.
+The buildings below can be flown round and through at full size. A flight lasts a minute or two and keeps to a path, with a few lines of text at each stop. You can pause it, drag to look about, skip from stop to stop, and at the end steer round the building yourself. Every entry in the catalog has the words of its flight in print.
 
 <!-- flights -->
 

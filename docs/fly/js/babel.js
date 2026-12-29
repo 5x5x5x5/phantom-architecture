@@ -433,7 +433,6 @@ export async function make({ facts }) {
   return flight({
     f, scene, sky, shots, water,
     credit: "After Pieter Bruegel the Elder, The Tower of Babel, 1563, Kunsthistorisches Museum, Vienna",
-    fill: { height: H },
     near: (t) => (t > 18 && t < 80 ? 0.5 : 2),
     orbit: { target: [-2, 0, 50], radius: [120, 620], start: [300, -1.75, 0.22], low: 4, fov: 46 },
     hours: [[0, 8.4], [30, 9.2], [81, 10.4], [82, 9.4], [112, 10.6]],

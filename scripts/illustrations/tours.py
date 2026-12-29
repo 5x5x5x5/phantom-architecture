@@ -8,13 +8,16 @@ from here, so the drawing, the turnable model and the flight cannot disagree.
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
+import captions
 from records import NUMERALS, PARTS, ROOT, load
 
 from . import enlightenment, late, modernism, power, revolution, visions
 
 FILE = ROOT / "docs" / "fly" / "data" / "facts.json"
+SUN = -8.9  # the Sun's declination on 16 October, the day the mile-high flight spends in Chicago
 
 
 def _babel(rec) -> dict:
@@ -70,6 +73,7 @@ def _mile(rec) -> dict:
         "garden": modernism.GARDEN,
         "balconies": modernism.BALCONIES,
         "base": modernism.BASE,
+        "sun": SUN,
     }
 
 
@@ -130,6 +134,48 @@ SHAPES = {
 }
 
 
+def _sundial(r) -> dict:
+    """The shadow at noon, and how much later the Sun sets for someone at the top."""
+    height, p, d = r.size["height"], math.radians(r.latitude), math.radians(SUN)
+
+    def sets(altitude: float) -> float:
+        rise = math.sin(math.radians(altitude)) - math.sin(p) * math.sin(d)
+        return math.degrees(math.acos(rise / (math.cos(p) * math.cos(d)))) / 15
+
+    dip = 0.0293 * math.sqrt(height)  # of the horizon, in degrees
+    return {
+        "noon": f"{height * math.tan(p - d) / 1000:.1f}",
+        "later": round((sets(-dip) - sets(0)) * 60),
+        "across": round(2 * modernism.KITE["corner"][0] * modernism.TAPER["tip"]),
+        "bank": modernism.LIFTS["floors"][0],
+        "garden": modernism.GARDEN["top"],
+    }
+
+
+def _cleared(r) -> dict:
+    plan = json.loads((FILE.parent / "paris.json").read_text(encoding="utf-8"))
+    return {"cleared": round(plan["cleared"], -2)}
+
+
+def _gaps(r) -> dict:
+    cube, pyramid = revolution.ROOMS["cube"]["z"], revolution.ROOMS["pyramid"]["z"]
+    return {"lean": f"{math.degrees(revolution.LEAN):.1f}", "cubeFloor": cube[0], "slot": pyramid[0] - cube[1]}
+
+
+# Figures the captions quote that are not in the record.
+WORDS = {
+    "mile-high": _sundial,
+    "plan-voisin": _cleared,
+    "tatlin": _gaps,
+    "broadacre": lambda r: {"families": modernism.ACRES["families"]},
+}
+
+
+def say(v: float | str) -> str:
+    """A figure as a caption gives it: 2,004 or 204 or 43.9."""
+    return v if isinstance(v, str) else f"{v:,.0f}" if v >= 100 or v == int(v) else f"{v:g}"
+
+
 def facts() -> dict:
     out = {}
     for slug, r in load().items():
@@ -143,6 +189,9 @@ def facts() -> dict:
             "latitude": r.latitude,
             "size": {**r.assumed, **r.size},
         }
+        figures = {**out[slug]["size"], **WORDS.get(slug, lambda r: {})(r)}
+        quoted = {k for s in captions.stops(slug) for k in captions.HOLE.findall(s["text"])}
+        out[slug]["words"] = {k: say(figures[k]) for k in sorted(quoted)}
         if slug in SHAPES:
             out[slug]["shape"] = SHAPES[slug](r)
     return out

@@ -535,7 +535,7 @@ export const stops = [
   { t: 15, title: "The way in", text: "The front of the drum is cut away to show the underside of the sphere. The tunnel opens at its lowest point." },
   { t: 28, title: "Underneath", text: "A low passage runs in under the vault, climbs a stair, and comes up beside the tomb." },
   { t: 39, title: "Night, at noon", text: "Each star is a hole through the vault. The drawing gives no date for its sky. This flight uses the one over London on the night Newton died, in March 1727. The large disc is the Moon." },
-  { t: 54, title: "The Sun behind a star", text: "In his section the holes slope down towards the tomb. If it faced south at the latitude of Paris, this one, Spica, would let the Sun through on to it a little after noon, for a few days in {months}." },
+  { t: 54, title: "The Sun behind a star", text: "In his section the holes slope down towards the tomb. If it faced south at the latitude of Paris, this one, Spica, would let the Sun through on to it a little after noon, for a few days in early May and early August." },
   { t: 68, title: "Off the axis", text: "From the tomb every hole shows open sky. Rise away from it and most of them close to a glimmer." },
   { t: 83, title: "Outside", text: "The largest masonry domes then standing, in Florence and Rome, spanned a little over forty metres. This is more than three times as wide." },
   { t: 97, title: "Dusk", text: "Rings of clipped trees stand on each level, and smoke rises from an altar over the entrance." },
@@ -1052,7 +1052,6 @@ export async function make({ facts, load, stage }) {
   const HOLD = noonish;
   const hourAt = (t) => ramp([[0, 10.6], [30, 12.05]], t) + (t > 30 ? ramp([[30, 0], [57, HOLD - 12.05]], t) : 0) + ramp([[57, 0], [83, 0.1]], t) + ramp([[84, 0], [100, 19.05 - HOLD], [109, 21.3 - HOLD], [136, 21.6 - HOLD]], t);
 
-  const month = declination > 0 ? "early May and early August" : "winter";
   const from = new T.Vector3();
   const dome = new T.Vector3(0, 0, s.zc);
   const all = [...holes, moon];
@@ -1063,7 +1062,6 @@ export async function make({ facts, load, stage }) {
     length: 136,
     path: curve,
     credit: sky.credit ? `Stars: ${sky.credit}` : "",
-    fill: { diameter: s.d, months: month, declination, noonish },
     near: (t) => (t > 24 && t < 84 ? 0.12 : 1),
     orbit: { target: [0, 0, 66], radius: [40, 700], start: [330, -PI / 2, 0.03], low: 3, fov: 44, dip: -0.12 },
     update(t, w, camera, free) {
