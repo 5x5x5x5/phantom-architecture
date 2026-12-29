@@ -4,7 +4,7 @@ import * as T from "../vendor/three.module.min.js";
 import { clear } from "./air.js";
 import { Stage, smooth } from "./stage.js";
 
-// In catalog order. "model:x" is the catalog's own model of x.
+// In catalog order.
 const FLIGHTS = {
   babel: { file: "./babel.js", need: [], minutes: "2 min" },
   sforzinda: { file: "./sforzinda.js", need: [], minutes: "1½ min" },
@@ -35,7 +35,7 @@ const FLIGHTS = {
 const ORDER = Object.keys(FLIGHTS);
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const { site, models } = document.body.dataset;
+const { site } = document.body.dataset;
 const [hub, show, say, wait, over, time, marks] = ["hub", "show", "say", "wait", "over", "time", "marks"].map($);
 const facts = fetch("data/facts.json").then((r) => r.json());
 
@@ -139,7 +139,7 @@ class Flight {
     const { file, need } = FLIGHTS[this.slug];
     const got = {};
     const load = (name) =>
-      get(name.startsWith("model:") ? `${models}${name.slice(6)}.json` : `data/${name}`, (n) => {
+      get(`data/${name}`, (n) => {
         got[name] = n;
         bar(0.1 + 0.6 * Math.min(Object.values(got).reduce((a, b) => a + b, 0) / (need.length * 520_000 || 1), 1));
       });

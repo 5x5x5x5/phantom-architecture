@@ -37,12 +37,12 @@ Output goes to `docs/assets/illustrations/` and `docs/assets/models/`, and is co
 
 ## Fly-throughs
 
-`docs/fly/` is a page of its own, copied into the site as it stands: ES modules, three.js in `vendor/`, no build step. Each building is one module (`tatlin.js`, `newton.js`, `mile.js`) on a small shared engine for the air, water, city and camera.
+`docs/fly/` is a page of its own, copied into the site as it stands: ES modules, three.js in `vendor/`, no build step. Each of the 25 buildings is one module (`tatlin.js`, `newton.js`, `mile.js` and so on) on a small shared engine for the air, water, city and camera, with a kit of parts for people, trees, traffic and ground. The table at the top of `main.js` says which module belongs to which entry.
 
 Dimensions are never typed into those modules. They come from `docs/fly/data/facts.json`, which the generator writes from the records and models. The city plans and the stars in the same folder are made by hand-run scripts that need the network:
 
 ```bash
-uv run --with shapely python scripts/cities.py chicago
+uv run --with shapely python scripts/cities.py chicago   # or paris, moscow, …
 python3 scripts/stars.py path/to/bsc5.dat.gz   # needs ephem
 ```
 

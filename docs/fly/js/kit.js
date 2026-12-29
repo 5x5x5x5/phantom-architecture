@@ -1,6 +1,5 @@
-// What most of the flights share: the catalog's own models dressed for close
-// quarters, ground to stand them on, trees, people and traffic, and a camera
-// that can cut from one place to another.
+// What most of the flights share: walls and other surfaces, ground, trees, people and
+// traffic, simple shapes, and a camera that can cut from one place to another.
 
 import * as T from "../vendor/three.module.min.js";
 import { air, dress, shader, sunAt } from "./air.js";
@@ -30,62 +29,6 @@ export function noise(seed = 1) {
     }
     return (sum / all) * 2 - 1;
   };
-}
-
-// --- the catalog's models -------------------------------------------------------------
-
-/** The triangles of a model in docs/assets/models, in metres. */
-export function solid(json) {
-  const { step: k, v, t } = json;
-  const at = (i) => [v[3 * i] * k, v[3 * i + 1] * k, v[3 * i + 2] * k];
-  const out = [];
-  for (let i = 0; i < t.length; i += 4) {
-    const ids = [t[i], t[i + 1], t[i + 2]];
-    const [a, b, c] = ids.map(at);
-    const n = cross(sub(b, a), sub(c, a));
-    const l = Math.hypot(...n);
-    if (l < 1e-9) continue;
-    out.push({ ids, p: [a, b, c], n: n.map((x) => x / l), area: l / 2, mid: [0, 1, 2].map((d) => (a[d] + b[d] + c[d]) / 3), part: t[i + 3] >> 3, tone: t[i + 3] & 3 });
-  }
-  return out;
-}
-
-/** Sort triangles into Builders by the name `sort` gives each; null leaves one out.
- *  `sort` may also return [name, colour, aux]. Bends of less than `crease` degrees
- *  are shaded as curves. */
-export function skin(tris, sort, { crease = 32, out = {}, move = null } = {}) {
-  const least = Math.cos((crease * Math.PI) / 180);
-  const kept = [];
-  const round = new Map();
-  for (const f of tris) {
-    const to = sort(f);
-    if (!to) continue;
-    const [name, color = [1, 1, 1], aux = [0, 0, 0, 0]] = Array.isArray(to) ? to : [to];
-    kept.push([f, name, color, aux]);
-    for (const i of f.ids) (round.get(i) ?? round.set(i, []).get(i)).push(f);
-  }
-  for (const [f, name, color, aux] of kept) {
-    const b = (out[name] ??= new Builder());
-    b.color = color;
-    const ids = f.p.map((p, j) => {
-      const n = [0, 0, 0];
-      for (const g of round.get(f.ids[j])) if (dot(g.n, f.n) > least) for (let d = 0; d < 3; d++) n[d] += g.n[d] * g.area;
-      return b.vertex(move ? move(p) : p, unit(n), aux);
-    });
-    b.i.push(...ids);
-  }
-  return out;
-}
-
-/** The model's drawn lines, as bars. `wide` gives a width for each weight. */
-export function wires(json, b, wide, keep = () => true) {
-  const { step: k, v } = json;
-  for (const [weight, part, ...ids] of json.l) {
-    const pts = ids.map((i) => [v[3 * i] * k, v[3 * i + 1] * k, v[3 * i + 2] * k]);
-    const w = typeof wide === "function" ? wide(weight, part, pts) : wide;
-    if (w && pts.length > 1 && keep(weight, part, pts)) for (let i = 1; i < pts.length; i++) b.beam(pts[i - 1], pts[i], w, w, [0, 0, 1], false);
-  }
-  return b;
 }
 
 // --- surfaces --------------------------------------------------------------------------

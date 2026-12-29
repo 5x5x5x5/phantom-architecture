@@ -11,8 +11,8 @@ designs that were drawn, modeled, or otherwise imagined but never built
     docs/
       index.md                          Front matter / introduction
       line-up.md                        Every building at one scale
-      fly-throughs.md                   The three flights, and what in them is
-                                        conjecture
+      fly-throughs.md                   The flights, one for each building, and
+                                        what in them is conjecture
       ideas.md                          Six project directions from the
                                         original design session — this
                                         catalog is #1
@@ -32,11 +32,17 @@ designs that were drawn, modeled, or otherwise imagined but never built
       fly/                              The fly-throughs: a page of its own, no
                                         build step
         js/main.js                      The player: menu, captions, controls
-        js/{tatlin,newton,mile}.js      One building each: scene, path, captions
+        js/<building>.js                One building each: scene, path, captions
+                                        (FLIGHTS in main.js says which)
         js/{air,stage,water,city,clouds,build}.js   Shared engine
+        js/kit.js                       People, trees, traffic, ground, walls, and
+                                        flight(), which runs a list of shots
+        js/{newyork,moscow}.js          Pieces of those cities, shared by flights
         data/facts.json                 Dimensions, written by the generator
-        data/{petrograd,chicago,stars}.json   Written by scripts/cities.py and
-                                        scripts/stars.py (by hand, need network)
+        data/*.json                     The rest are city plans and stars, written
+                                        by scripts/cities.py and scripts/stars.py
+                                        (by hand, need network)
+        posters/                        One still for each flight
         vendor/                         three.js r184, MIT
     scripts/generate_illustrations.py   Deterministic generator (entry point)
     scripts/records.py                  Reads catalog/
@@ -59,7 +65,8 @@ designs that were drawn, modeled, or otherwise imagined but never built
 - Every entry has at least two sources.
 - Models are in metres: x east, y north, z up.
 - A fly-through takes its dimensions from `facts.json`, not from numbers typed
-  into its module. Its captions say what is conjecture.
+  into its module. Its captions, or `docs/fly-throughs.md`,
+  say what is conjecture.
 - After changing a record or a model, run the generator and commit what it
   writes. The tests fail if the files are out of date.
 
