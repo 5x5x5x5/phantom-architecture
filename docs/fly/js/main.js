@@ -14,6 +14,7 @@ const FLIGHTS = {
   "soane-royal-palace": { file: "./soane.js", need: [], minutes: "1½ min" },
   "citta-nuova": { file: "./citta.js", need: [], minutes: "1½ min" },
   "hotel-attraction": { file: "./hotel.js", need: ["downtown.json"], minutes: "2 min" },
+  "tribune-column": { file: "./tribune.js", need: ["michigan.json"], minutes: "1½ min" },
   tatlin: { file: "./tatlin.js", need: ["petrograd.json"], minutes: "2 min" },
   "mile-high": { file: "./mile.js", need: ["chicago.json"], minutes: "2½ min" },
 };

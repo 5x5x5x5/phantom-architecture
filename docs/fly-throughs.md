@@ -59,6 +59,12 @@ The towers follow Joan Matamala's section and exterior view, which do not agree 
 
 The city around it is New York's own survey of its buildings, less everything dated after 1908. Where something has been built since, a plain block of its neighbours' height stands on the lot. The shore is drawn at West Street, before the landfill. Piers, ships and traffic are generic.
 
+## Chicago Tribune Column
+
+The outside is worked up from Loos's published drawings, at the height the rules allowed. He drew no office floor that we have found. The one shown, with twelve rooms round a core, is our arrangement of a disc that size.
+
+The streets are from the city's survey of its buildings, less everything dated after 1922, with plain blocks on some of the lots built on since. The Wrigley Building and the tower that won, by Howells and Hood, are simplified. The columns from Rome and Paris are there for comparison and were not part of the scheme.
+
 ## Tatlin's tower
 
 The two spirals, the leaning mast and the four rooms are measured from the elevations Punin published in 1920. The rooms turn at the rates he gives for three of them; the hourly rate of the fourth is what is usually said. Tatlin's drawings fix no site. The tower is generally supposed to have been meant for the Neva, and it stands across the river here on that supposition.

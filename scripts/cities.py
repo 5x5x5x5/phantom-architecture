@@ -2,13 +2,13 @@
 
     uv run --with shapely python scripts/cities.py [--cache DIR] [name …]
 
-The names are petrograd, chicago, downtown and midtown.
+The names are petrograd, chicago, downtown, midtown and michigan.
 
 Petrograd is today's St Petersburg from OpenStreetMap: the centre has kept its
 eighteenth- and nineteenth-century plan and roof line. Chicago is the city's own
 survey of building footprints, less everything it dates after 1956. The two
 pieces of Manhattan come from New York's survey in the same way, one for 1908 and
-one for 1960. Where a building has gone up since, a plain block of its
+one for 1960, and a smaller one of Chicago is for 1922. Where a building has gone up since, a plain block of its
 neighbours' height stands on its lot. This is run by hand, when the plans need to
 change; the tests do not need the network.
 
@@ -354,6 +354,72 @@ def chicago(cache: Path) -> None:
           credit="City of Chicago building footprints; © OpenStreetMap contributors, ODbL")  # fmt: skip
 
 
+# --- a year out of a survey --------------------------------------------------------
+
+
+def _plan(name: str, year: int, known: list[tuple[Polygon, float, int]], land, fine: float, credit: str, gaps: float = 0.05) -> None:
+    """Write the buildings of ``year``, given each one's shape, height and date (0 if unknown)."""
+    old = [(p.centroid, h) for p, h, y in known if 0 < y <= year and h > 3]
+    near = STRtree([c for c, _ in old])
+    rnd = random.Random(year)
+    solids, houses = [], []
+
+    def put(p: Polygon, height: float) -> None:
+        r = p.minimum_rotated_rectangle
+        c = p.centroid
+        far = math.hypot(c.x, c.y)
+        if r.area and p.area / r.area > (0.8 if far < fine else 0.55) and height < 45 and p.area < (900 if far < fine else 2500):
+            (ax, ay), (bx, by), (cx, cy) = r.exterior.coords[:3]
+            wide, deep = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
+            k = math.sqrt(p.area / r.area)
+            turn = math.remainder(math.atan2(by - ay, bx - ax), math.pi)
+            houses.append((round(c.x * Q), round(c.y * Q), round(wide * k * Q), round(deep * k * Q), round(height * Q), round(turn * 1e4), rnd.randrange(32768)))
+            return
+        p = Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > 60]).simplify(0.8 if far < fine else 1.8)
+        tiers = [(0, 1.0)]
+        if year > 1916 and height > 62 and p.area > 500 and rnd.random() < 0.8:  # the zoning law of 1916
+            k = min(p.area**0.5 / 9, 7)
+            tiers = [(0, max(0.45, 45 / height)), (k, 0.8), (2 * k, 1.0)]
+        for inset, share in tiers:
+            for q in polygons(set_precision(p.buffer(-inset, join_style="mitre") if inset else p, 1 / Q)):
+                if q.area > 40:
+                    solids.append((q, height * share, 0.0))
+
+    for p, height, built in known:
+        c = p.centroid
+        if 0 < built <= year and height > 3:
+            put(p, height)
+            continue
+        if built == 0 and 3 < height < 30:
+            put(p, height)
+            continue
+        # A lot built on since: plain blocks of about the neighbours' height.
+        around = sorted(old[i][1] for i in near.query(c.buffer(130)) if old[i][0].distance(c) < 130)
+        usual = min(around[len(around) // 2] if around else 14, 60)
+        r = p.minimum_rotated_rectangle
+        (ax, ay), (bx, by), (cx, cy) = r.exterior.coords[:3]
+        wide, deep = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
+        if gaps > 0.2 and rnd.random() < gaps:
+            continue
+        if p.area < 900 or p.area / r.area < 0.5:
+            put(p, usual * rnd.uniform(0.8, 1.15))
+            continue
+        i_, j_ = max(1, round(wide / rnd.uniform(16, 26))), max(1, round(deep / rnd.uniform(22, 32)))
+        for i in range(i_):
+            for j in range(j_):
+                if rnd.random() < gaps:
+                    continue
+                at = lambda u, v: (ax + (bx - ax) * u + (cx - bx) * v, ay + (by - ay) * u + (cy - by) * v)  # noqa: B023, E731
+                lot = Polygon([at(i / i_, j / j_), at((i + 1) / i_, j / j_), at((i + 1) / i_, (j + 1) / j_), at(i / i_, (j + 1) / j_)]).intersection(p)
+                for q in polygons(lot):
+                    if q.area > 60:
+                        put(q, usual * rnd.uniform(0.7, 1.25))
+    flat = [v for h in houses for v in h]
+    write(name, count=len(solids) + len(houses), quarter=Q, solids=pack(solids, year),
+          houses=base64.b64encode(struct.pack(f"<{len(flat)}h", *flat)).decode(), land=rings_of(land, 2500),
+          credit=credit)  # fmt: skip
+
+
 # --- New York --------------------------------------------------------------------
 
 NYC = "https://data.cityofnewyork.us/resource/5zhs-2jue.json"
@@ -404,64 +470,8 @@ def _newyork(cache: Path, name: str, site: Site, year: int, frame: tuple[float, 
             if p.distance(Point(site.at(la, lo))) < 1:
                 height, built = (value, year) if value else (0, -1)
         if built >= 0:
-            known.append((p, height, built))
-    old = [(p.centroid, h) for p, h, y in known if 0 < y <= year and h > 3]
-    near = STRtree([c for c, _ in old])
-    rnd = random.Random(year)
-    solids, houses = [], []
-
-    def put(p: Polygon, height: float) -> None:
-        r = p.minimum_rotated_rectangle
-        c = p.centroid
-        far = math.hypot(c.x, c.y)
-        if r.area and p.area / r.area > (0.8 if far < fine else 0.55) and height < 45 and p.area < (900 if far < fine else 2500):
-            (ax, ay), (bx, by), (cx, cy) = r.exterior.coords[:3]
-            wide, deep = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
-            k = math.sqrt(p.area / r.area)
-            turn = math.remainder(math.atan2(by - ay, bx - ax), math.pi)
-            houses.append((round(c.x * Q), round(c.y * Q), round(wide * k * Q), round(deep * k * Q), round(height * Q), round(turn * 1e4), rnd.randrange(32768)))
-            return
-        p = Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > 60]).simplify(0.8 if far < fine else 1.8)
-        tiers = [(0, 1.0)]
-        if year > 1916 and height > 62 and p.area > 500 and rnd.random() < 0.8:  # the zoning law of 1916
-            k = min(p.area**0.5 / 9, 7)
-            tiers = [(0, max(0.45, 45 / height)), (k, 0.8), (2 * k, 1.0)]
-        for inset, share in tiers:
-            for q in polygons(set_precision(p.buffer(-inset, join_style="mitre") if inset else p, 1 / Q)):
-                if q.area > 40:
-                    solids.append((q, height * share, 0.0))
-
-    for p, height, built in known:
-        c = p.centroid
-        if 0 < built <= year and height > 3:
-            put(p, min(height, 125) if year == 1908 else height)
-            continue
-        if built == 0 and 3 < height < 30:
-            put(p, height)
-            continue
-        # A lot built on since: plain blocks of about the neighbours' height.
-        around = sorted(old[i][1] for i in near.query(c.buffer(130)) if old[i][0].distance(c) < 130)
-        usual = min(around[len(around) // 2] if around else 14, 60)
-        r = p.minimum_rotated_rectangle
-        (ax, ay), (bx, by), (cx, cy) = r.exterior.coords[:3]
-        wide, deep = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by)
-        if p.area < 900 or p.area / r.area < 0.5:
-            put(p, usual * rnd.uniform(0.8, 1.15))
-            continue
-        i_, j_ = max(1, round(wide / rnd.uniform(16, 26))), max(1, round(deep / rnd.uniform(22, 32)))
-        for i in range(i_):
-            for j in range(j_):
-                if rnd.random() < 0.05:
-                    continue
-                at = lambda u, v: (ax + (bx - ax) * u + (cx - bx) * v, ay + (by - ay) * u + (cy - by) * v)  # noqa: B023, E731
-                lot = Polygon([at(i / i_, j / j_), at((i + 1) / i_, j / j_), at((i + 1) / i_, (j + 1) / j_), at(i / i_, (j + 1) / j_)]).intersection(p)
-                for q in polygons(lot):
-                    if q.area > 60:
-                        put(q, usual * rnd.uniform(0.7, 1.25))
-    flat = [v for h in houses for v in h]
-    write(name, count=len(solids) + len(houses), quarter=Q, solids=pack(solids, year),
-          houses=base64.b64encode(struct.pack(f"<{len(flat)}h", *flat)).decode(), land=rings_of(land, 2500),
-          credit="City of New York building footprints; © OpenStreetMap contributors, ODbL")  # fmt: skip
+            known.append((p, min(height, 125) if year == 1908 else height, built))
+    _plan(name, year, known, land, fine, "City of New York building footprints; © OpenStreetMap contributors, ODbL")
 
 
 def downtown(cache: Path) -> None:
@@ -477,10 +487,46 @@ def midtown(cache: Path) -> None:
     _newyork(cache, "midtown", TIMES, 1960, (40.7330, -74.012, 40.7745, -73.955), 0, wrong)
 
 
+# --- Chicago, 1922 ---------------------------------------------------------------
+
+TRIBUNE = Site(41.89040, -87.62345)
+
+
+def michigan(cache: Path) -> None:
+    """The streets round the Tribune's plot in the year of its competition."""
+    site, year = TRIBUNE, 1922
+    form = {"$where": "within_circle(the_geom,41.8904,-87.6235,1900)", "$order": "bldg_id", "$limit": "20000",
+            "$select": "the_geom,bldg_name1,stories,year_built"}  # fmt: skip
+    survey = fetch(cache, "chi_michigan.json", SURVEY, form)
+    q = "[out:json][timeout:180];"
+    near = "41.80,-87.75,41.93,-87.55"
+    rivers = fetch(cache, "chi_wr.json", OVERPASS, {"data": f'{q}relation["natural"="water"]({near});out geom qt;'})
+    ponds = fetch(cache, "chi_w.json", OVERPASS, {"data": f'{q}way["natural"="water"]({near});out tags geom qt;'})
+    water = [area_of(site, e) for e in rivers["elements"] + ponds["elements"] if e.get("tags", {}).get("natural") == "water"]
+    water = unary_union([a for a in water if not a.is_empty and a.area > 9000])
+    shore = Polygon([(900, -3600), (760, -300), (700, 250), (640, 700), (330, 1050), (-60, 1500), (-300, 2300), (-900, 3600), (9000, 3600), (9000, -3600)])
+    land = box(-3600, -3600, 3600, 3600).difference(water.union(shore)).buffer(-3).buffer(3).simplify(1.6)
+    known = []
+    for x in survey:
+        g = x.get("the_geom")
+        g = ast.literal_eval(g) if isinstance(g, str) else g or {"coordinates": []}
+        parts = [Polygon([site.at(la, lo) for lo, la in c[0]], [[site.at(la, lo) for lo, la in r] for r in c[1:]]) for c in g["coordinates"]]
+        p = max((q_ for r in parts for q_ in polygons(make_valid(r))), key=lambda p: p.area, default=Polygon())
+        c = p.centroid if not p.is_empty else Point(0, 0)
+        name = x.get("bldg_name1") or ""
+        if p.is_empty or p.area < 40 or not land.contains(c) or math.hypot(c.x, c.y) < 32 or "WRIGLEY" in name or c.y < 40 and c.x > 260:
+            continue
+        storeys, built = number(x.get("stories")), number(x.get("year_built"))
+        if built <= year and storeys > 22:
+            built = 1990  # the survey has some later towers under the dates of older houses
+        known.append((p, 3.8 * storeys + 3, built if built > 1800 else 0 if 0 < storeys < 7 else 1990))
+    _plan("michigan", year, known, land, 0, "City of Chicago building footprints; © OpenStreetMap contributors, ODbL", gaps=0.3)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)
