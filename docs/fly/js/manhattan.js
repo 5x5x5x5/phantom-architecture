@@ -2,9 +2,9 @@
 
 import { Air, air } from "./air.js";
 import { Builder, TAU, cross, dice, unit } from "./build.js";
-import { city, walls } from "./city.js";
-import { DRESS, LAMP, T, car, flight, flock, ground, group, puffs, ramp, shader, shade, smooth, strollers, stuff, traffic, trees } from "./kit.js";
-import { AVENUES, GRID, PAINT, buildings, midtown, piers, shores, steamer, towers } from "./newyork.js";
+import { city } from "./city.js";
+import { DRESS, LAMP, T, car, flight, group, puffs, ramp, shader, smooth, strollers, stuff, traffic, trees } from "./kit.js";
+import { AVENUES, BASE, buildings, midtown, midtown1960 } from "./newyork.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -39,7 +39,6 @@ export function geodesic(n) {
   return out;
 }
 
-const BASE = 2.5;
 const HEAT = /* glsl */ `vec3 heat(float t){ t = clamp(t, 0.0, 1.0); vec3 c = mix(vec3(0.006, 0.004, 0.035), vec3(0.10, 0.004, 0.20), ss(0.0, 0.3, t)); c = mix(c, vec3(0.62, 0.07, 0.10), ss(0.25, 0.55, t)); c = mix(c, vec3(1.25, 0.45, 0.02), ss(0.5, 0.78, t)); return mix(c, vec3(1.9, 1.6, 0.8), ss(0.76, 1.0, t)); }`;
 
 export async function make({ facts, load, stage }) {
@@ -64,10 +63,14 @@ export async function make({ facts, load, stage }) {
 
   // --- the city ---------------------------------------------------------------------------------------
 
-  const skin = walls({
-    paint: PAINT[1960], facade: [3.0, 3.7, 0.46, 0.55], litShare: 0.17, roof: [0.15, 0.14, 0.125], uniforms: shared, head: HEAD, light: GLOW,
-    extra: "{ float lv = exp2(ceil(log2(max(max(w.x, w.y) * 1.6, 1.0)))); lit = mix(lit, lit * (hash1(floor(q / lv) + floor(vAux.z * 977.0)) > 0.8 ? 4.4 : 0.15), blur); } lit *= 1.0 - uHeat; hot_ = mix(0.40 + 0.24 * fract(vAux.z * 9.7) + 0.08 * ss(12.0, 0.0, vAux.y), 0.98, pane * 0.9);",
+  const { skin } = midtown1960(scene, plan, rnd, {
+    uniforms: shared, head: HEAD, light: GLOW,
+    wall: "lit *= 1.0 - uHeat; hot_ = mix(0.40 + 0.24 * fract(vAux.z * 9.7) + 0.08 * ss(12.0, 0.0, vAux.y), 0.98, pane * 0.9);",
     cap: "{ float s_ = uWinter * out_(vWorld) * ss(0.24, 0.40, n + 0.2 * vFlat.z - 0.08); c = mix(c, vec3(0.74, 0.77, 0.82), s_); hot_ = 0.34 + 0.22 * fract(vAux.z * 23.0); }",
+    tall: "lit *= 1.0 - uHeat; hot_ = mix(0.5, 0.98, pane * 0.9);",
+    plain: "lit *= 1.0 - uHeat; hot_ = lies ? 0.4 : 0.62;",
+    earth: `{ float s_ = uWinter * step(${R.toFixed(1)}, length(w)) * ss(0.20, 0.42, fbm(w * 0.06) + 0.18); c = mix(c, vec3(0.74, 0.77, 0.83) * (0.94 + 0.08 * vnoise(w * 0.25)), s_); } hot_ = 0.10 + 0.05 * vnoise(w * 0.01);`,
+    dock: "hot_ = 0.3;", hull: "hot_ = 0.45;", snow: "uWinter", white: "uWinter * step(1609.0, length(vWorld))",
   });
   const near = (o) => { const d = o.rings[0].map((p) => Math.hypot(...p)); return Math.min(...d) < R + 9 && Math.max(...d) > R - 9; };
   const all = buildings(plan);
@@ -75,62 +78,7 @@ export async function make({ facts, load, stage }) {
   scene.add(city(all.filter((o) => !near(o)), skin, { base: BASE, tile: 700 }));
   const removed = city(rim, skin, { base: BASE, tile: 1600 });
   scene.add(removed);
-  const four = new Builder();
-  towers(four, BASE);
-  const landmarks = four.mesh(stuff({ key: "towers", window: [2.9, 3.7, 1.3, 2.3], lit: 0.34, rough: 0.12, foot: BASE, uniforms: shared, head: HEAD, light: GLOW, color: "{ float lv = exp2(ceil(log2(max(px * 2.6, 1.0)))); lit = mix(lit, lit * (hash1(floor(q / lv) + N.xy * 7.0) > 0.7 ? 2.8 : 0.2), ss(1.0, 2.6, px)); } lit *= 1.0 - uHeat; hot_ = mix(0.5, 0.98, pane * 0.9);" }));
-  scene.add(landmarks);
 
-  // the rest of the city across the rivers, as plain blocks
-  const rings = plan.land.map((r) => r.map((q) => Array.from({ length: q.length / 2 }, (_, i) => [q[2 * i], q[2 * i + 1]])));
-  const inside = (x, y, p) => { let k = false; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if (p[i][1] > y !== p[j][1] > y && x < ((p[j][0] - p[i][0]) * (y - p[i][1])) / (p[j][1] - p[i][1]) + p[i][0]) k = !k; return k; };
-  const dry = (x, y) => rings.some(([o, ...h]) => inside(x, y, o) && !h.some((q) => inside(x, y, q)));
-  const blocks = [];
-  const west = [];
-  for (let i = 0; i < 26000 && blocks.length + west.length < 7600; i++) {
-    const [x, y] = [rnd(-7600, 5000), rnd(-9000, 4500)];
-    if ((x > -2330 && x < 2500 && y > -2430 && y < 2200) || !dry(x, y)) continue;
-    const [a, b] = [x * 0.8746 - y * 0.4848, x * 0.4848 + y * 0.8746];
-    if (a > -490 && a < 320 && b > 1385) continue; // the park
-    const isle = Math.abs(a - 60) < 1500 && y > 0;
-    const south = y < -4200 && Math.hypot(x + 2400, y + 5400) < 900;
-    (x < -3000 ? west : blocks).push([x, y, BASE, isle ? GRID : x < -3000 ? 0.35 : -0.6, rnd(26, 60), south ? rnd(40, 190) : isle ? rnd(18, 48) : rnd(8, 22)]);
-  }
-  const cube = new Builder();
-  cube.color = [1, 1, 1];
-  cube.box([0, 0, 0], [1, 0.62, 1]);
-  const far = stuff({ key: "far", window: [3.2, 3.7, 1.3, 2.0], lit: 0.3, rough: 0.2, uniforms: shared, head: HEAD, light: GLOW, snow: "uWinter", color: "{ float lv = exp2(ceil(log2(max(px * 2.6, 1.0)))); lit = mix(lit, lit * (hash1(floor(q / lv) + N.xy * 7.0) > 0.7 ? 2.8 : 0.2), ss(1.0, 2.6, px)); } lit *= 1.0 - uHeat; hot_ = lies ? 0.4 : 0.62;" });
-  for (const list of [blocks, west]) { const m = flock(cube.geometry(), far, list, () => shade(PAINT[1960][Math.floor(rnd() * 8)], rnd(0.7, 1))); m.castShadow = false; scene.add(m); }
-
-  // --- the ground ------------------------------------------------------------------------------------------
-
-  const paving = /* glsl */ `
-    vec2 g_ = vec2(w.x * 0.87462 - w.y * 0.48481, w.x * 0.48481 + w.y * 0.87462); float isle = ss(-2100.0, -2060.0, g_.x) * ss(2000.0, 1960.0, g_.x);
-    c = mix(vec3(0.235, 0.23, 0.22), vec3(0.20, 0.195, 0.185), vnoise(w * 0.07)) * (0.86 + 0.28 * vnoise(w * 1.1));
-    { float st = 1e3; if (g_.y > -60.0) { float k = max(floor((g_.y - 26.0) / 79.8 + 0.5), 0.0); st = abs(g_.y - 26.0 - 79.8 * k) - (k < 0.5 || abs(k - 15.0) < 0.5 ? 9.0 : 4.6); } else if (g_.y > -560.0) { float k = floor((g_.y + 64.0) / 78.6 + 0.5); st = abs(g_.y + 64.0 - 78.6 * k) - 4.6; } else { float k = floor((g_.y + 535.0) / 81.5 + 0.5); st = abs(g_.y + 535.0 - 81.5 * k) - (abs(k + 1.0) < 0.5 ? 9.0 : 4.6); }
-      float av = 1e3; ${AVENUES.map((a) => `av = min(av, abs(g_.x - ${a.toFixed(1)}));`).join(" ")} av -= 9.4;
-      float road = clamp(0.5 - min(st, av) / max(px, 0.05), 0.0, 1.0) * isle; c = mix(c, vec3(0.085, 0.085, 0.09) * (0.8 + 0.4 * vnoise(w * 0.6)), road);
-      float cross_ = step(st, 0.0) * step(av, 0.0); float dash = step(abs(av + 9.4), 0.14) * step(0.5, fract(g_.y / 12.0)) * (1.0 - cross_) + step(abs(abs(av + 9.4) - 3.3), 0.1) * step(0.5, fract(g_.y / 9.0)) * (1.0 - cross_); c = mix(c, vec3(0.5, 0.49, 0.44), dash * isle * ss(1.2, 0.2, px)); }
-    { vec2 fr_ = abs(w - vec2(85.0, -115.0)) - vec2(2400.0, 2300.0); float out2 = step(0.0, max(fr_.x, fr_.y)); vec2 q_ = (w.x < -3000.0 ? mat2(0.94, -0.34, 0.34, 0.94) : mat2(0.83, 0.56, -0.56, 0.83)) * w / vec2(17.0, 24.0); vec2 id_ = floor(q_), fq = fract(q_); float h_ = hash1(id_); vec2 lane = abs(fract(q_ / vec2(12.0, 3.0)) - 0.5) * vec2(12.0, 3.0); vec3 roof_ = mix(vec3(0.17, 0.12, 0.095), vec3(0.32, 0.27, 0.22), h_) * (0.8 + 0.3 * step(0.12, fq.x)); roof_ = mix(roof_, vec3(0.13, 0.13, 0.13), max(step(5.6, lane.x), step(1.36, lane.y))); roof_ = mix(roof_, vec3(0.10, 0.135, 0.06), ss(0.55, 0.62, fbm(w * 0.0009 + 7.0)) * 0.85); roof_ = mix(roof_, vec3(0.115, 0.145, 0.07) * (0.8 + 0.4 * fbm(w * 0.004)), ss(6000.0, 15000.0, length(w)) * 0.8); c = mix(c, mix(roof_, c, step(abs(g_.x - 60.0), 1500.0) * step(1400.0, w.y) * 0.6), out2); }
-    { float park = step(-478.0, g_.x) * step(g_.x, 310.0) * step(1392.0, g_.y) * step(g_.y, 5450.0); vec3 lawn = mix(vec3(0.085, 0.13, 0.04), vec3(0.17, 0.205, 0.075), fbm(w * 0.012)) * (0.84 + 0.32 * vnoise(w * 0.7) * ss(1.0, 0.1, px) + 0.16);
-      float walk = min(abs(g_.x + 90.0 - 70.0 * sin(g_.y * 0.009)), abs(g_.y - 1520.0 - 46.0 * sin(g_.x * 0.013))); walk = min(walk, abs(g_.x - 170.0 + 90.0 * sin(g_.y * 0.0064 + 1.0))); lawn = mix(vec3(0.42, 0.37, 0.29) * (0.9 + 0.2 * vnoise(w * 0.8)), lawn, ss(2.4, 2.8 + px, walk));
-      c = mix(c, lawn, park); }
-    { float s_ = uWinter * step(${R.toFixed(1)}, length(w)) * ss(0.20, 0.42, fbm(w * 0.06) + 0.18); c = mix(c, vec3(0.74, 0.77, 0.83) * (0.94 + 0.08 * vnoise(w * 0.25)), s_); }
-    hot_ = 0.10 + 0.05 * vnoise(w * 0.01);`;
-  const soil = (extra) => ground({ key: `midtown${extra ? 1 : 0}`, land: ["flags"], size: extra ? 26000 : 1, z: 2.3, uniforms: shared, head: HEAD, color: paving, hole: extra }).material;
-  const lit = (m) => { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was(s, r); s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>\n${GLOW}`); }; const k = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${k}heat`; return m; };
-  scene.add(shores(plan, lit(soil(null))));
-  const beyond = new T.Mesh(new T.CircleGeometry(26000, 96), lit(soil("(w.x > -7725.0 && w.x < 5108.0 && w.y > -10083.0 && w.y < 4575.0) || abs(w.x + 60.0 - (w.y - 2200.0) * 0.42) < 620.0")));
-  beyond.position.z = 2.3;
-  scene.add(beyond);
-
-  const quay = new Builder();
-  const slips = [...piers(quay, [-2010, -560], [-1770, 280], { every: 88, long: 230, seed: 4 }), ...piers(quay, [-1740, 340], [-1340, 1000], { every: 118, long: 310, wide: 34, seed: 5 }), ...piers(quay, [-2060, -2200], [-2000, -900], { every: 92, long: 220, seed: 6 })];
-  scene.add(quay.mesh(stuff({ key: "piers", rough: 0.25, uniforms: shared, head: HEAD, light: GLOW, snow: "uWinter * step(1609.0, length(vWorld))", color: "hot_ = 0.3;" })));
-  const liner = steamer({ long: 260, stacks: 2, decks: 4, hull: [0.045, 0.05, 0.06], stack: [0.45, 0.10, 0.05] });
-  const ship = flock(liner, stuff({ key: "ship", rough: 0.05, uniforms: shared, head: HEAD, light: GLOW, color: "hot_ = 0.45;" }), slips.filter((s, i) => (i < 9 ? i % 4 === 1 : i % 3 === 0)).slice(0, 7).map(([x, y, turn], i) => [x, y, 0.3, turn, i > 1 && i < 5 ? 1 : 0.62]));
-  const tug = steamer({ long: 34, stacks: 1, decks: 1, hull: [0.18, 0.06, 0.04] });
-  const tugs = traffic(tug, [[[-2700, -2600], [-2300, 0]], [[-2350, 500], [-2750, -1800]], [[-2150, 700], [-1500, 2200]], [[1250, -1500], [1900, -500]], [[2300, 200], [1500, -1200]], [[-3000, -1200], [-2620, 300]]].map(([p, q], i) => ({ from: [...p, 0.2], to: [...q, 0.2], speed: 4, phase: i * 0.23 + 0.1, size: i === 2 ? 2 : 1 })), { shade: null });
-  scene.add(ship, tugs);
 
   // cars and people, near the places the camera goes
   const CABS = [[0.62, 0.40, 0.04], [0.62, 0.40, 0.04], [0.05, 0.05, 0.055], [0.10, 0.16, 0.24], [0.40, 0.09, 0.06], [0.50, 0.48, 0.43], [0.13, 0.22, 0.18]];

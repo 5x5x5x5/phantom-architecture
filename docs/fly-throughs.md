@@ -126,3 +126,9 @@ The shore is drawn by hand from its shape in about 1960, before most of the fill
 The towers, their spacing and the cranes follow the published plan and axonometric. The rooms hung between them, their colours and the order in which the cranes move them are ours. Price left all of that open. Each move is worked out in advance so that nothing is carried through anything else.
 
 The rivers, streets, mills and gasholders come from the present map, less what has been built since. The sheds on the blank ground are made up. We have put the building beside the pumping station, between two of the channels, where it fits. The trench stands for the drainage works and isn't a record of them.
+
+## Walking City
+
+The hull, its shells, masts and legs are measured from Herron's elevation of 1964. That drawing has no scale, so the size is an estimate from its rows of windows. The way the legs come down follows what he said about it. The rooms behind the glass, the colours and the places where the cities stand are ours.
+
+Manhattan is the city of 1960 from the survey also used for the dome, and the desert is no particular desert.

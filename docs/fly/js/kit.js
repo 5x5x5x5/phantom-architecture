@@ -816,11 +816,12 @@ export function puffs(list, { color = "uCloudLit * 0.9 + uHorizon * 0.35", rise 
   g.setAttribute("dense", new T.InstancedBufferAttribute(new Float32Array(list.map((p) => p[4] ?? 1)), 1));
   g.instanceCount = list.length;
   const uShow = { value: strength };
+  const uAt = { value: new T.Vector3() }; // where the whole lot has been moved to
   const m = new T.Mesh(g, shader({
-    uniforms: { ...uniforms, uShow },
+    uniforms: { ...uniforms, uShow, uAt },
     transparent: true, depthWrite: false, side: T.DoubleSide,
-    vertexShader: /* glsl */ `attribute vec4 puff; attribute float dense; varying vec2 vUv; varying vec3 vWorld; varying float vSeed, vFade; uniform float uClock;
-      void main(){ vUv = position.xy * 2.0; vSeed = fract(puff.x * 0.137 + puff.y * 0.071 + puff.z * 0.19); vec3 p = puff.xyz; float size = puff.w; vFade = dense;
+    vertexShader: /* glsl */ `attribute vec4 puff; attribute float dense; varying vec2 vUv; varying vec3 vWorld; varying float vSeed, vFade; uniform float uClock; uniform vec3 uAt;
+      void main(){ vUv = position.xy * 2.0; vSeed = fract(puff.x * 0.137 + puff.y * 0.071 + puff.z * 0.19); vec3 p = puff.xyz + uAt; float size = puff.w; vFade = dense;
         ${rise ? `float k = fract(vSeed * 7.0 + uClock * ${num(speed)}); p.z += k * ${num(rise)}; p.xy += vec2(${drift.map(num)}) * k * k * ${num(rise)}; size *= 0.25 + 1.3 * k; vFade *= smoothstep(0.0, 0.08, k) * pow(1.0 - k, 1.4);` : ""}
         vec3 to = normalize(cameraPosition - p), side = normalize(cross(vec3(0.0, 0.0, 1.0), to)), up = cross(to, side);
         vWorld = p + (side * position.x + up * position.y * ${num(flat)}) * size; gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0); }`,
@@ -834,6 +835,7 @@ export function puffs(list, { color = "uCloudLit * 0.9 + uHorizon * 0.35", rise 
   m.frustumCulled = false;
   m.renderOrder = 5;
   m.userData.show = uShow;
+  m.userData.at = uAt.value;
   return m;
 }
 
