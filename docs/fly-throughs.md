@@ -132,3 +132,9 @@ The rivers, streets, mills and gasholders come from the present map, less what h
 The hull, its shells, masts and legs are measured from Herron's elevation of 1964. That drawing has no scale, so the size is an estimate from its rows of windows. The way the legs come down follows what he said about it. The rooms behind the glass, the colours and the places where the cities stand are ours.
 
 Manhattan is the city of 1960 from the survey also used for the dome, and the desert is no particular desert.
+
+## Plug-in City
+
+The tubes are Cook's: nine feet thick, at 45 degrees, meeting every 144 feet. The heights are scaled from his section of 1964, and the depth behind it is ours. The lives of the parts come from his table. The plaza, the arrangement of the shops and offices, the colours, the fields and the village are ours. So are the last two scenes, the heap behind the city and the line across the Channel, though the record does mention a version that crosses it.
+
+A crane on the roof of a tower that widens upwards can reach only the topmost homes once the tower is full. The flight shows it doing that. In the scene where a year takes a second the other homes are exchanged as well, and nothing in the drawings we have seen explains how. The Nakagin tower is a simplified model with the right number of rooms.

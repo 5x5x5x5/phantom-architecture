@@ -567,7 +567,7 @@ def plug_in(rec: Record) -> Model:
                 m.line(lift(ngon(c, 12.1, 20), zz, close=True), "x")
     _crane(m, (-9.8 * g, -0.6 * g, 0.94 * h), 8, 74, 10)
     # stepped housing laid against the frame at 45°
-    for x, s, rows in ((-3.0, 1, 9), (2.4, 1, 8), (0.6, -1, 7)):
+    for x, s, rows in ((-3.0, 1, 9), (2.4, 1, 8), (0.6, -1, 5)):
         for q in range(rows):
             z = 14 + q * 15
             m.box((x * g + s * q * 15, -g * 0.5), 26, g * 0.82, z, z + 11)
@@ -576,8 +576,8 @@ def plug_in(rec: Record) -> Model:
                 for e in (-13, 13):
                     m.line([(x * g + s * q * 15 + e, yy, z), (x * g + s * q * 15 + e, yy, z + 11)], "x")
     # a plaza hung in the frame
-    lens = [(0.5, 60), (26, 66), (44, 78), (46, 82), (0.5, 82)]
-    m.revolve(lens, (4.6 * g, -g * 0.5), 32, tone=1)
+    lens = [(0.5, 100), (26, 106), (44, 118), (46, 122), (0.5, 122)]
+    m.revolve(lens, (1.3 * g, -g * 0.5), 32, tone=1)
     for x in (-6.5, 6.5):  # the routes, with a crane over each
         for dx in (-0.5, 0.5):
             for y in (-1.25, -0.25):
