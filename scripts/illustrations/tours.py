@@ -31,6 +31,16 @@ def _sforzinda(rec) -> dict:
     }
 
 
+def _ideal(rec) -> dict:
+    cut = visions._section(rec)
+    ring = lambda pts: [[round(v, 2) for v in p] for p in pts]  # noqa: E731
+    return {
+        "house": visions.HOUSE,
+        "canal": visions.CANAL,
+        "section": [[name, ring(outline), [ring(h) for h in holes]] for name, outline, holes in cut],
+    }
+
+
 def _tatlin(rec) -> dict:
     return {
         "lean": revolution.LEAN,
@@ -67,6 +77,7 @@ def _mile(rec) -> dict:
 SHAPES = {
     "babel": _babel,
     "sforzinda": _sforzinda,
+    "ideal-city": _ideal,
     "newton-cenotaph": _newton,
     "tatlin": _tatlin,
     "mile-high": _mile,

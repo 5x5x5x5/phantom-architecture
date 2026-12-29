@@ -271,6 +271,7 @@ const MOVE_HEAD = /* glsl */ `attribute vec4 place, go; attribute vec3 pace, tin
 /** Moving things, all of them in one draw. Each is { from, to, speed, phase, size,
  *  tint, turn, back }: it goes from one place to the other and starts again, or
  *  comes back the same way. `shade` is the height of a level floor for their shadows. */
+const SLICE = { value: new T.Vector4(0, 0, 0, 1) };
 export function traffic(geometry, list, { shade = null, bob = 0, gloss = 0, glow = "", lit = null } = {}) {
   const n = list.length;
   const g = new T.InstancedBufferGeometry();
@@ -309,10 +310,10 @@ export function traffic(geometry, list, { shade = null, bob = 0, gloss = 0, glow
   if (shade !== null) {
     // each thing pressed flat along the sunlight; nothing is darkened twice
     const s = new T.Mesh(g, shader({
-      uniforms: { uShow },
+      uniforms: { uShow, uSlice: SLICE },
       transparent: true, depthWrite: true, depthFunc: T.LessDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
-      vertexShader: `${MOVE_HEAD} uniform vec3 uSun; varying vec3 vWorld; void main(){ step_(); vec3 p = stand.xyz + turn_(position) * gait; float z = max(uSun.z, 0.07); p.xy -= uSun.xy / z * (p.z - stand.z); p.z = stand.z + 0.02; vWorld = p; vTint = tint; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
-      fragmentShader: `varying vec3 vWorld; void main(){ float far_ = length(vWorld - cameraPosition); gl_FragColor = vec4(uZenith * 0.12, 0.55 * ss(-0.01, 0.05, uSun.z) * ss(2200.0, 500.0, far_)); }`,
+      vertexShader: `${MOVE_HEAD} uniform vec3 uSun; uniform vec4 uSlice; varying vec3 vWorld; varying float vKeep; void main(){ step_(); vec3 p = stand.xyz + turn_(position) * gait; float z = max(uSun.z, 0.07); p.xy -= uSun.xy / z * (p.z - stand.z); p.z = stand.z + 0.02; vWorld = p; vTint = tint; vKeep = dot(vec4(p, 1.0), uSlice); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `varying vec3 vWorld; varying float vKeep; void main(){ if (vKeep < 0.0) discard; float far_ = length(vWorld - cameraPosition); gl_FragColor = vec4(uZenith * 0.12, 0.55 * ss(-0.01, 0.05, uSun.z) * ss(2200.0, 500.0, far_)); }`,
     }));
     s.frustumCulled = false;
     s.renderOrder = 1;
@@ -325,18 +326,25 @@ export function traffic(geometry, list, { shade = null, bob = 0, gloss = 0, glow
 /** Someone. `era` is robe, hat (long coats and hats) or plain. White is their own colour. */
 export function person(era = "plain") {
   const b = new Builder();
-  b.color = [1, 1, 1];
-  if (era === "robe") b.lathe([[0.3, 0], [0.26, 0.5], [0.19, 1.0], [0.24, 1.3], [0.08, 1.45]], [0, 0, 0], 6);
-  else {
-    b.lathe([[0.24, era === "hat" ? 0.45 : 0.82], [0.21, 1.0], [0.25, 1.36], [0.09, 1.47]], [0, 0, 0], 6);
-    b.color = [0.075, 0.075, 0.085];
-    for (const y of [-0.1, 0.1]) b.lathe([[0.075, 0], [0.1, 0.86]], [0, y, 0], 4);
+  const cloth = [1, 1, 1];
+  const [skin, hair, dark] = [[0.55, 0.38, 0.28], [0.09, 0.065, 0.045], [0.075, 0.075, 0.085]];
+  b.color = cloth;
+  const long = era === "robe";
+  b.lathe([[long ? 0.31 : 0.2, long ? 0.02 : era === "hat" ? 0.5 : 0.82], ...(long ? [[0.25, 0.55]] : []), [0.17, 1.02], [0.21, 1.33], [0.16, 1.43], [0.06, 1.48]], [0, 0, 0], 8);
+  for (const e of [-1, 1]) {
+    b.color = cloth;
+    b.tube([[0, e * 0.2, 1.38], [0.02, e * 0.27, 1.1], [0.1, e * 0.24, 0.86]], (k) => 0.07 - 0.02 * k, 5);
+    b.color = skin;
+    b.lathe([[0, -0.06], [0.045, 0], [0, 0.06]], [0.11, e * 0.24, 0.82], 4);
+    if (long) continue;
+    b.color = dark;
+    b.lathe([[0.07, 0], [0.1, 0.86]], [0, e * 0.1, 0], 5);
   }
-  b.color = [0.55, 0.38, 0.28];
-  b.lathe([[0, -0.15], [0.12, 0.0], [0, 0.15]], [0.02, 0, 1.6], 6);
-  b.color = [0.09, 0.075, 0.065];
-  if (era === "hat") b.lathe([[0.21, 0], [0.12, 0.02], [0.11, 0.15], [0, 0.16]], [0, 0, 1.69], 6);
-  else b.lathe([[0.125, -0.07], [0.1, 0.09], [0, 0.13]], [-0.02, 0, 1.65], 5);
+  b.color = skin;
+  b.lathe([[0.055, -0.2], [0.06, -0.1], [0.095, -0.04], [0.1, 0.03], [0.07, 0.1], [0, 0.13]], [0.02, 0, 1.6], 7);
+  b.color = era === "hat" ? dark : hair;
+  if (era === "hat") b.lathe([[0.2, 0], [0.12, 0.02], [0.11, 0.14], [0, 0.15]], [0, 0, 1.68], 8);
+  else b.lathe([[0.1, -0.08], [0.12, 0.01], [0.09, 0.1], [0, 0.14]], [-0.02, 0, 1.63], 7);
   return b.geometry();
 }
 
@@ -428,6 +436,59 @@ export function boat({ long = 12, sail = true, hull = [0.16, 0.10, 0.065], cloth
     b.tri(...[...jib].reverse());
   }
   return b.geometry();
+}
+
+/** A horse, facing east, on ground at z; white is its coat. */
+export function horse(b, [x, y, z] = [0, 0, 0], coat = [1, 1, 1]) {
+  b.color = coat;
+  const egg = (c, r) => {
+    const [n, m] = [5, 8];
+    const p = (i, j) => { const [a, t] = [-Math.PI / 2 + (Math.PI * i) / n, (TAU * j) / m]; return [Math.cos(a) * Math.cos(t), Math.cos(a) * Math.sin(t), Math.sin(a)]; };
+    for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+      const q = [p(i, j), p(i, j + 1), p(i + 1, j + 1), p(i + 1, j)];
+      b.quad(...q.map((v) => [x + c[0] + v[0] * r[0], y + c[1] + v[1] * r[1], z + c[2] + v[2] * r[2]]), null, q.map((v) => unit([v[0] / r[0], v[1] / r[1], v[2] / r[2]])));
+    }
+  };
+  egg([0, 0, 1.15], [0.78, 0.3, 0.34]);
+  egg([-0.5, 0, 1.18], [0.4, 0.31, 0.38]);
+  egg([1.28, 0, 1.78], [0.34, 0.11, 0.15]);
+  b.tube([[x + 0.55, y, z + 1.25], [x + 0.85, y, z + 1.6], [x + 1.12, y, z + 1.88]], (k) => 0.22 - 0.1 * k, 7);
+  for (const [u, v, k] of [[0.55, 0.16, 0.12], [0.5, -0.16, -0.1], [-0.6, 0.17, -0.14], [-0.66, -0.17, 0.1]]) b.tube([[x + u, y + v, z + 1.0], [x + u + k * 0.4, y + v, z + 0.52], [x + u + k, y + v, z]], (h) => 0.1 - 0.045 * h, 5);
+  b.color = [0.06, 0.05, 0.045];
+  b.tube([[x - 0.85, y, z + 1.3], [x - 1.05, y, z + 0.95], [x - 1.02, y, z + 0.55]], 0.06, 4);
+  b.tube([[x + 0.62, y, z + 1.52], [x + 0.98, y, z + 1.94]], 0.06, 4);
+}
+
+/** A two-wheeled cart and its horse, facing east. White is the load. */
+export function cart({ load = true } = {}) {
+  const b = new Builder();
+  horse(b, [1.9, 0, 0], [0.2, 0.125, 0.08]);
+  b.color = [0.25, 0.165, 0.1];
+  b.box([-1.0, 0, 0.8], [2.5, 1.35, 0.14]);
+  for (const e of [-1, 1]) {
+    b.box([-1.0, e * 0.66, 0.94], [2.5, 0.07, 0.42]);
+    b.beam([0.2, e * 0.45, 0.88], [2.5, e * 0.4, 1.1], 0.08, 0.08);
+    const rim = Array.from({ length: 12 }, (_, i) => [-1.1 + 0.66 * Math.cos((TAU * i) / 12), e * 0.82, 0.68 + 0.66 * Math.sin((TAU * i) / 12)]);
+    b.tube(rim, 0.055, 4, true);
+    for (let i = 0; i < 3; i++) b.beam(rim[i * 2], rim[i * 2 + 6], 0.06, 0.06);
+  }
+  if (load) {
+    b.color = [1, 1, 1];
+    b.lathe([[0.62, 0], [0.7, 0.3], [0.5, 0.7], [0, 0.85]], [-1.3, 0, 0.95], 8);
+    b.lathe([[0.5, 0], [0.55, 0.25], [0.35, 0.5], [0, 0.6]], [-0.4, 0.05, 0.95], 7);
+  }
+  return b.geometry();
+}
+
+/** Cut a scene open: nothing is drawn on the far side of the plane. Set plane.constant to move the cut. */
+export function slice(stage, scene, plane, keep = () => false) {
+  stage.renderer.localClippingEnabled = true;
+  scene.onBeforeRender = () => SLICE.value.set(plane.normal.x, plane.normal.y, plane.normal.z, plane.constant);
+  scene.traverse((o) => {
+    if (!o.isMesh || !o.material.isMeshLambertMaterial || keep(o)) return;
+    o.material.clippingPlanes = [plane];
+    o.material.clipShadows = true;
+  });
 }
 
 /** Words on a sprite, `tall` metres high for each line. */
@@ -697,4 +758,4 @@ export const group = (...items) => {
   return g;
 };
 
-export { T, air, ramp, smooth, sunAt };
+export { T, air, ramp, shader, smooth, sunAt };

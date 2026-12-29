@@ -356,8 +356,40 @@ def _along(m: Model, outline: list[P2], holes: list[list[P2]], y0: float, y1: fl
 def _vault(c: float, wide: float, z0: float, high: float, k: int = 10) -> list[P2]:
     """A barrel-vaulted passage in cross-section."""
     r = wide / 2
-    top = [(c + r * math.cos(math.pi * i / k), z0 + high - r + r * math.sin(math.pi * i / k)) for i in range(k + 1)]
-    return [(c - r, z0), (c + r, z0), *top]
+    rise = min(r, high)  # a wide, low vault is flattened
+    top = [(c + r * math.cos(math.pi * i / k), z0 + high - rise + rise * math.sin(math.pi * i / k)) for i in range(k + 1)]
+    return top if rise == high else [(c - r, z0), (c + r, z0), *top]
+
+
+HOUSE = 13.0  # from front to back, behind the arcade
+CANAL = (13.0, -3.6)  # width, and the level of its bed
+
+
+def _section(rec: Record) -> list[tuple[str, list[P2], list[list[P2]]]]:
+    """The street in cross-section: name, outline and voids, as (x, z)."""
+    wide, drop = rec.size["street"], rec.size["drop"]
+    tall = wide  # a street is as wide as its houses are high
+    e0 = wide / 2 + drop  # house front, the arcade being as deep as it is raised
+    e1 = e0 + HOUSE
+    bank, bed = CANAL
+    deep = -6.0
+    # ground, with the drain below everything and the canal on the right
+    ground = [(-e1 - wide - 5, deep), (e1 + bank + 3, deep), (e1 + bank + 3, 0), (e1 + bank, 0), (e1 + bank, bed), (e1, bed), (e1, 0),
+              (-e1 - wide - 5, 0)]  # fmt: skip
+    # the raised street on its vaults, sloping to the slots along the middle
+    deck = [(-e1, 0), (e1, 0), (e1, drop), (wide / 2, drop), (0, drop - 0.3), (-wide / 2, drop), (-e1, drop)]
+    out = [
+        ("ground", ground, [_vault(0, 2.6, -4.4, 3.2), _vault(e0 + HOUSE / 2 - 1, 7.0, -3.6, 3.3)]),
+        ("deck", deck, [_vault(-4.6, 6.2, 0.02, 3.0), _vault(4.6, 6.2, 0.02, 3.0), _vault(-e0 - 4.6, 6.4, 0.02, 3.0), _vault(e0 + 6.4, 9.0, 0.02, 3.0)]),
+    ]  # fmt: skip
+    for s in (-1, 1):
+        z, front = drop + tall, wide / 2
+        shell = [(e0, drop), (e1, drop), (e1, z), (front, z), (front, drop + 4.6), (e0, drop + 4.6)]
+        rooms = [(e0, drop + 0.05, drop + 4.2), (front, drop + 4.9, drop + 8.2), (front, drop + 8.6, drop + 11.6)]
+        voids = [[(x0 + 0.7, a), (e1 - 0.7, a), (e1 - 0.7, b), (x0 + 0.7, b)] for x0, a, b in rooms]
+        flip = lambda ring: ccw([(s * x, w) for x, w in ring])  # noqa: B023, E731
+        out.append(("house", flip(shell), [flip(v) for v in voids]))
+    return out
 
 
 @model("ideal-city")
@@ -365,32 +397,17 @@ def ideal(rec: Record) -> Model:
     """Upper street over vaults, houses either side, carts and water outside."""
     m = Model()
     wide, drop = rec.size["street"], rec.size["drop"]
-    arcade, house, tall = drop, 13.0, rec.size["street"]  # a street is as wide as its houses are high
+    tall = wide
     back, near = 46.0, -4.0
-    e0 = wide / 2 + arcade  # house front
-    e1 = e0 + house
-    # ground, with the drain below everything and the canal on the right
-    deep = -6.0
-    ground = [(-e1 - wide - 5, deep), (e1 + 16, deep), (e1 + 16, 0), (e1 + 13, 0), (e1 + 13, -3.6), (e1, -3.6), (e1, 0),
-              (-e1 - wide - 5, 0)]  # fmt: skip
-    _along(m, ground, [_vault(0, 2.6, -4.4, 3.2), _vault(e0 + house / 2 - 1, 7.0, -3.6, 3.3)], near, back)
-    # the raised street on its vaults, sloping to the slots along the middle
-    deck = [(-e1, 0), (e1, 0), (e1, drop), (wide / 2, drop), (0, drop - 0.3), (-wide / 2, drop), (-e1, drop)]
-    holes = [_vault(-4.6, 6.2, 0.02, 3.0), _vault(4.6, 6.2, 0.02, 3.0),
-             _vault(-e0 - 4.6, 6.4, 0.02, 3.0), _vault(e0 + 6.4, 9.0, 0.02, 3.0)]  # fmt: skip
-    _along(m, deck, holes, near, back)
+    e0 = wide / 2 + drop
+    e1 = e0 + HOUSE
+    for _, outline, voids in _section(rec):
+        _along(m, outline, voids, near, back)
     for i in range(-3, 46):
         m.line([(-0.12, i, drop - 0.28), (0.12, i, drop - 0.28), (0.12, i + 0.6, drop - 0.28), (-0.12, i + 0.6, drop - 0.28), (-0.12, i, drop - 0.28)], "x")
     for s in (-1, 1):
         z = drop + tall
-        x0, x1 = s * e0, s * e1
-        front = s * wide / 2
-        shell = [(x0, drop), (x1, drop), (x1, z), (front, z), (front, drop + 4.6), (x0, drop + 4.6)]
-        rooms = [[(s * u, w) for u, w in ((e0 + 0.7, a), (e1 - 0.7, a), (e1 - 0.7, b), (e0 + 0.7, b))]
-                 for a, b in ((drop + 0.05, drop + 4.2),)]  # fmt: skip
-        up = [[(s * u, w) for u, w in ((wide / 2 + 0.7, a), (e1 - 0.7, a), (e1 - 0.7, b), (wide / 2 + 0.7, b))]
-              for a, b in ((drop + 4.9, drop + 8.2), (drop + 8.6, drop + 11.6))]  # fmt: skip
-        _along(m, shell, [ccw(q) for q in rooms + up], near, back)
+        x1, front = s * e1, s * wide / 2
         refs.ridge(m, ((front + x1) / 2, (near + back) / 2), abs(x1 - front) + 1, back - near, z, z + 4.2, "y", z0=z)
         # columns and round arches under the overhang
         step = 4.6

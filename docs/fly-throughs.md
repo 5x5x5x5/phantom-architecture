@@ -23,6 +23,12 @@ The star, the moat, the sixteen streets, the squares halfway along them and the 
 
 He names the kinds of building that belong in each place and seldom describes them. The houses, the arcades and the cathedral are ours, and so is the valley. The city is shown rising in ten seconds. In the book it takes rather longer, and he counts the labourers.
 
+## Leonardo's Ideal City
+
+The two street levels, their width, the rule for the height of the houses, the slots, the round stairs and their spacing are in the notes. So are the canals that reach the cellars and the drain. The sheets do not say how they go together. The section in the flight is the one in this catalog's drawing.
+
+The rows of houses, their windows and their colours are ours. So is the length of the streets. Leonardo names no place, and the plain and the river here are nowhere in particular.
+
 ## Newton's cenotaph
 
 The sphere, its terraces, the tunnel, the stair and the tomb follow Boullée's plan and sections, and the size comes from the figures he drew beside them. He put it nowhere in particular, so it stands on a plain.
