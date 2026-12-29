@@ -11,6 +11,7 @@ const FLIGHTS = {
   "ideal-city": { file: "./ideal.js", need: [], minutes: "1½ min" },
   "newton-cenotaph": { file: "./newton.js", need: ["stars.json"], minutes: "2 min" },
   chaux: { file: "./chaux.js", need: [], minutes: "1½ min" },
+  "soane-royal-palace": { file: "./soane.js", need: [], minutes: "1½ min" },
   tatlin: { file: "./tatlin.js", need: ["petrograd.json"], minutes: "2 min" },
   "mile-high": { file: "./mile.js", need: ["chicago.json"], minutes: "2½ min" },
 };

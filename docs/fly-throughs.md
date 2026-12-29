@@ -41,6 +41,12 @@ The southern half is the saltworks that stands at Arc-et-Senans. Its plan and it
 
 The other half and the town follow the bird's-eye plate, simplified. The plate shows the houses, the church and the law court too small to copy, so we have designed them after others in the book. The surveyors' house is after its own plate. Ledoux does not say where on the river it stands.
 
+## Soane's Royal Palace
+
+The outside follows the one bird's-eye view that Soane published. He gives no dimensions, so the size is this catalog's guess, and the storey heights with it.
+
+There is no drawing of the inside. For the rotunda we have Soane's word that the dome was "similar to that of the Pantheon", and have drawn the Pantheon. For the second dome we have his sentence about hidden light and a machine for the planets. The machine is ours, after the orreries of the time. So are the great houses along the park.
+
 ## Tatlin's tower
 
 The two spirals, the leaning mast and the four rooms are measured from the elevations Punin published in 1920. The rooms turn at the rates he gives for three of them; the hourly rate of the fourth is what is usually said. Tatlin's drawings fix no site. The tower is generally supposed to have been meant for the Neva, and it stands across the river here on that supposition.

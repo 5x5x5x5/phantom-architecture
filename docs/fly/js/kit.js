@@ -699,6 +699,17 @@ export function mass(b, [x, y], [dx, dy], z0, z1, turn = 0, { front = [], right 
   }
 }
 
+/** A column, its foot at the given place. */
+export function column(b, at, h, r, { order = "corinthian", sides = 14 } = {}) {
+  const cap = order === "corinthian" ? r * 2.3 : r;
+  const shaft = [[r, r * 0.6], [r, h * 0.33], [r * 0.85, h - cap]];
+  if (order === "doric") return b.lathe([[r, 0], ...shaft.slice(1), [r * 0.88, h - cap * 0.8], [r * 1.3, h - cap * 0.42], [r * 1.3, h]], at, sides);
+  b.lathe([[r * 1.35, 0], [r * 1.4, r * 0.2], [r * 1.15, r * 0.42], [r * 1.2, r * 0.55], ...shaft, [r * 0.98, h - cap * 0.94], [r * 0.92, h - cap * 0.6], [r * 1.12, h - cap * 0.56], [r * 1.0, h - cap * 0.3], [r * 1.45, h - cap * 0.1], [r * 1.45, h]], at, sides);
+}
+
+/** Geometry turned about the vertical, baked, so that the stone keeps its courses. */
+export const turned = (b, angle) => b.geometry().rotateZ(angle);
+
 /** A pitched roof on an oblong, its ridge along the longer side (or `along` 0/1). `inset` hips
  *  the ends; 0 leaves gables, filled in `wall`. */
 export function pitched(b, [x, y, z], [dx, dy], rise, turn = 0, { inset = null, over = 0.6, tone, gable = null, along = dx >= dy ? 0 : 1, thick = 0.25, trim = 0 } = {}) {
