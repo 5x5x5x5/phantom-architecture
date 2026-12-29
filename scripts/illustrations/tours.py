@@ -12,7 +12,7 @@ from pathlib import Path
 
 from records import ROOT, load
 
-from . import revolution
+from . import enlightenment, revolution
 
 FILE = ROOT / "docs" / "fly" / "data" / "facts.json"
 
@@ -29,7 +29,16 @@ def _tatlin(rec) -> dict:
     }
 
 
-SHAPES = {"tatlin": _tatlin}
+def _newton(rec) -> dict:
+    return {
+        "globe": enlightenment.GLOBE,
+        "way": enlightenment.WAY,
+        "steps": enlightenment.STEPS,
+        "beasts": enlightenment.BEASTS,
+    }
+
+
+SHAPES = {"tatlin": _tatlin, "newton-cenotaph": _newton}
 
 
 def facts() -> dict:

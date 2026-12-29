@@ -6,6 +6,7 @@ import { Stage, smooth } from "./stage.js";
 
 const FLIGHTS = {
   tatlin: { file: "./tatlin.js", need: ["petrograd.json"], minutes: "2 min" },
+  "newton-cenotaph": { file: "./newton.js", need: ["stars.json"], minutes: "2 min" },
 };
 const ORDER = Object.keys(FLIGHTS);
 const $ = (id) => document.getElementById(id);

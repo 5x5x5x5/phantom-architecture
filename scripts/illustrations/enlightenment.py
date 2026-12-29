@@ -17,7 +17,23 @@ from .view import Ortho
 
 # --- Boullée ----------------------------------------------------------------
 # Every proportion is a fraction of the outer diameter, measured from the
-# elevation and the two sections in the Bibliothèque nationale.
+# elevation, the plan and the two sections in the Bibliothèque nationale.
+GLOBE = {
+    "outer": 0.5,
+    "inner": 0.45,
+    "drums": [[0.79, 0.305], [0.555, 0.425]],  # radius and top of each
+    "terrace": 1.035,
+    "bowl": [0.285, 0.215],  # half the opening at the foot, and what the cornice adds
+    "gallery": [0.60, 0.02, 0.146],  # inner radius, floor, and the vault's own radius
+    "mouth": -0.285,
+    "arch": [0.10, 0.055],
+    "armillary": [0.115, 22.0],  # radius, and the tilt of its band in degrees
+}
+# The way in, in metres: half the width of the passage and its height, where the
+# stair starts and ends, and the level of the floor by the tomb.
+WAY = {"half": 2.1, "high": 4.0, "stair": [-21.0, -6.0], "floor": 8.64, "platform": [9.0, 9.0]}
+STEPS = {"half": 20.0, "foot": -5.0, "run": 14.0}  # at the terrace's front edge
+BEASTS = {"x": [28.0, 46.0], "y": -99.0, "plinth": 3.0}
 
 
 def _swept(m: Model, prof: list[P2], gap: Callable[[float, float], float], n: int = 72, **kw) -> None:
@@ -61,16 +77,16 @@ def _globe(r: float, zc: float, z0: float, z1: float, k: int) -> list[P2]:
 def newton(rec: Record) -> Model:
     m = Model()
     d = rec.assumed["diameter"]
-    ro, ri, zc = d / 2, 0.45 * d, d / 2
-    top1, top2 = 0.305 * d, 0.425 * d  # tops of the two drums
-    r1, r2, r0 = 0.79 * d, 0.555 * d, 1.035 * d
+    ro, ri, zc = GLOBE["outer"] * d, GLOBE["inner"] * d, d / 2
+    (r1, top1), (r2, top2) = [[k * d for k in drum] for drum in GLOBE["drums"]]
+    r0 = GLOBE["terrace"] * d
 
     def none(r: float, z: float) -> float:
         return 0.0
 
     def bowl(r: float, z: float) -> float:
         """The front of the lower drum, scooped out to show the sphere."""
-        half = d * (0.285 + 0.215 * math.sin(math.pi / 2 * min(z / top1, 1)))
+        half = d * (GLOBE["bowl"][0] + GLOBE["bowl"][1] * math.sin(math.pi / 2 * min(z / top1, 1)))
         return math.asin(min(half / max(r, half), 1)) if r > half else math.asin(min(half / r1, 1))
 
     foot = 30.0
@@ -86,9 +102,12 @@ def newton(rec: Record) -> Model:
     hug2 = [(r + 0.2, z) for r, z in _globe(ro, zc, top1, top2, 6)]
     m.lathe([(hug2[0][0], top1), (r2, top1), (r2, top2), *hug2[1:][::-1]], n=96)
     m.lathe([(r2 - 1, top2 - 2.4), (r2 + 1.4, top2 - 2.4), (r2 + 1.4, top2), (r2 - 1, top2)], n=96, style="f")
-    m.revolve([(r0, -6), (r0, -3), (r0 - 3, -3), (r0 - 3, 0)], n=96, style="e")
+    foot0 = STEPS["foot"]
+    m.revolve([(r0, foot0), (r0, 0)], n=96, style="e")
     # the way in: a low passage, a stair, and a platform at the lowest point
-    w = 9.0
+    w, high = WAY["half"], WAY["high"]
+    (y0, y1), up = WAY["stair"], WAY["floor"]
+    head = -14.0  # where the stair comes out through the floor of the sphere
 
     def lay(outline: list[P2], x0: float = -w, x1: float = w) -> None:
         """Extrude a (y, z) section across the axis."""
@@ -99,29 +118,39 @@ def newton(rec: Record) -> Model:
     def bed(y: float) -> float:
         return zc - math.sqrt(ri**2 - y * y)
 
-    mouth = -0.285 * d
-    lay([(mouth, 5.2), (-15, 5.2), (-9, 12.2 - 3.9), (-9, bed(9)), *[(y, bed(y)) for y in (-15, -21, -27, -foot)], (-foot, 8.5), (mouth, 8.5)])
-    steps: list[P2] = [(-15.0, 0.0)]
-    for i in range(12):
-        steps += [(-15 + i * 0.75, (i + 1) * 0.72), (-15 + (i + 1) * 0.75, (i + 1) * 0.72)]
-    lay([(mouth, -2.5), (foot, -2.5), (foot, bed(foot)), *[(y, bed(y)) for y in (24, 18, 12)], (8, 8.64), *steps[::-1], (mouth, 0)])
-    under = [(r, zc - math.sqrt(ro**2 - r * r)) for r in (w + 0.5, 12, 18, 24, foot)]
-    upper = [(r, bed(r)) for r in (foot, 24, 18, 12, w + 0.5)]
+    mouth = GLOBE["mouth"] * d
+    lay([(mouth, high), (y0, high), (head, bed(head) - 0.7), (head, bed(head)), *[(y, bed(y)) for y in (-18, -22, -26, -foot)], (-foot, 8.5), (mouth, 8.5)])
+    steps: list[P2] = [(y0, 0.0)]
+    count = 24
+    for i in range(count):
+        z = up * (i + 1) / count
+        steps += [(y0 + (y1 - y0) * i / count, z), (y0 + (y1 - y0) * (i + 1) / count, z)]
+    lay([(mouth, -2.5), (foot, -2.5), (foot, bed(foot)), *[(y, bed(y)) for y in (24, 18, 12)], (9, up), *steps[::-1], (mouth, 0)])
+    under = [(r, zc - math.sqrt(ro**2 - r * r)) for r in (w + 0.5, 7, 12, 18, 24, foot)]
+    upper = [(r, bed(r)) for r in (foot, 24, 18, 12, 7, w + 0.5)]
     _swept(m, [*under, *upper], lambda r, z: math.asin(min(w / r, 1.0)), n=48)
-    for s in (-1, 1):  # the walls of the passage, out to its mouth
-        m.box((s * (w + 0.75), (mouth - foot) / 2), 1.5, -mouth - foot + 6, 0, 5.2)
-    m.box((0, 2.4), 4.6, 2.4, 8.64, 9.6)  # the tomb, on its step
+    for s in (-1, 1):  # the walls of the passage, out to its mouth, and the platform
+        m.box((s * (w + 0.75), (mouth - foot) / 2), 1.5, -mouth - foot + 6, 0, high)
+        side = WAY["platform"][0] / 2 - w
+        m.box((s * (w + side / 2), 1.5), side, 15, 7.4, up, style="f")
+    m.box((0, 2.4), 4.6, 2.4, up, 9.6)  # the tomb, on its step
     m.box((0, 2.4), 3.8, 1.6, 9.6, 11.4)
-    # the tunnel mouth and the stair to it
+    # the tunnel mouth
     m.box((0, mouth - 1.0), 30, 2.0, 0, 11)
-    door = refs.arch((0, mouth - 2.1, 0), (1, 0, 0), 15, 8.2, 12)
+    wide, tall = [k * d for k in GLOBE["arch"]]
+    door = refs.arch((0, mouth - 2.1, 0), (1, 0, 0), wide, tall, 12)
     m.face(door, open=True, tone=3)
-    for i in range(3):
-        m.box((0, mouth - 8 - 2 * (2 - i)), 0.27 * d, 12 + 4 * (2 - i) - 8, 0, 0.7 * (i + 1), style="f")
-    for x in (-26, -14.5, 14.5, 26):
-        m.box((x, mouth - 7), 3.4, 7, 0, 2.6, style="f")
-        m.box((x, mouth - 7), 2.0, 5.4, 2.6, 4.6, style="f")
-        m.box((x, mouth - 9.2), 1.7, 1.6, 4.6, 6.6, style="f")
+    # broad steps up to the terrace, and crouching beasts either side of the bowl
+    many = 10
+    for i in range(many):
+        front = -math.sqrt(r0**2 - STEPS["half"] ** 2) - STEPS["run"] * (many - i) / many
+        m.box((0, (front - 148) / 2), 2 * STEPS["half"], -front - 148, foot0, foot0 * (1 - (i + 1) / many), style="f")
+    for s in (-1, 1):
+        (xa, xb), y, top = BEASTS["x"], BEASTS["y"], BEASTS["plinth"]
+        m.box((s * (xa + xb) / 2, y), xb - xa + 5, 8, 0, top, style="f")
+        for x in (xa, xb):
+            m.box((s * x, y + 0.4), 2.0, 5.4, top, top + 2, style="f")
+            m.box((s * x, y - 1.8), 1.7, 1.6, top + 2, top + 4, style="f")
     # two flights up to the altar on the upper drum
     for s in (-1, 1):
         for i in range(9):
@@ -130,7 +159,7 @@ def newton(rec: Record) -> Model:
             m.box(c, 2.6, 7, top1, top1 + (top2 - top1) * (i + 1) / 9, math.degrees(a) + 90, style="f")
     m.box((0, -r2 + 2.0), 5, 4, top2, top2 + 4.4, style="f")
     # clipped cypresses, in rings
-    for r, z, rows, front in ((r2, top2, 2, 0), (r1, top1, 4, 24), (r0 - 4, 0, 4, 26)):
+    for r, z, rows, front in ((r2, top2, 2, 0), (r1, top1, 4, 24), (r0 - 2, 0, 4, 26)):
         for q in range(rows):
             rr = r - 3.4 - 5.4 * q
             many = round(TAU * rr / 6.4)
@@ -171,12 +200,12 @@ def newton_sheets(rec: Record, m: Model) -> list[Sheet]:
     c = Sheet(rec, "Section by day, looking west", "Points of light are holes in the vault", slug=f"{rec.slug}-section")
     half = m.cut((0, 0, 0), (1, 0, 0))
     for y in (4.6, 6.4, 10):
-        half.person(-2, y, 8.64 if y < 8 else 8.9)
+        half.person(-1.6, y, 8.64 if y < 8 else 8.9)
     for y in (-58, -64, -30, -24):
-        half.person(-2, y, 0)
-    v = c.view(half, Ortho(90, 0, 2.14, (0, 0, 0), (350, 410)), sun=sun(48.9, 12, 16), ground=False)
+        half.person(-1.6, y, 0)
+    v = c.view(half, Ortho(90, 0, 2.04, (0, 0, 0), (360, 410)), sun=sun(48.9, 12, 16), ground=False)
     c.note(v, "Tomb", 400, 455, (0, 2.4, 10.4))
-    c.note(v, "Passage", 150, 455, (-9, -36, 2.4))
+    c.note(v, "Passage", 150, 455, (-2, -36, 2.4))
     c.note(v, "Gallery", 600, 250, (-30, 105.8, 12))
     return [s, c]
 
