@@ -18,6 +18,7 @@ from .view import Ortho
 # width and top of each stage: three square terraces, a low drum, then cylinders
 SQUARE = [(264.0, 21.5), (242.0, 50.0), (205.0, 68.0), (170.0, 84.0)]
 ROUND = [(149.0, 105.0), (125.5, 142.0), (78.0, 203.0), (53.0, 283.0), (43.5, 315.0)]
+RIBS = (0, 44, 36, 28, 0)  # round each cylinder
 
 
 def _lenin(m: Model, z0: float) -> None:
@@ -61,7 +62,7 @@ def palace(rec: Record) -> Model:
     z0 = SQUARE[-1][1]
     for k, (d, z1) in enumerate(ROUND):
         r = d / 2
-        ribs = (0, 44, 36, 28, 0)[k]
+        ribs = RIBS[k]
         m.revolve([(r, z0), (r, z1 - 3), (r + 1.6, z1 - 3), (r + 1.6, z1)], n=72)
         for i in range(ribs):
             a = TAU * i / ribs

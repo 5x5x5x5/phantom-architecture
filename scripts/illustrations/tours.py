@@ -12,7 +12,7 @@ from pathlib import Path
 
 from records import NUMERALS, PARTS, ROOT, load
 
-from . import enlightenment, modernism, revolution, visions
+from . import enlightenment, modernism, power, revolution, visions
 
 FILE = ROOT / "docs" / "fly" / "data" / "facts.json"
 
@@ -82,6 +82,10 @@ def _broadacre(rec: Record) -> dict:
     return modernism.ACRES
 
 
+def _soviets(rec: Record) -> dict:
+    return {"square": power.SQUARE, "round": power.ROUND, "ribs": power.RIBS}
+
+
 SHAPES = {
     "babel": _babel,
     "sforzinda": _sforzinda,
@@ -91,6 +95,7 @@ SHAPES = {
     "plan-voisin": _voisin,
     "broadacre": _broadacre,
     "mile-high": _mile,
+    "palace-of-soviets": _soviets,
 }
 
 

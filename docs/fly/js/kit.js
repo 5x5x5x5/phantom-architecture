@@ -829,6 +829,67 @@ export function puffs(list, { color = "uCloudLit * 0.9 + uHorizon * 0.35", rise 
 
 // --- the camera and the hour -------------------------------------------------------------
 
+// --- modelling in clay -------------------------------------------------------------------------
+
+/** Distances to simple shapes, for `clay`: a tapering limb, an egg, and a soft union. */
+export const limb = (a, b, ra, rb = ra, [kx, ky, kz] = [1, 1, 1]) => {
+  const d = [(b[0] - a[0]) / kx, (b[1] - a[1]) / ky, (b[2] - a[2]) / kz];
+  const l = d[0] * d[0] + d[1] * d[1] + d[2] * d[2];
+  const least = Math.min(kx, ky, kz);
+  return (x, y, z) => {
+    const [p, q, r] = [(x - a[0]) / kx, (y - a[1]) / ky, (z - a[2]) / kz];
+    const t = Math.min(Math.max((p * d[0] + q * d[1] + r * d[2]) / l, 0), 1);
+    return (Math.hypot(p - d[0] * t, q - d[1] * t, r - d[2] * t) - ra - (rb - ra) * t) * least;
+  };
+};
+export const egg = ([cx, cy, cz], [a, b, c]) => (x, y, z) => {
+  const [p, q, r] = [(x - cx) / a, (y - cy) / b, (z - cz) / c];
+  const k = Math.hypot(p, q, r);
+  return k < 1e-6 ? -Math.min(a, b, c) : (k * (k - 1)) / Math.max(Math.hypot(p / a, q / b, r / c), 1e-6);
+};
+export const blend = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; };
+
+/** The skin where `field(x, y, z)` is nought, added to a Builder. `tone(x, y, z)` may colour it. */
+export function clay(b, field, lo, hi, step, { tone = null, aux = BARE } = {}) {
+  const n = [0, 1, 2].map((k) => Math.ceil((hi[k] - lo[k]) / step) + 1);
+  const at = (i, j, k) => (k * n[1] + j) * n[0] + i;
+  const v = new Float32Array(n[0] * n[1] * n[2]).fill(1e3);
+  const S = 4; // blocks far from the skin are passed over
+  for (let k = 0; k < n[2]; k += S) for (let j = 0; j < n[1]; j += S) for (let i = 0; i < n[0]; i += S) {
+    const c = field(lo[0] + (i + S / 2) * step, lo[1] + (j + S / 2) * step, lo[2] + (k + S / 2) * step);
+    const far = Math.abs(c) > step * S * 1.9;
+    for (let r = k; r < Math.min(k + S, n[2]); r++) for (let q = j; q < Math.min(j + S, n[1]); q++) for (let p = i; p < Math.min(i + S, n[0]); p++) v[at(p, q, r)] = far ? c : field(lo[0] + p * step, lo[1] + q * step, lo[2] + r * step);
+  }
+  const id = new Int32Array(v.length).fill(-1);
+  const e = step * 0.5;
+  for (let k = 0; k < n[2] - 1; k++) for (let j = 0; j < n[1] - 1; j++) for (let i = 0; i < n[0] - 1; i++) {
+    let [x, y, z, m] = [0, 0, 0, 0];
+    const c = [0, 1, 2, 3, 4, 5, 6, 7].map((q) => v[at(i + (q & 1), j + ((q >> 1) & 1), k + (q >> 2))]);
+    for (const [p, q] of [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]]) {
+      if (c[p] < 0 === c[q] < 0) continue;
+      const t = c[p] / (c[p] - c[q]);
+      const mix = (s) => ((p >> s) & 1) + (((q >> s) & 1) - ((p >> s) & 1)) * t;
+      x += mix(0); y += mix(1); z += mix(2); m++;
+    }
+    if (!m) continue;
+    const p = [lo[0] + (i + x / m) * step, lo[1] + (j + y / m) * step, lo[2] + (k + z / m) * step];
+    const g = [field(p[0] + e, p[1], p[2]) - field(p[0] - e, p[1], p[2]), field(p[0], p[1] + e, p[2]) - field(p[0], p[1] - e, p[2]), field(p[0], p[1], p[2] + e) - field(p[0], p[1], p[2] - e)];
+    const l = Math.hypot(...g) || 1;
+    if (tone) b.color = tone(...p);
+    id[at(i, j, k)] = b.vertex(p, g.map((s) => s / l), aux);
+  }
+  for (let k = 1; k < n[2] - 1; k++) for (let j = 1; j < n[1] - 1; j++) for (let i = 1; i < n[0] - 1; i++) {
+    const here = v[at(i, j, k)] < 0;
+    for (const [next, a, c, d, f] of [[at(i + 1, j, k), at(i, j - 1, k - 1), at(i, j, k - 1), at(i, j, k), at(i, j - 1, k)], [at(i, j + 1, k), at(i - 1, j, k - 1), at(i - 1, j, k), at(i, j, k), at(i, j, k - 1)], [at(i, j, k + 1), at(i - 1, j - 1, k), at(i, j - 1, k), at(i, j, k), at(i - 1, j, k)]]) {
+      if (here === v[next] < 0) continue;
+      const q = [id[a], id[c], id[d], id[f]];
+      if (q.some((w) => w < 0)) continue;
+      if (here) b.i.push(q[0], q[1], q[2], q[0], q[2], q[3]); else b.i.push(q[0], q[2], q[1], q[0], q[3], q[2]);
+    }
+  }
+  return b;
+}
+
 /** One or more shots. Each is a list of keys [t, eye x y z, target x y z, field of view];
  *  the picture dips to black where one gives way to the next. */
 export class Reel {

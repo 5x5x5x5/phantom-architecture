@@ -631,10 +631,124 @@ def paris(cache: Path) -> None:
           credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
 
 
+# --- Moscow ----------------------------------------------------------------------
+
+# The Cathedral of Christ the Saviour, blown up in 1931 and rebuilt in the 1990s. The
+# Palace of the Soviets was to stand here with its front to the Kremlin, which is the
+# way that the catalog's model faces (-y); so the plan is turned with it.
+SAVIOUR = Site(55.74470, 37.60550)
+FRONT = math.radians(230.6)
+
+
+def moscow(cache: Path) -> None:
+    b, q = "55.7280,37.5700,55.7620,37.6420", "[out:json][timeout:120][maxsize:900000000];"
+    ways = fetch(cache, "moscow_ways.json", OVERPASS, {"data": f'{q}way["building"]({b});out tags geom qt;'})
+    more = fetch(cache, "moscow_relations.json", OVERPASS, {"data": f'{q}relation["building"]({b});out geom qt;'})
+    parks = '["leisure"~"park|garden"]'
+    open_ = fetch(cache, "moscow_ground.json", OVERPASS, {
+        "data": f'{q}(way["natural"="water"]({b});relation["natural"="water"]({b});way{parks}({b});relation{parks}({b}););out geom qt;'})  # fmt: skip
+    c, s = math.cos(FRONT), math.sin(FRONT)
+
+    def turned(shape_):
+        return affine_transform(shape_, [c, -s, s, c, 0, 0])
+
+    disc = Point(0, -350).buffer(1750, 32)
+    later = {7314898, 3031379, 6233742, 3881262, 642091604, 37447149}  # not there in the 1930s, or drawn by hand
+    solids, churches, seen = [], [], set()
+    for e in ways["elements"] + more["elements"]:
+        t = e.get("tags", {})
+        if (e["type"], e["id"]) in seen or e["id"] in later or t.get("building") in ("roof", "tower"):
+            continue
+        seen.add((e["type"], e["id"]))
+        name = t.get("name", "")
+        if "\u0431\u0430\u0448\u043d\u044f" in name:  # the towers of the Kremlin
+            continue
+        for p in polygons(turned(area_of(SAVIOUR, e))):
+            k = p.centroid
+            if p.area < 60 or not disc.contains(k):
+                continue
+            far = math.hypot(k.x, k.y)
+            try:
+                height = float(t.get("height", "").split()[0])
+            except (ValueError, IndexError):
+                try:
+                    height = 3.4 * float(t["building:levels"]) + 1.5
+                except (KeyError, ValueError):
+                    height = 6 if p.area < 200 else 12
+            if t.get("building") in ("church", "cathedral", "chapel") and p.area < 2500:
+                churches.append([round(k.x), round(k.y), round(math.sqrt(p.area), 1)])
+                height = min(max(9.0, math.sqrt(p.area) * 0.55), 20)
+            elif e["id"] != 42766224:  # the House on the Embankment is as tall as it was
+                height = height if height < 24 else 12 + p.area % 11
+            p = Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area > 60]).simplify(0.7 if far < 700 else 1.5)
+            for r in polygons(set_precision(p, 1 / Q)):
+                if r.area > 50:
+                    solids.append((r, height, slope(r, min(4.2, height * 0.3))))
+    water = [turned(area_of(SAVIOUR, e)) for e in open_["elements"] if e["tags"].get("natural") == "water"]
+    wide = Point(0, -350).buffer(2600, 32)
+    water = unary_union([w for w in water if w.area > 9000]).intersection(wide).buffer(1.5).buffer(-1.5).simplify(1.2)
+    green = unary_union([turned(area_of(SAVIOUR, e)) for e in open_["elements"] if e["tags"].get("leisure")]).intersection(disc).simplify(2)
+    write("moscow", count=len(solids), quarter=Q, solids=pack(solids, 1931), churches=churches,
+          land=rings_of(disc.buffer(200).difference(water)), green=rings_of(green, 1500), credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
+
+
+# --- Berlin ----------------------------------------------------------------------
+
+# The middle of the great hall, in the bend of the Spree, on the line of the avenue that
+# was to come up from the south past the Reichstag. The place is ours, from the plans.
+SPREEBOGEN = Site(52.52130, 13.37180)
+
+
+def berlin(cache: Path) -> None:
+    b, q = "52.4950,13.3420,52.5330,13.4080", "[out:json][timeout:120][maxsize:900000000];"
+    ways = fetch(cache, "berlin_ways.json", OVERPASS, {"data": f'{q}way["building"]({b});out tags geom qt;'})
+    more = fetch(cache, "berlin_relations.json", OVERPASS, {"data": f'{q}relation["building"]({b});out geom qt;'})
+    parks = '["leisure"~"park|garden"]'
+    open_ = fetch(cache, "berlin_ground.json", OVERPASS, {
+        "data": f'{q}(way["natural"="water"]({b});relation["natural"="water"]({b});way{parks}({b});relation{parks}({b}););out geom qt;'})  # fmt: skip
+    disc = Point(0, -300).buffer(1800, 32)
+    bend = Polygon([(-420, -230), (-420, 420), (430, 420), (430, -230)])  # rebuilt since 1990
+    solids, today, churches, seen = [], [], [], set()
+    for e in ways["elements"] + more["elements"]:
+        t = e.get("tags", {})
+        if (e["type"], e["id"]) in seen or t.get("building") == "roof":
+            continue
+        seen.add((e["type"], e["id"]))
+        if t.get("name") in ("Reichstagsgeb\u00e4ude", "Brandenburger Tor"):
+            continue
+        for p in polygons(area_of(SPREEBOGEN, e)):
+            k = p.centroid
+            if p.area < 60 or not disc.contains(k):
+                continue
+            far = math.hypot(k.x, k.y)
+            try:
+                height = float(t.get("height", "").split()[0])
+            except (ValueError, IndexError):
+                try:
+                    height = 3.4 * float(t["building:levels"]) + 2
+                except (KeyError, ValueError):
+                    height = 6 if p.area < 200 else 18
+            if t.get("building") in ("church", "cathedral") and p.area > 250:
+                churches.append([round(k.x), round(k.y), round(math.sqrt(p.area), 1)])
+            now = bend.contains(k) or (height > 30 and far > 500) or p.area > 9000
+            if height > 30 and not bend.contains(k):
+                height = 22  # towers of our time are cut down to the old eaves
+            p = Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area > 60]).simplify(0.7 if far < 700 else 1.4)
+            for r in polygons(set_precision(p, 1 / Q)):
+                if r.area > 50:
+                    (today if bend.contains(k) else solids).append((r, height, 0 if now else slope(r, min(4.5, height * 0.25))))
+    water = [area_of(SPREEBOGEN, e) for e in open_["elements"] if e["tags"].get("natural") == "water"]
+    wide = Point(0, -300).buffer(2300, 32)
+    water = unary_union([w for w in water if w.area > 4000]).intersection(wide).buffer(1.5).buffer(-1.5).simplify(1.0)
+    green = unary_union([area_of(SPREEBOGEN, e) for e in open_["elements"] if e["tags"].get("leisure")]).intersection(disc).simplify(1.6)
+    write("berlin", count=len(solids) + len(today), quarter=Q, solids=pack(solids, 1937), today=pack(today, 2001), churches=churches,
+          land=rings_of(disc.buffer(200).difference(water)), green=rings_of(green, 1500), credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)

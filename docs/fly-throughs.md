@@ -96,3 +96,10 @@ The shape is measured from Wright's plan and three elevations. The lifts climb a
 He spoke of the lakefront near the planetarium. The island beside it is our choice. The materials are too: his sheet is tinted in ochres and blue, and we have read them as metal and glass. The city is Chicago's own survey of its buildings with everything it dates after 1956 left out. Where that left a gap, a plain block as high as its neighbours fills it, and some thirty landmarks of the time have been given their real heights and a rough outline. Beyond about four kilometres from the Loop the houses are invented, on the real grid of streets. The shoreline is today's.
 
 [Method & sources](about.md#the-fly-throughs) has the credits for the maps and the stars.
+
+## Palace of the Soviets
+
+The palace takes its stages and sizes from the drawings in Atarov's book, as the catalog's model does. The great hall has the published width, height and number of seats. Its decoration is ours. The statue is modeled after photographs of the design, and the sculpture on the terraces is left out.
+
+The city is today's map, from OpenStreetMap, with some later buildings removed and heights limited to those of the 1930s. The streets that would have been cleared for the palace square are cleared here by our guess. The cathedral, the Kremlin, the pool and the seven towers are simplified. How the cathedral fell is not a reconstruction.
+

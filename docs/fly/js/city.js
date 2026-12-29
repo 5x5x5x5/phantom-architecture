@@ -137,7 +137,7 @@ export function walls({ paint, facade, snow = 0, litShare = 0.05, lamp = [2.4, 1
       ...uniforms,
       paint: { value: paint.map((c) => new T.Vector3(...c)) },
       facade: { value: new T.Vector4(...facade) },
-      snow: { value: snow },
+      snow: typeof snow === "number" ? { value: snow } : snow,
       litShare: { value: litShare },
       lamp: { value: new T.Vector3(...lamp) },
     },
