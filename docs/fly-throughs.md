@@ -103,3 +103,8 @@ The palace takes its stages and sizes from the drawings in Atarov's book, as the
 
 The city is today's map, from OpenStreetMap, with some later buildings removed and heights limited to those of the 1930s. The streets that would have been cleared for the palace square are cleared here by our guess. The cathedral, the Kremlin, the pool and the seven towers are simplified. How the cathedral fell is not a reconstruction.
 
+## Volkshalle, Germania
+
+The hall takes its profile, tiers and columns from the catalog's model, which follows the section of 1937. The flight shows it as a room with people in it, one to every 0.27 square metres, because its size is the subject. The flags and party emblems of the time are left out.
+
+The city is today's map from OpenStreetMap, with recent buildings removed or lowered. The houses of the Alsen quarter are a guess. We knew where the quarter was, but we did not have a plan of its buildings. The position of the hall in the bend of the river is read from the published plans and may be some tens of metres out. St Peter's, the Reichstag and the test cylinder are simplified. The ground beside the cylinder is cut away to show its foot.

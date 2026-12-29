@@ -106,16 +106,26 @@ def _arc(r0: float, z0: float, rise: float, to: float, k: int = 20) -> list[P2]:
     return [(r0 * math.cos(end * i / k), z0 + rise * math.sin(end * i / k)) for i in range(k + 1)]
 
 
+# the floor and the three tiers round it, as a profile from the middle outwards
+TIERS = [(0, 0), (70, 0), (70, 8), (88, 8), (88, 16), (106, 16), (106, 24), (122, 24), (122, 30), (140, 30), (140, 56)]
+
+
+def _domes(rec: Record) -> tuple[list[P2], list[P2]]:
+    """The hung dome within and the steel dome without, from the springing up."""
+    r = rec.size["span"] / 2
+    inside = _arc(r, SPRING, (CROWN - SPRING) / math.sin(math.acos(23 / r)), 23)
+    outside = _arc(138.5, 99, 135 / math.sin(math.acos(30 / 138.5)), 30)
+    return inside, outside
+
+
 @model("volkshalle")
 def volkshalle(rec: Record) -> Model:
     m = Model()
     base, h, podium = rec.size["base"], rec.size["height"], rec.size["podium"]
     r = rec.size["span"] / 2
-    inside = _arc(r, SPRING, (CROWN - SPRING) / math.sin(math.acos(23 / r)), 23)
-    outside = _arc(138.5, 99, 135 / math.sin(math.acos(30 / 138.5)), 30)
+    inside, outside = _domes(rec)
     core = [
-        (0, -10), (0, 0), (70, 0), (70, 8), (88, 8), (88, 16), (106, 16), (106, 24), (122, 24),
-        (122, 30), (140, 30), (140, 56), (r, 56), *inside, (23, 241), (30, 241), *outside[::-1],
+        (0, -10), *TIERS, (r, 56), *inside, (23, 241), (30, 241), *outside[::-1],
         (145.5, 97), (145.5, 77), (SHOULDER, 77), (SHOULDER, -10),
     ]  # fmt: skip
     m.lathe(core, n=88)

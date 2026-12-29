@@ -738,6 +738,7 @@ def berlin(cache: Path) -> None:
                 if r.area > 50:
                     (today if bend.contains(k) else solids).append((r, height, 0 if now else slope(r, min(4.5, height * 0.25))))
     water = [area_of(SPREEBOGEN, e) for e in open_["elements"] if e["tags"].get("natural") == "water"]
+    water = [w for w in water if w.is_empty or not Point(-470, -365).buffer(60).contains(w.centroid)]  # a pool of 1957
     wide = Point(0, -300).buffer(2300, 32)
     water = unary_union([w for w in water if w.area > 4000]).intersection(wide).buffer(1.5).buffer(-1.5).simplify(1.0)
     green = unary_union([area_of(SPREEBOGEN, e) for e in open_["elements"] if e["tags"].get("leisure")]).intersection(disc).simplify(1.6)

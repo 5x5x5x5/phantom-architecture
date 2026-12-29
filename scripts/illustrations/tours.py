@@ -86,6 +86,12 @@ def _soviets(rec: Record) -> dict:
     return {"square": power.SQUARE, "round": power.ROUND, "ribs": power.RIBS}
 
 
+def _volkshalle(rec: Record) -> dict:
+    inside, outside = power._domes(rec)
+    ring = lambda pts: [[round(v, 2) for v in p] for p in pts]  # noqa: E731
+    return {"tiers": power.TIERS, "inside": ring(inside), "outside": ring(outside), "shoulder": power.SHOULDER}
+
+
 SHAPES = {
     "babel": _babel,
     "sforzinda": _sforzinda,
@@ -96,6 +102,7 @@ SHAPES = {
     "broadacre": _broadacre,
     "mile-high": _mile,
     "palace-of-soviets": _soviets,
+    "volkshalle": _volkshalle,
 }
 
 
