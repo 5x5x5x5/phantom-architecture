@@ -30,6 +30,7 @@ const FLIGHTS = {
   "continuous-monument": { file: "./monument.js", need: ["midtown.json"], minutes: "2 min" },
   "mega-city-pyramid": { file: "./pyramid.js", need: ["tokyobay.json"], minutes: "2 min" },
   "cardiff-opera": { file: "./cardiff.js", need: ["cardiff.json"], minutes: "2 min" },
+  "crystal-island": { file: "./crystal.js", need: ["nagatino.json"], minutes: "2 min" },
 };
 const ORDER = Object.keys(FLIGHTS);
 const $ = (id) => document.getElementById(id);

@@ -4,7 +4,7 @@ import * as T from "../vendor/three.module.min.js";
 import { shader } from "./air.js";
 
 export class Water {
-  constructor({ size = 9000, deep = [0.012, 0.02, 0.022], swell = 1, share = 0.5, ice = 0, height = 0, lit = "1.0", head = "", uniforms = {}, wide = 0 } = {}) {
+  constructor({ size = 9000, deep = [0.012, 0.02, 0.022], swell = 1, share = 0.5, ice = 0, height = 0, lit = "1.0", head = "", uniforms = {}, wide = 0, hole = null } = {}) {
     this.share = share;
     this.height = height;
     this.target = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType });
@@ -34,6 +34,7 @@ export class Water {
                       vnoise(p + vec2(t, e + t * 0.6)) - a + vnoise(p * 1.7 + vec2(-t * 0.8, e + t)) - b) / e;
         }
         void main(){
+          ${hole ? `if (${hole}) discard;` : ""}
           vec3 r = vWorld - cameraPosition; float dist = length(r); vec3 look = r / dist;
           vec2 s = slope(vWorld.xy * 0.045, uClock * 0.16) * 0.42 * (wide > 0.0 ? ss(5200.0, 700.0, dist) : 1.0);
           float sunny = ${lit};

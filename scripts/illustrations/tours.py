@@ -103,6 +103,17 @@ def _cardiff(rec: Record) -> dict:
     }
 
 
+def _crystal(rec: Record) -> dict:
+    return {
+        "tent": late.TENT,
+        "twist": late.TWIST,
+        "ribs": late.RIBS,
+        "decks": late.DECKS,
+        "storeys": [round(r, 2) for r in late._storeys()],
+        "lodge": late.LODGE,
+    }
+
+
 SHAPES = {
     "babel": _babel,
     "sforzinda": _sforzinda,
@@ -115,6 +126,7 @@ SHAPES = {
     "palace-of-soviets": _soviets,
     "volkshalle": _volkshalle,
     "cardiff-opera": _cardiff,
+    "crystal-island": _crystal,
 }
 
 

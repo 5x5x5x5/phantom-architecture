@@ -7,7 +7,7 @@
 import { Air, air } from "./air.js";
 import { Builder, TAU, cross, dice, sub, unit } from "./build.js";
 import { city, land, read, walls } from "./city.js";
-import { DRESS, LAMP, T, beacon, boat, car, flight, flock, ground, group, hills, houses, person, shade, shader, smooth, strollers, stuff, traffic, trees } from "./kit.js";
+import { CLAD, DRESS, LAMP, T, beacon, boat, car, flight, flock, ground, group, hills, houses, person, rooms as skin, shade, shader, smooth, strollers, stuff, traffic, trees } from "./kit.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -24,7 +24,7 @@ export const stops = [
 ];
 
 const TURN = (41 * Math.PI) / 180; // the plan is turned this far from north
-const [STRIP, FULL, PANEL, PLAIN] = [1, 2, 4, 0]; // how a wall is clad
+const { STRIP, FULL, PANEL, PLAIN } = CLAD;
 const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 const area = (r) => r.reduce((s, p, i) => { const q = r[(i + 1) % r.length]; return s + p[0] * q[1] - q[0] * p[1]; }, 0);
 
@@ -49,44 +49,6 @@ function loft(b, low, high, { floors = 3, clad = () => PLAIN, lid = true, under 
   if (lid) b.quad(...high, flat);
   if (under) b.quad(...[...low].reverse(), flat);
 }
-
-/** Glass with rooms behind it, concrete and metal panels, and lamps under what is raised. */
-const SKIN = {
-  head: /* glsl */ `
-    vec3 inner; float glassy, below;`,
-  color: /* glsl */ `
-    inner = vec3(0.0); glassy = 0.0; below = step(vAux.z, 0.0) * step(N.z, -0.5);
-    if (vAux.z > 0.0) {
-      float u = vAux.x, hs = vAux.z, k = floor(vAux.w + 0.5), f = fract(vAux.y), id = floor(vAux.y), py = px / hs;
-      float lo = 0.1, hi = 1.01;
-      if (k > 0.5 && k < 1.5) { lo = 0.30; hi = 0.80; float run = floor(u / 13.0 + 7.0 * hash1(vec2(id, 5.0))); if (hash1(vec2(run, id + N.x * 3.0)) < 0.22) lo = 2.0; }
-      if (k > 0.5 && k < 2.5) glassy = edge(f - lo, py) * edge(hi - f, py);
-      float bar = line(u, 1.6, 0.05, px), blur = ss(0.25, 1.4, px);
-      c *= 1.0 - 0.22 * (1.0 - glassy) * max(line(u, k > 3.5 ? 2.4 : 6.4, 0.03, px), k > 3.5 ? line(u * 0.62 + vAux.y * hs, 3.4, 0.03, px) : line(vAux.y * hs, hs, 0.03, px)) * (1.0 - blur);
-      if (glassy > 0.004) {
-        vec3 d = normalize(vWorld - cameraPosition), T_ = normalize(vec3(-N.y, N.x, 0.0)), B_ = cross(N, T_);
-        vec3 r = vec3(dot(d, T_), dot(d, B_), max(-dot(d, N), 0.03));
-        float W = 9.6, room = floor(u / W); vec2 p = vec2(fract(u / W) * W, f * hs);
-        float tz = 7.0 / r.z, tx = (r.x > 0.0 ? W - p.x : p.x) / max(abs(r.x), 1e-3), ty = (r.y > 0.0 ? hs - p.y : p.y) / max(abs(r.y), 1e-3), t = min(tz, min(tx, ty));
-        vec3 h = vec3(p + r.xy * t, r.z * t); float key = hash1(vec2(room + 3.0, id + k * 7.0 + floor(N.x * 5.0)));
-        vec3 a = key < 0.2 ? vec3(0.52, 0.17, 0.08) : key < 0.36 ? vec3(0.16, 0.27, 0.36) : key < 0.5 ? vec3(0.55, 0.42, 0.18) : vec3(0.60, 0.57, 0.52);
-        float tube_ = 0.0;
-        if (t == ty) { a = r.y > 0.0 ? vec3(0.62) : vec3(0.33, 0.24, 0.16); if (r.y > 0.0) tube_ = ss(0.09, 0.05, abs(fract(h.z / 2.3) - 0.5)) * step(0.6, fract(h.x / 2.4 + 0.3)); }
-        else if (t == tz) { a *= fract(h.x / 2.4 + key) < 0.38 && h.y < 2.2 ? 0.45 : 1.0; a *= 0.92 + 0.16 * step(0.5, fract(h.x / 1.2)); }
-        else a *= 0.8;
-        a *= h.y < 1.0 && t != ty ? 0.75 : 1.0; // tables and what is on them
-        float on = step(1.0 - uShare, hash1(vec2(room * 3.1, id + k + 2.0)));
-        vec3 seen = a * (uHorizon * 0.62 * exp(-h.z / 5.0) + vec3(1.0, 0.76, 0.48) * on * (0.10 + 1.15 * uNight)) + vec3(2.2, 1.9, 1.5) * tube_ * on * (0.35 + 0.65 * uNight);
-        vec3 mean = vec3(0.46, 0.42, 0.37) * (uHorizon * 0.34 + vec3(1.0, 0.76, 0.48) * on * (0.10 + 0.95 * uNight));
-        inner = mix(seen, mean, ss(0.5, 1.6, px)); glassy *= 1.0 - bar * (1.0 - blur * 0.4);
-        c = mix(c, vec3(0.025, 0.03, 0.034), glassy); pane = glassy;
-      }
-    }`,
-  glow: /* glsl */ `
-    outgoingLight += inner * glassy * 0.9;
-    if (below > 0.5) { outgoingLight += diffuseColor.rgb * uHorizon * 0.16; vec2 g = (fract(vLocal.xy / 3.4) - 0.5) * 3.4; float pr = max(length(fwidth(vWorld)), 1e-3); outgoingLight += vec3(1.0, 0.74, 0.44) * (diffuseColor.rgb * 0.30 + 2.6 * mix(ss(0.24, 0.12, length(g)), 0.012, ss(0.5, 2.0, pr))) * uNight * uShare * 1.4; }`,
-};
-const skin = (key, o = {}) => stuff({ key, rough: 0.07, grain: 0.12, lit: 0.62, ...SKIN, ...o });
 
 /** The usual house and the unusual one are made of the same pieces, which go from one place to the other. */
 const uNow = { value: 0 };

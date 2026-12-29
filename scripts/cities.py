@@ -3,7 +3,7 @@
     uv run --with shapely python scripts/cities.py [--cache DIR] [name …]
 
 The names are petrograd, chicago, downtown, midtown, michigan, paris, moscow,
-berlin, lea, tokyobay and cardiff.
+berlin, lea, tokyobay, cardiff and nagatino.
 
 Petrograd is today's St Petersburg from OpenStreetMap: the centre has kept its
 eighteenth- and nineteenth-century plan and roof line. Chicago is the city's own
@@ -11,8 +11,8 @@ survey of building footprints, less everything it dates after 1956. The two
 pieces of Manhattan come from New York's survey in the same way, one for 1908 and
 one for 1960, and a smaller one of Chicago is for 1922. Where a building has gone
 up since, a plain block of its neighbours' height stands on its lot. The others
-are the present place from OpenStreetMap, less what stands on the site. This is run by hand, when the plans need to change; the tests
-do not need the network.
+are the present place from OpenStreetMap, less what stands on the site. This is
+run by hand, when the plans need to change; the tests do not need the network.
 
 Each plan is one JSON file. ``solids`` is a run of 16-bit integers: for every
 building its height, how far its roof slopes in, a random number for its colour,
@@ -28,6 +28,7 @@ import base64
 import json
 import math
 import random
+import re
 import struct
 import urllib.parse
 import urllib.request
@@ -360,7 +361,7 @@ def chicago(cache: Path) -> None:
 # --- a year out of a survey --------------------------------------------------------
 
 
-def _plan(name: str, year: int, known: list[tuple[Polygon, float, int]], land, fine: float, credit: str, gaps: float = 0.05) -> None:
+def _plan(name: str, year: int, known: list[tuple[Polygon, float, int]], land, fine: float, credit: str, gaps: float = 0.05, **more) -> None:
     """Write the buildings of ``year``, given each one's shape, height and date (0 if unknown)."""
     old = [(p.centroid, h) for p, h, y in known if 0 < y <= year and h > 3]
     near = STRtree([c for c, _ in old])
@@ -420,7 +421,7 @@ def _plan(name: str, year: int, known: list[tuple[Polygon, float, int]], land, f
     flat = [v for h in houses for v in h]
     write(name, count=len(solids) + len(houses), quarter=Q, solids=pack(solids, year),
           houses=base64.b64encode(struct.pack(f"<{len(flat)}h", *flat)).decode(), land=rings_of(land, 2500),
-          credit=credit)  # fmt: skip
+          credit=credit, **more)  # fmt: skip
 
 
 # --- New York --------------------------------------------------------------------
@@ -907,10 +908,55 @@ def cardiff(cache: Path) -> None:
           credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
 
 
+# --- Moscow, the south -------------------------------------------------------------------
+
+# On the empty tongue of land in the bend of the river, 7.5 km from the Kremlin and clear of the banks.
+NAGATINO = Site(55.69383, 37.67607)
+DREAM = 589096510
+
+
+def nagatino(cache: Path) -> None:
+    b, q = "55.6700,37.6350,55.7180,37.7250", "[out:json][timeout:60];"
+    ways = fetch(cache, "nagatino_ways.json", OVERPASS, {"data": f'{q}way["building"]({b});out tags geom qt;'})
+    more = fetch(cache, "nagatino_relations.json", OVERPASS, {"data": f'{q}relation["building"]({b});out geom qt;'})
+    roads = "motorway|trunk|primary|secondary|tertiary|residential|unclassified"
+    ground_ = fetch(cache, "nagatino_ground.json", OVERPASS, {
+        "data": f'{q}(way["natural"="water"]({b});relation["natural"="water"]({b});way["leisure"~"park|garden"]({b});relation["leisure"~"park"]({b});way["landuse"~"forest|grass"]({b});way["natural"="wood"]({b});way["highway"~"{roads}"]({b}););out geom qt;'})  # fmt: skip
+    disc = Point(0, 0).buffer(2350, 48)
+    known, seen, dream = [], set(), []
+    for e in ways["elements"] + more["elements"]:
+        t = e.get("tags", {})
+        if (e["type"], e["id"]) in seen or t.get("building") in ("roof", "construction", "garage", "shed"):
+            continue
+        seen.add((e["type"], e["id"]))
+        shape_ = area_of(NAGATINO, e)
+        if e["id"] == DREAM:
+            dream = [[round(v, 1) for xy in p.simplify(1.5).exterior.coords[:-1] for v in xy] for p in polygons(shape_)]
+            continue
+        year = re.search(r"\d{4}", t.get("start_date", ""))
+        for p in polygons(shape_):
+            c = p.centroid
+            if p.area < 90 or not disc.contains(c) or math.hypot(c.x + 100, c.y) < 560 or (year and int(year[0]) > 2007):
+                continue
+            floors = number(t.get("building:levels"))
+            known.append((p, number(t.get("height")) or (floors * 3.0 + 1.5 if floors else 6.5 if p.area < 400 else 10.0), 1890))
+    of = lambda *keys: unary_union([area_of(NAGATINO, e) for e in ground_["elements"] if any(e["tags"].get(k) for k in keys)])  # noqa: E731
+    wet = unary_union([area_of(NAGATINO, e) for e in ground_["elements"] if e["tags"].get("natural") == "water"])
+    wide = {"motorway": 26, "trunk": 24, "primary": 17, "secondary": 13, "tertiary": 10, "residential": 6.5, "unclassified": 7}
+    lanes = unary_union([LineString(NAGATINO.line(e["geometry"])).buffer(wide[e["tags"]["highway"]] / 2, 2)
+                         for e in ground_["elements"] if e["type"] == "way" and e["tags"].get("highway") in wide and len(e["geometry"]) > 1])  # fmt: skip
+    water = unary_union([w for w in polygons(wet.intersection(disc.buffer(300))) if w.area > 6000]).simplify(1.5)
+    green = of("leisure", "landuse").union(unary_union([area_of(NAGATINO, e) for e in ground_["elements"] if e["tags"].get("natural") == "wood"]))
+    clear_ = Point(0, 0).buffer(470)
+    _plan("nagatino", 1900, known, disc.buffer(250).difference(water), 700, "© OpenStreetMap contributors, ODbL",
+          parks=rings_of(green.intersection(disc).difference(water).difference(clear_).simplify(3), 1500),
+          roads=rings_of(lanes.intersection(disc).difference(clear_).simplify(1.2), 300), dream=dream)  # fmt: skip
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin", "lea", "tokyobay", "cardiff"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin", "lea", "tokyobay", "cardiff", "nagatino"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)

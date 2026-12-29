@@ -207,6 +207,12 @@ def cardiff_sheets(rec: Record, m: Model) -> list[Sheet]:
 TENT = [(0, 310), (13, 205), (36, 149), (63, 104), (93, 81), (123, 58), (150, 45), (184, 34), (295, 10)]
 
 
+TWIST = 0.9  # degrees that a rib winds round for each metre it climbs
+RIBS = 10  # in each of the two families, and points on the star
+DECKS = ((150, 43.7), (300, 12))
+LODGE = (168, 210, 0.17, 14)  # the low buildings between the points: radii, half the angle, height
+
+
 def _tent(z: float) -> float:
     """The radius of the skin at a height, read off the published elevation."""
     for (z0, r0), (z1, r1) in zip(TENT, TENT[1:]):
@@ -214,6 +220,11 @@ def _tent(z: float) -> float:
             t = (z - z0) / (z1 - z0)
             return math.exp(math.log(r0) * (1 - t) + math.log(r1) * t)
     return TENT[-1][1]
+
+
+def _storeys() -> list[float]:
+    """The radius of each pair of floors, eight metres from one to the next."""
+    return [_tent(8.0 * (i + 1)) * 0.9 - 4 if i > 2 else 150 - 9 * i for i in range(18)]
 
 
 @model("crystal-island")
@@ -228,33 +239,32 @@ def crystal(rec: Record) -> Model:
 
     # floors stepping back inside the skin
     prof: list[P2] = []
-    for i in range(18):
-        z0, z1 = 8.0 * i, 8.0 * (i + 1)
-        r = _tent(z1) * 0.9 - 4 if i > 2 else (150 - 9 * i)
-        prof += [(r, z0), (r, z1)]
+    for i, r in enumerate(_storeys()):
+        prof += [(r, 8.0 * i), (r, 8.0 * (i + 1))]
     m.revolve(prof, n=60)
     zs = [0, 3, 6, 9, 13, 18, 24, 30, *range(38, 151, 8)]
     for d in (-1, 1):  # two families of ribs, winding opposite ways
-        for i in range(10):
-            a0 = TAU * (i + 0.25) / 10
-            m.line([on(z, a0 + d * math.radians(0.9 * z)) for z in zs], "o", halo=True)
-        for i in range(20):  # finer ribs between them and higher up
-            a0 = TAU * (i + 0.5) / 20
-            m.line([on(z, a0 + d * math.radians(0.9 * z)) for z in zs if z >= 13], "x", halo=True)
-        for i in range(10):
-            a0 = TAU * (i + 0.25) / 10 + d * math.radians(135)
-            m.line([on(z, a0 + d * math.radians(0.9 * (z - 150))) for z in range(150, 296, 10)], "f", halo=True)
+        for i in range(RIBS):
+            a0 = TAU * (i + 0.25) / RIBS
+            m.line([on(z, a0 + d * math.radians(TWIST * z)) for z in zs], "o", halo=True)
+        for i in range(2 * RIBS):  # finer ribs between them and higher up
+            a0 = TAU * (i + 0.5) / (2 * RIBS)
+            m.line([on(z, a0 + d * math.radians(TWIST * z)) for z in zs if z >= 13], "x", halo=True)
+        for i in range(RIBS):
+            a0 = TAU * (i + 0.25) / RIBS + d * math.radians(150 * TWIST)
+            m.line([on(z, a0 + d * math.radians(TWIST * (z - 150))) for z in range(150, 296, 10)], "f", halo=True)
     for z in (24, 48, 72, 96, 120, 150, 200, 250, 295):
         m.line([on(z, TAU * i / 72) for i in range(73)], "f" if z < 295 else "e", halo=True)
-    for z, r in ((150, 43.7), (300, 12)):  # the two public decks
+    for z, r in DECKS:
         m.revolve([(r, z), (r, z + 5)], n=40)
     m.tube((0, 0, 145), (0, 0, 300), 6, 4, n=10)
     m.tube((0, 0, 305), (0, 0, h), 3.4, 0.4, n=8)
-    for i in range(10):  # low buildings between the points of the star
-        a = TAU * (i + 0.75) / 10
-        plan = [(210 * math.cos(a + t), 210 * math.sin(a + t)) for t in (-0.17, 0, 0.17)]
-        inner = [(168 * math.cos(a + t), 168 * math.sin(a + t)) for t in (0.17, 0, -0.17)]
-        m.prism([*plan, *inner], 0, 14, style="f")
+    near, far, wide, tall = LODGE
+    for i in range(RIBS):
+        a = TAU * (i + 0.75) / RIBS
+        plan = [(far * math.cos(a + t), far * math.sin(a + t)) for t in (-wide, 0, wide)]
+        inner = [(near * math.cos(a + t), near * math.sin(a + t)) for t in (wide, 0, -wide)]
+        m.prism([*plan, *inner], 0, tall, style="f")
     return m
 
 

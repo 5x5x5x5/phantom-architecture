@@ -5,6 +5,7 @@ import { Air, air } from "./air.js";
 import { Builder, TAU, dice } from "./build.js";
 import { land, raise, read, walls } from "./city.js";
 import { BARE, DRESS, LAMP, T, Works, blend, car, clay, egg, flight, flock, ground, group, limb, puffs, ramp, shader, smooth, strollers, stuff, traffic, trees } from "./kit.js";
+import { sisters } from "./moscow.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -173,24 +174,6 @@ function lenin(b, z0) {
   clay(b, field, [-47, -22, -1], [25, 17, 102], 0.72);
   for (let i = n + 2; i < b.p.length; i += 3) b.p[i] += z0;
   return b;
-}
-
-/** One of the seven towers of 1947 to 1957. */
-function sister(b, [x, y], h, turn) {
-  const TONE = [0.60, 0.545, 0.46];
-  const at = (u, v) => [x + u * Math.cos(turn) - v * Math.sin(turn), y + u * Math.sin(turn) + v * Math.cos(turn)];
-  const k = h / 200;
-  const box = (u, v, z, dx, dy, dz) => { b.color = TONE; b.box([...at(u * k, v * k), z * k], [dx * k, dy * k, dz * k], turn); b.color = shade_(TONE, 1.12); b.box([...at(u * k, v * k), (z + dz) * k], [(dx + 1.4) * k, (dy + 1.4) * k, 1.4 * k], turn); };
-  box(0, 0, 0, 150, 34, 38);
-  for (const e of [-1, 1]) { box(e * 62, 0, 38, 24, 28, 16); box(e * 36, 0, 38, 30, 30, 42); }
-  box(0, 0, 38, 46, 42, 66);
-  box(0, 0, 104, 36, 34, 26);
-  box(0, 0, 130, 24, 24, 18);
-  b.color = TONE;
-  const eight = (r) => Array.from({ length: 8 }, (_, i) => [x + r * k * Math.cos((TAU * i) / 8 + turn), y + r * k * Math.sin((TAU * i) / 8 + turn)]);
-  b.prism(eight(9), 148 * k, 158 * k);
-  b.prism(eight(7), 158 * k, 196 * k, { top: 0.08, about: [x, y] });
-  for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) b.prism(Array.from({ length: 6 }, (_, i) => { const [p, q] = at(u * 15 * k, v * 14 * k); return [p + 2.4 * k * Math.cos((TAU * i) / 6), q + 2.4 * k * Math.sin((TAU * i) / 6)]; }), 130 * k, 143 * k, { top: 0.05, about: at(u * 15 * k, v * 14 * k) });
 }
 
 export async function make({ facts, load, stage }) {
@@ -604,11 +587,7 @@ export async function make({ facts, load, stage }) {
   const pool = group(deck, warm, swimmers, steam, walkers);
   scene.add(pool);
 
-  const seven = new Builder();
-  for (const [la, lo, h, a] of [[55.7030, 37.5308, 240, 0.8], [55.7515, 37.5657, 206, 1.2], [55.7462, 37.5842, 172, 0.5], [55.7592, 37.5807, 156, 2.0], [55.7739, 37.6519, 136, 0.4], [55.7693, 37.6490, 134, 1.0], [55.7472, 37.6432, 176, 0.9]]) {
-    const [e, n] = [(lo - 37.6055) * 62830, (la - 55.7447) * 111340];
-    sister(seven, [e * Math.cos(TURN) - n * Math.sin(TURN), e * Math.sin(TURN) + n * Math.cos(TURN)], h, a);
-  }
+  const seven = sisters([55.7447, 37.6055], TURN);
   const retinue = seven.mesh(stuff({ key: "seven", ...winter, rough: 0.1, window: [3.2, 3.6, 1.3, 2.0], lit: 0.5 }));
   scene.add(retinue);
   const folk = strollers(140, (r) => { const a = r(0, TAU); const k = r(60, 74); const [x, y] = [k * Math.sign(Math.cos(a)) * (Math.abs(Math.cos(a)) > 0.7 ? 1 : Math.abs(Math.cos(a)) / 0.7), k * Math.sign(Math.sin(a)) * (Math.abs(Math.sin(a)) > 0.7 ? 1 : Math.abs(Math.sin(a)) / 0.7)]; return [x, y, 0]; }, { seed: 9, era: "plain", tones: DRESS.dark, stride: 14 });
