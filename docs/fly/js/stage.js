@@ -80,6 +80,8 @@ export class Stage {
     this.camera = new T.PerspectiveCamera(50, 1, 1, 14000);
     this.camera.up.set(0, 0, 1);
     this.max = this.scale = scale;
+    this.thrift = 0; // 1 and 2 redraw the shadows and the reflections less often
+    this.frames = 0;
     const opts = { type: T.HalfFloatType, format: T.RGBAFormat, minFilter: T.LinearFilter, magFilter: T.LinearFilter, depthBuffer: false };
     this.hdr = new T.WebGLRenderTarget(8, 8, { ...opts, depthBuffer: true, samples });
     this.mips = Array.from({ length: 5 }, () => new T.WebGLRenderTarget(8, 8, opts));
@@ -171,8 +173,13 @@ export class Stage {
     r.info.reset();
     r.autoClear = false;
     this.camera.updateMatrixWorld();
-    r.shadowMap.needsUpdate = shadows;
-    water?.reflect(r, scene, this.camera, this.w, this.h);
+    // shadows and reflections each draw the scene again: a slow device takes them in turn
+    const every = 2 ** this.thrift;
+    const turn = this.frames++ % every;
+    this.stale ||= shadows;
+    r.shadowMap.needsUpdate = this.stale && !turn;
+    if (!turn) this.stale = false;
+    if (turn === every >> 1) water?.reflect(r, scene, this.camera, this.w, this.h);
     r.setRenderTarget(this.hdr);
     r.clear();
     r.render(scene, this.camera);
@@ -208,13 +215,15 @@ export class Stage {
   pace(ms) {
     this._ms = (this._ms ?? 16) * 0.93 + Math.min(ms, 120) * 0.07;
     this._n = (this._n ?? 0) + 1;
-    if (this._n < 45) return;
-    if (this._ms > 25 && this.scale > 0.55) this.scale = Math.max(this.scale * 0.84, 0.55);
+    this._since = (this._since ?? 0) + ms;
+    if (this._n < 24 || this._since < 750) return;
+    if (this._ms > 25 && this.thrift < 2 && this.scale < this.max * [0.85, 0.72][this.thrift]) this.thrift++;
+    else if (this._ms > 25 && this.scale > 0.55) this.scale = Math.max(this.scale * 0.84, 0.55);
     else if (this._ms < 14 && this.scale < this.max && (this._ups ?? 0) < 3) {
       this._ups = (this._ups ?? 0) + 1;
       this.scale = Math.min(this.scale * 1.12, this.max);
     } else return;
-    this._n = 0;
+    this._n = this._since = 0;
     this.size();
   }
 
