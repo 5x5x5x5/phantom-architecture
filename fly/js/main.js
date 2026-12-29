@@ -4,32 +4,60 @@ import * as T from "../vendor/three.module.min.js";
 import { clear } from "./air.js";
 import { Stage, smooth } from "./stage.js";
 
+// In catalog order.
 const FLIGHTS = {
-  tatlin: { file: "./tatlin.js", need: ["petrograd.json"], minutes: "2 min" },
+  babel: { file: "./babel.js", need: [], minutes: "2 min" },
+  sforzinda: { file: "./sforzinda.js", need: [], minutes: "1½ min" },
+  "ideal-city": { file: "./ideal.js", need: [], minutes: "1½ min" },
   "newton-cenotaph": { file: "./newton.js", need: ["stars.json"], minutes: "2 min" },
+  chaux: { file: "./chaux.js", need: [], minutes: "1½ min" },
+  "soane-royal-palace": { file: "./soane.js", need: [], minutes: "1½ min" },
+  "citta-nuova": { file: "./citta.js", need: [], minutes: "1½ min" },
+  "hotel-attraction": { file: "./hotel.js", need: ["downtown.json"], minutes: "2 min" },
+  "tribune-column": { file: "./tribune.js", need: ["michigan.json"], minutes: "1½ min" },
+  tatlin: { file: "./tatlin.js", need: ["petrograd.json"], minutes: "2 min" },
+  ferriss: { file: "./ferriss.js", need: [], minutes: "2 min" },
+  "plan-voisin": { file: "./voisin.js", need: ["paris.json"], minutes: "2 min" },
+  broadacre: { file: "./broadacre.js", need: [], minutes: "2 min" },
   "mile-high": { file: "./mile.js", need: ["chicago.json"], minutes: "2½ min" },
+  "palace-of-soviets": { file: "./soviets.js", need: ["moscow.json"], minutes: "2 min" },
+  volkshalle: { file: "./volkshalle.js", need: ["berlin.json"], minutes: "2 min" },
+  "dome-over-manhattan": { file: "./manhattan.js", need: ["midtown.json"], minutes: "2 min" },
+  "tokyo-bay": { file: "./tokyo.js", need: [], minutes: "2 min" },
+  "fun-palace": { file: "./funpalace.js", need: ["lea.json"], minutes: "2 min" },
+  "walking-city": { file: "./walking.js", need: ["midtown.json"], minutes: "2 min" },
+  "plug-in-city": { file: "./plugin.js", need: [], minutes: "2 min" },
+  "continuous-monument": { file: "./monument.js", need: ["midtown.json"], minutes: "2 min" },
+  "mega-city-pyramid": { file: "./pyramid.js", need: ["tokyobay.json"], minutes: "2 min" },
+  "cardiff-opera": { file: "./cardiff.js", need: ["cardiff.json"], minutes: "2 min" },
+  "crystal-island": { file: "./crystal.js", need: ["nagatino.json"], minutes: "2 min" },
 };
 const ORDER = Object.keys(FLIGHTS);
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
-const site = document.body.dataset.site;
+const { site } = document.body.dataset;
 const [hub, show, say, wait, over, time, marks] = ["hub", "show", "say", "wait", "over", "time", "marks"].map($);
 const facts = fetch("data/facts.json").then((r) => r.json());
 
 for (const a of document.querySelectorAll("[data-to]")) a.href = site + a.dataset.to;
 
 facts.then((all) => {
+  const make = (tag, props) => Object.assign(document.createElement(tag), props);
+  const parts = Map.groupBy ? Map.groupBy(ORDER, (slug) => all[slug].part) : new Map([["", ORDER]]);
   $("cards").replaceChildren(
-    ...ORDER.map((slug) => {
-      const f = all[slug];
-      const a = document.createElement("a");
-      a.href = `#${slug}`;
-      a.style.setProperty("--poster", `url(posters/${slug}.webp)`);
-      const add = (tag, text) => a.append(Object.assign(document.createElement(tag), { textContent: text }));
-      add("h2", f.name);
-      add("p", `${f.by}, ${f.dates}`);
-      add("span", `Fly, ${FLIGHTS[slug].minutes}`);
-      return a;
+    ...[...parts].flatMap(([part, slugs]) => {
+      const row = make("div", {});
+      row.append(
+        ...slugs.map((slug) => {
+          const f = all[slug];
+          const a = make("a", { href: `#${slug}` });
+          const words = make("div", {});
+          words.append(make("h3", { textContent: f.name }), make("p", { textContent: `${f.by}, ${f.dates}` }), make("span", { textContent: FLIGHTS[slug].minutes }));
+          a.append(make("img", { src: `posters/${slug}.webp`, alt: "", loading: "lazy", width: 1000, height: 1300 }), words);
+          return a;
+        }),
+      );
+      return [make("h2", { textContent: part }), row];
     }),
   );
   route();
@@ -37,6 +65,7 @@ facts.then((all) => {
 addEventListener("hashchange", route);
 
 let flight = null;
+let from = null;
 
 async function route() {
   const slug = location.hash.slice(1);
@@ -46,8 +75,13 @@ async function route() {
   hub.hidden = known;
   show.hidden = !known;
   document.title = known ? `${(await facts)[slug].name}: a fly-through` : "Fly-throughs";
-  if (known) flight = new Flight(slug);
-  else scrollTo(0, 0);
+  if (known) {
+    from ??= scrollY;
+    flight = new Flight(slug);
+  } else {
+    scrollTo(0, from ?? 0); // back to the same place among the cards
+    from = null;
+  }
 }
 
 /** Fetch with a report of how much has come. */
