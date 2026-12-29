@@ -26,6 +26,8 @@ The project is inspired by Philip Wilkinson's *Phantom Architecture* (2017). The
 
 Every entry carries a drawing made from a three-dimensional model of the building, set out in metres. Most are parallel projections, four entries have a second sheet, and each has something to measure by: a person where one would be visible, otherwise a familiar building at the same scale. Under the drawing is a button that opens the model itself, which can be turned and lit for any hour of the year. Four of them can be cut open.
 
+Three of the buildings can also be [flown through](fly-throughs.md) at full size: Tatlin's tower over the Neva, Newton's cenotaph with its stars, and Wright's mile beside Chicago.
+
 Some of these buildings were dimensioned to the centimetre and others were never given a size at all. Where the shape or the scale is a guess, the caption says so.
 
 See [The line-up](line-up.md) for all of them at one scale, and [Method & sources](about.md) for how the models were made.

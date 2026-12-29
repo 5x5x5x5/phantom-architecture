@@ -39,11 +39,24 @@ Captions say which parts are conjecture. Dimensions written on a sheet are check
 
 Familiar buildings drawn beside the phantoms are simplified, and are shown at the height they have now or had when they were finished.
 
+## The fly-throughs
+
+The [three fly-throughs](fly-throughs.md) are built from the same measurements as the drawings, with much more detail, and drawn by the reader's own machine. The page for them says what in each is conjecture. The Sun is where it would have been at that place, date and hour.
+
+They rest on other people's data:
+
+- The plan of St Petersburg, and the shore and river at Chicago, are from [OpenStreetMap](https://www.openstreetmap.org/copyright), © OpenStreetMap contributors, under the Open Database Licence.
+- The buildings of Chicago are from the city's [building footprints](https://data.cityofchicago.org/d/syp8-uezg), published by the City of Chicago, with everything dated after 1956 removed.
+- The stars are from the [Yale Bright Star Catalogue](http://tdc-www.harvard.edu/catalogs/bsc5.html), 5th edition (Hoffleit and Warren, 1991).
+- [three.js](https://threejs.org), under the MIT licence, does the drawing.
+
+## The originals
+
 Where the original drawings are famous in their own right, as with Bruegel's painting, Boullée's washes, Ferriss's charcoals or Hadid's paintings, look at those first. Many of the older ones are on Wikimedia Commons.
 
 ## What the catalog does not do
 
-- It is not a reconstruction. The models are massing studies with some detail where a source gives it. They have no interiors except where a section is drawn.
+- It is not a reconstruction. The models are massing studies with some detail where a source gives it. They have no interiors except where a section is drawn or a flight goes inside.
 - It does not attempt a complete bibliography.
 - It leaves out bridges, dams, tunnels and road schemes. The subject is the building as phantom.
 

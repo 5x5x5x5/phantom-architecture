@@ -35,6 +35,17 @@ uv run python scripts/generate_illustrations.py tatlin   # one entry
 
 Output goes to `docs/assets/illustrations/` and `docs/assets/models/`, and is committed. The generator uses the standard library only and is deterministic. It stops if a label overlaps another or runs off the sheet; `--draft` turns that into a warning.
 
+## Fly-throughs
+
+`docs/fly/` is a page of its own, copied into the site as it stands: ES modules, three.js in `vendor/`, no build step. Each building is one module (`tatlin.js`, `newton.js`, `mile.js`) on a small shared engine for the air, water, city and camera.
+
+Dimensions are never typed into those modules. They come from `docs/fly/data/facts.json`, which the generator writes from the records and models. The city plans and the stars in the same folder are made by hand-run scripts that need the network:
+
+```bash
+uv run --with shapely python scripts/cities.py chicago
+python3 scripts/stars.py path/to/bsc5.dat.gz   # needs ephem
+```
+
 ## Future directions
 
 See `docs/ideas.md` for project directions that came out of the initial design session — the five nearby variants, and one blend. This catalog (direction #1) is the first of them.

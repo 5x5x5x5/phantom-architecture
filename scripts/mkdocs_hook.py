@@ -3,7 +3,8 @@
 The prose lives in ``docs/``; the facts live in ``catalog/``. When the site is
 built this hook writes the sidebar, each entry's heading, metadata, drawings,
 sources and next link, and the contents list on the front page, all from the
-same records the drawings are made from.
+same records the drawings are made from. A building with a poster in
+``docs/fly/posters/`` has a fly-through, and gets a link to it.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from mkdocs.utils import get_relative_url  # noqa: E402
 from records import NUMERALS, PARTS, ROOT, Record, load  # noqa: E402
 
 SHEETS = ROOT / "docs" / "assets" / "illustrations"
+POSTERS = ROOT / "docs" / "fly" / "posters"
 
 
 def on_config(config):
@@ -36,6 +38,7 @@ def on_config(config):
     config.nav = [
         {"Front matter": "index.md"},
         {"The line-up": "line-up.md"},
+        {"Fly-throughs": "fly-throughs.md"},
         *parts,
         {"Method & sources": "about.md"},
         {"Project ideas": "ideas.md"},
@@ -77,6 +80,7 @@ def on_page_markdown(markdown, page, config, files):
             f'<dt>Status</dt><dd><span class="status-chip">{_inline(r.chip)}</span></dd>'
             f"\n</dl>\n\n"
             f"<!-- sheet: {r.slug} -->\n\n"
+            f"{_flight(r, page)}"
             f"{markdown.strip()}\n\n"
             f"## Sources\n\n{sources}\n\n---\n\n{onward}\n"
         )
@@ -84,10 +88,26 @@ def on_page_markdown(markdown, page, config, files):
         markdown = markdown.replace("<!-- contents -->", _contents())
     elif page.file.src_uri == "line-up.md":
         markdown = markdown.replace("<!-- sizes -->", _sizes())
+    elif page.file.src_uri == "fly-throughs.md":
+        cards = "".join(_flight(r, page) for r in load().values())
+        markdown = markdown.replace("<!-- flights -->", f'<div class="flights">{cards}</div>')
     return re.sub(
         r"<!-- sheet: ([\w-]+)(?: \| (.+?))? -->",
         lambda f: f'<div data-sheet="{f[1]}" title="{escape(f[2] or "")}"></div>',
         markdown,
+    )
+
+
+def _flight(r: Record, page) -> str:
+    """A link to the building's fly-through, if it has one."""
+    if not (POSTERS / f"{r.slug}.webp").exists():
+        return ""
+    fly = get_relative_url("fly/", page.url)
+    return (
+        f'<a class="flight" href="{fly}#{r.slug}">'
+        f'<img src="{fly}posters/{r.slug}.webp" alt="" width="1000" height="1300" loading="lazy">'
+        f"<span><strong>{'Fly through it' if _record(page) else escape(r.name)}</strong>"
+        f"<small>{'At full size, in about two minutes' if _record(page) else escape(f'{r.by}, {r.dates or r.year}')}</small></span></a>\n\n"
     )
 
 

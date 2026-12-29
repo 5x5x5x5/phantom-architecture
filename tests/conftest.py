@@ -1,6 +1,7 @@
-"""Every entry is modelled and drawn once, in parallel, for the whole run."""
+"""Every entry is modelled and drawn once, in parallel, and the site built once."""
 
 import math
+import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
@@ -11,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from illustrations import build  # noqa: E402
 from illustrations.registry import MODELS  # noqa: E402
-from records import load  # noqa: E402
+from records import ROOT, load  # noqa: E402
 
 
 def _box(pts):
@@ -54,3 +55,14 @@ def drawn(pool):
 def bounds(pool):
     slugs = list(load())
     return dict(zip(slugs, pool.map(_bounds, slugs)))
+
+
+@pytest.fixture(scope="session")
+def site(tmp_path_factory):
+    out = tmp_path_factory.mktemp("site")
+    done = subprocess.run(
+        [sys.executable, "-m", "mkdocs", "build", "--strict", "--site-dir", str(out)],
+        cwd=ROOT, capture_output=True, text=True,
+    )  # fmt: skip
+    assert done.returncode == 0, done.stderr
+    return out

@@ -11,6 +11,8 @@ designs that were drawn, modeled, or otherwise imagined but never built
     docs/
       index.md                          Front matter / introduction
       line-up.md                        Every building at one scale
+      fly-throughs.md                   The three flights, and what in them is
+                                        conjecture
       ideas.md                          Six project directions from the
                                         original design session — this
                                         catalog is #1
@@ -27,6 +29,15 @@ designs that were drawn, modeled, or otherwise imagined but never built
       assets/models/                    The same models as JSON, for the viewer
       javascripts/model.js              The turnable-model viewer (WebGL 2)
       stylesheets/archive.css           Custom CSS (paper/blueprint palette)
+      fly/                              The fly-throughs: a page of its own, no
+                                        build step
+        js/main.js                      The player: menu, captions, controls
+        js/{tatlin,newton,mile}.js      One building each: scene, path, captions
+        js/{air,stage,water,city,clouds,build}.js   Shared engine
+        data/facts.json                 Dimensions, written by the generator
+        data/{petrograd,chicago,stars}.json   Written by scripts/cities.py and
+                                        scripts/stars.py (by hand, need network)
+        vendor/                         three.js r184, MIT
     scripts/generate_illustrations.py   Deterministic generator (entry point)
     scripts/records.py                  Reads catalog/
     scripts/mkdocs_hook.py              Builds each page around its prose
@@ -34,8 +45,10 @@ designs that were drawn, modeled, or otherwise imagined but never built
                                         solid.py (geometry), view.py (camera,
                                         hidden lines, shadows), sheet.py (the
                                         page and its labels), lineup.py,
-                                        refs.py (scale references)
-    tests/                              Sizes, sources, prose, built site
+                                        refs.py (scale references), tours.py
+                                        (facts for the fly-throughs)
+    scripts/cities.py, stars.py         City plans and stars for the flights
+    tests/                              Sizes, sources, prose, built site, flights
 
 ## Facts and drawings
 
@@ -45,6 +58,8 @@ designs that were drawn, modeled, or otherwise imagined but never built
   or guessed for the drawing. Never put a guess under `[size]`.
 - Every entry has at least two sources.
 - Models are in metres: x east, y north, z up.
+- A fly-through takes its dimensions from `facts.json`, not from numbers typed
+  into its module. Its captions say what is conjecture.
 - After changing a record or a model, run the generator and commit what it
   writes. The tests fail if the files are out of date.
 

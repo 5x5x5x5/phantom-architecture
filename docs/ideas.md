@@ -28,9 +28,9 @@ LLM-seeded *new* unbuilt buildings in the voice of historical architects — Bou
 
 Pick four to six iconic unbuilt buildings and render each as a navigable 3D model the reader flies through — Boullée's Newton cenotaph at dusk, Tatlin spinning, Wright's mile rising out of Chicago. Weeks of work per building but genuinely impressive output.
 
-**Status:** partly answered by this site. Every entry now has a model the reader can turn, and four can be cut open, but they are seen from outside, as drawings. Walking through one is still to do.
+**Status:** begun. Three can be [flown through](fly-throughs.md): Tatlin's tower, Newton's cenotaph by day and by night, and Wright's mile. The camera keeps to a path, though the reader can look about and steer round the outside at the end. Walking in at will is still to do. The other entries have a model that can be turned, and four of those can be cut open.
 
-**Effort:** one to two months for a meaningful set.
+**Effort:** less than expected for a fly-through. Free walking would need every room to be finished, not only the ones the camera passes.
 
 ## 5. The impossible skyline
 

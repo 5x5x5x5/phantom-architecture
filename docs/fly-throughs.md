@@ -1,0 +1,32 @@
+---
+title: Fly-throughs
+description: Three buildings from the catalog, at full size, to fly round and through.
+---
+
+# Fly-throughs
+
+Three of the buildings can be flown through at full size. A flight lasts about two minutes and keeps to a path, with a few lines of text at each stop. You can pause it, drag to look about, skip from stop to stop, and at the end steer round the building yourself.
+
+<!-- flights -->
+
+They are made from the same measurements as the drawings, and what cannot be measured has to be invented. A drawing can leave a side blank and a flight cannot, so there is more of our guesswork in these than anywhere else on the site. This is where it is.
+
+## Tatlin's tower
+
+The two spirals, the leaning mast and the four rooms are measured from the elevations Punin published in 1920. The rooms turn at the rates he gives for three of them; the hourly rate of the fourth is what is usually said. Tatlin's drawings fix no site. The tower is generally supposed to have been meant for the Neva, and it stands across the river here on that supposition.
+
+The rivets, the glazing, the lifts and everything seen inside the rooms are ours. So is the hour of the projection on the clouds, though the words are the ones on the banner over the model. The city is today's St Petersburg, whose centre has kept its old plan and most of its roof line.
+
+## Newton's cenotaph
+
+The sphere, its terraces, the tunnel, the stair and the tomb follow Boullée's plan and sections, and the size comes from the figures he drew beside them. He put it nowhere in particular, so it stands on a plain.
+
+He gives no date for the stars. We have used the sky over London on the night Newton died, with 438 of its stars carried back to 1727 from a modern catalogue. The holes in his section slope down towards the tomb, and from that slope it follows that one star would sometimes let the Sun through. That is our deduction, and it needs the tomb to face south at the latitude of Paris. Nothing we have found says he intended it.
+
+## The Mile-High
+
+The shape is measured from Wright's plan and three elevations. The lifts climb at the mile a minute he promised, and between the ground and the top the camera climbs with them. The shadow is worked out for Chicago on 16 October, the day he unveiled the drawing, by sun time.
+
+He spoke of the lakefront near the planetarium. The island beside it is our choice. The materials are too: his sheet is tinted in ochres and blue, and we have read them as metal and glass. The city is Chicago's own survey of its buildings with everything it dates after 1956 left out. Where that left a gap, a plain block as high as its neighbours fills it, and some thirty landmarks of the time have been given their real heights and a rough outline. Beyond about four kilometres from the Loop the houses are invented, on the real grid of streets. The shoreline is today's.
+
+[Method & sources](about.md#the-fly-throughs) has the credits for the maps and the stars.

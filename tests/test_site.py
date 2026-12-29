@@ -1,23 +1,10 @@
 """The built site."""
 
 import re
-import subprocess
-import sys
 
 import pytest
 
-from records import ROOT, load
-
-
-@pytest.fixture(scope="session")
-def site(tmp_path_factory):
-    out = tmp_path_factory.mktemp("site")
-    done = subprocess.run(
-        [sys.executable, "-m", "mkdocs", "build", "--strict", "--site-dir", str(out)],
-        cwd=ROOT, capture_output=True, text=True,
-    )  # fmt: skip
-    assert done.returncode == 0, done.stderr
-    return out
+from records import load
 
 
 @pytest.mark.parametrize("slug", load())
