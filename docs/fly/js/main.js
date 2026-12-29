@@ -27,6 +27,7 @@ const FLIGHTS = {
   "fun-palace": { file: "./funpalace.js", need: ["lea.json"], minutes: "2 min" },
   "walking-city": { file: "./walking.js", need: ["midtown.json"], minutes: "2 min" },
   "plug-in-city": { file: "./plugin.js", need: [], minutes: "2 min" },
+  "continuous-monument": { file: "./monument.js", need: ["midtown.json"], minutes: "2 min" },
 };
 const ORDER = Object.keys(FLIGHTS);
 const $ = (id) => document.getElementById(id);

@@ -138,3 +138,9 @@ Manhattan is the city of 1960 from the survey also used for the dome, and the de
 The tubes are Cook's: nine feet thick, at 45 degrees, meeting every 144 feet. The heights are scaled from his section of 1964, and the depth behind it is ours. The lives of the parts come from his table. The plaza, the arrangement of the shops and offices, the colours, the fields and the village are ours. So are the last two scenes, the heap behind the city and the line across the Channel, though the record does mention a version that crosses it.
 
 A crane on the roof of a tower that widens upwards can reach only the topmost homes once the tower is full. The flight shows it doing that. In the scene where a year takes a second the other homes are exchanged as well, and nothing in the drawings we have seen explains how. The Nakagin tower is a simplified model with the right number of rooms.
+
+## The Continuous Monument
+
+There is nothing here to measure. The monument was a series of collages, and the squares were deliberately given no size. The wall on the cliff is counted off in squares from the coastal collage of 1969, with each square taken as eight metres. The desert, the river and New York follow descriptions of the other pictures and not the pictures themselves. The New York is that of about 1960.
+
+The table, the jewel and the city use one model at three sizes, to show what Gian Piero Frassinelli said about the squares: three centimetres, three millimetres and thirty metres. What stands beside each is ours. So are the caravan and the park among the old skyscrapers, and so is the moment when the building sinks into the ground. Superstudio's later pictures show only the grid that was left.
