@@ -16,6 +16,7 @@ is measured from the site and each other from the one before.
 from __future__ import annotations
 
 import argparse
+import ast
 import base64
 import json
 import math
@@ -26,7 +27,7 @@ import urllib.request
 from pathlib import Path
 
 from shapely import make_valid, set_precision
-from shapely.geometry import MultiPolygon, Point, Polygon, box, shape
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import linemerge, polygonize, unary_union
 from shapely.strtree import STRtree
 
@@ -188,10 +189,170 @@ def petrograd(cache: Path) -> None:
           green=rings_of(green, 1500), credit="© OpenStreetMap contributors, ODbL")  # fmt: skip
 
 
+# --- Chicago ---------------------------------------------------------------------
+
+# The Illinois on Northerly Island, 420 m south of the Adler Planetarium.
+MILE = Site(41.862520, -87.606318)
+
+# What the survey has wrong, or cannot say: buildings it dates before 1957 that
+# are later, and the towers of 1956 in tiers. Each tier is how far in it stands
+# from the street, in metres, its height, and the slope of its roof.
+LATER = {813548, 356188, 815886, 353753, 357885, 310518, 351864, 356929, 361856, 371584, 836579, 858873, 363575}
+TIERS = {
+    814554: [(0, 78, 0), (7, 140, 0), (10, 162, 0)],  # One North LaSalle
+    355637: [(0, 86, 0), (24, 160, 3), (30, 169, 0)],  # Civic Opera
+    358297: [(0, 88, 0), (13, 163, 0)],  # Field Building
+    814415: [(0, 92, 0), (6, 128, 0), (9, 141, 5)],  # Steuben Club
+    868402: [(0, 62, 0), (16, 155, 0), (21, 170, 9), (27, 184, 3)],  # Board of Trade
+    352495: [(0, 88, 0), (8, 142, 0), (12, 156, 0)],  # LaSalle-Wacker
+    358766: [(0, 92, 0), (8, 145, 0)],  # Bankers Building
+    880576: [(0, 80, 0), (4, 150, 2), (6, 159, 3)],  # Mather Tower
+    352480: [(0, 92, 0), (10, 132, 2), (15, 159, 6)],  # Jewelers Building
+    355506: [(0, 84, 0), (8, 145, 2), (11, 168, 9)],  # Pittsfield
+    355588: [(0, 90, 0), (8, 145, 4)],  # Foreman State National Bank
+    814568: [(0, 100, 0), (4, 136, 4)],  # Willoughby Tower
+    868606: [(0, 98, 0), (7, 121, 2)],  # 333 North Michigan
+    814257: [(0, 84, 0), (6, 140, 0), (11, 153, 3)],  # Carbide and Carbon
+    868399: [(0, 70, 0), (5, 138, 3)],  # Roanoke
+    822751: [(0, 88, 0), (13, 122, 0), (15, 142, 9)],  # Straus Building
+    837491: [(0, 66, 0), (6, 100, 0), (10, 150, 0), (14, 172, 2)],  # Palmolive
+    348741: [(0, 16, 0), (19, 112, 0), (24, 141, 6)],  # Tribune Tower
+    351612: [(0, 88, 0), (13, 99, 5)],  # London Guarantee
+    355586: [(0, 82, 0), (9, 112, 6), (13, 173, 4)],  # Chicago Temple
+    341177: [(0, 66, 0), (38, 110, 0), (41, 145, 5)],  # Furniture Mart
+    351004: [(0, 78, 0), (33, 104, 2)],  # Merchandise Mart
+    365860: [(0, 88, 0), (17, 105, 0)],  # Stevens Hotel
+    860336: [(0, 20, 0), (18, 183, 0)],  # Prudential
+    814863: [(0, 43, 0), (30, 74, 2)],  # Auditorium
+    364784: [(0, 58, 0), (28, 68, 0)],  # Post Office
+    881847: [(0, 15, 0)],  # Art Institute
+    346210: [(0, 11, 2)],  # Navy Pier
+    371641: [(0, 20, 0), (16, 25, 4)],  # Field Museum
+    370695: [(0, 12, 0), (34, 22, 5)],  # Shedd Aquarium
+}
+WHITEHALL, KNICKERBOCKER = "WHITEHALL HOTEL", "KNICKERBOCKER HOTEL"
+
+
+def number(v: object) -> int:
+    try:
+        return int(float(v or 0))
+    except (TypeError, ValueError):
+        return 0
+
+
+def chicago(cache: Path) -> None:
+    site = MILE
+    survey = {}
+    where = "within_circle(the_geom,41.8720,-87.6250,4300)"
+    for page in range(0, 25000, 5000):
+        form = {"$where": where, "$order": "bldg_id", "$limit": "5000", "$offset": str(page),
+                "$select": "the_geom,bldg_id,bldg_name1,stories,year_built,t_add1,pre_dir1,st_name1,shape_area"}  # fmt: skip
+        for b in fetch(cache, f"chi_{page}.json", SURVEY, form):
+            survey[int(b["bldg_id"])] = b
+    q = "[out:json][timeout:180];"
+    near = "41.80,-87.75,41.93,-87.55"
+    rivers = fetch(cache, "chi_wr.json", OVERPASS, {"data": f'{q}relation["natural"="water"]({near});out geom qt;'})
+    ponds = fetch(cache, "chi_w.json", OVERPASS, {"data": f'{q}way["natural"="water"]({near});out tags geom qt;'})
+    coast = fetch(cache, "chi_coast.json", OVERPASS, {"data": f'{q}(way["man_made"~"pier|breakwater|groyne"](41.84,-87.64,41.905,-87.55);'
+                  'rel(around:2500,41.8663,-87.6068)["name"="Lake Michigan"];);out geom qt;'})  # fmt: skip
+
+    # the lake and the river
+    inner = box(-7200, -5600, 7200, 7200)
+    lake = unary_union([area_of(site, e) for e in coast["elements"] if e["type"] == "relation"])
+    water = [area_of(site, e) for e in rivers["elements"] + ponds["elements"] if e.get("tags", {}).get("natural") == "water"]
+    water = unary_union([a for a in water if not a.is_empty and a.area > 9000])
+    walls_ = [LineString(site.line(e["geometry"])) for e in coast["elements"]
+              if e["type"] == "way" and e["tags"]["man_made"] == "breakwater" and len(e.get("geometry", [])) > 1]  # fmt: skip
+    walls_ = unary_union([w.buffer(4.5, cap_style="flat") for w in walls_ if w.length > 150 and w.centroid.y > -1500])
+    close = lake.intersection(inner).union(water.intersection(inner))
+    close = close.union(box(-320, 3400, 420, 3800))  # the filtration plant was still being built
+    base = Polygon([(-200, 62), (-26, 178), (26, 178), (200, 62), (196, 20), (36, -262), (-36, -262), (-196, 20)])
+    close = close.difference(base).buffer(-3).buffer(3).simplify(1.6)
+    far = lake.intersection(Point(0, 0).buffer(76_000, 48)).simplify(70).difference(inner)
+    land = Point(0, 0).buffer(76_000, 48).difference(unary_union([close, far.buffer(1)])).union(walls_.difference(base))
+    rings = [r for r in rings_of(land, 1500)]
+
+    # buildings
+    def shape_of(b: dict) -> Polygon:
+        g = b["the_geom"]
+        g = ast.literal_eval(g) if isinstance(g, str) else g
+        parts = [Polygon([site.at(la, lo) for lo, la in p[0]], [[site.at(la, lo) for lo, la in r] for r in p[1:]]) for p in g["coordinates"]]
+        return max((q_ for p in parts for q_ in polygons(make_valid(p))), key=lambda p: p.area, default=Polygon())
+
+    known = []
+    for k, b in survey.items():
+        p = shape_of(b)
+        if p.is_empty or p.area < 28:
+            continue
+        known.append((k, b, p, number(b.get("year_built")), number(b.get("stories"))))
+    old = [(p.centroid, s) for _, _, p, y, s in known if 1800 < y <= 1956 and s]
+    tree = STRtree([c for c, _ in old])
+
+    rnd = random.Random(1956)
+    solids, houses = [], []
+    for k, b, p, year, storeys in known:
+        c = p.centroid
+        lakeward = c.x > -1520 and -1000 < c.y < 2830 or c.x > -1120 and c.y < 3480 or c.x > -600
+        yards = -2360 < c.x < -1990 and -900 < c.y < 1180
+        built = 1800 < year <= 1956 and k not in LATER or k in TIERS
+        named = b.get("bldg_name1") or ""
+        if k in TIERS:
+            for inset, height, lean in TIERS[k]:
+                for q_ in polygons(set_precision(p.buffer(-inset, join_style="mitre").simplify(1.0), 1 / Q)):
+                    if q_.area > 25:
+                        solids.append((q_, height, slope(q_, lean) if lean else 0.0))
+            continue
+        if not built and year == 0 and k not in LATER:
+            if storeys > 12 and not any(w in named for w in ("WRIGLEY", WHITEHALL, KNICKERBOCKER)):
+                continue  # later, by its height
+            built = True
+            if not storeys:
+                storeys = 1 if p.area < 70 else 2 if p.area < 260 else rnd.choice((1, 2, 3)) if p.area < 1500 else rnd.choice((1, 2, 4))
+        if not built:
+            # A lot built on since. In 1956 something else stood here: a plain
+            # block, about as high as its older neighbours.
+            if lakeward or yards or p.area > 9000:
+                continue
+            around = sorted(old[i][1] for i in tree.query(c.buffer(150)))
+            storeys = min(around[len(around) // 2] if around else 2, 9)
+            if c.y > 4350 and c.x > -1700:
+                storeys = min(storeys, 5)
+        if lakeward and (c.x > -900 or year == 0) and "WRIGLEY" not in named:
+            continue
+        height = 3.75 * storeys + 5 if storeys > 7 else 3.6 * storeys + 1.8 if storeys > 3 else 3.3 * storeys + 1.4
+        height *= rnd.uniform(0.96, 1.05)
+        if "WRIGLEY" in named:
+            for inset, h_, lean in (((0, 66, 0), (12, 118, 0), (15, 130, 4)) if p.area > 1200 and storeys > 20 else ((0, 66, 0),)):
+                solids += [(q_, h_, slope(q_, lean) if lean else 0.0) for q_ in polygons(set_precision(p.buffer(-inset, join_style="mitre"), 1 / Q)) if q_.area > 25]
+            continue
+        r = p.minimum_rotated_rectangle
+        if p.area < 460 and storeys <= 4 and r.area and p.area / r.area > 0.6:
+            (ax, ay), (bx, by), (cx, cy) = r.exterior.coords[:3]
+            w, d, turn = math.hypot(bx - ax, by - ay), math.hypot(cx - bx, cy - by), math.atan2(by - ay, bx - ax)
+            s = math.sqrt(p.area / r.area)
+            houses.append((round(c.x * Q), round(c.y * Q), round(w * s * Q), round(d * s * Q), round(height * Q), round(math.remainder(turn, math.pi) * 1e4), rnd.randrange(32768)))
+            continue
+        p = Polygon(p.exterior, [i for i in p.interiors if Polygon(i).area > 60]).simplify(1.0 if storeys > 12 else 1.8)
+        tiers = [(0, 1.0)]
+        if storeys >= 24 and p.area > 420:
+            tiers = [(0, 0.72), (3.5, 0.9), (7, 1.0)]
+        for inset, share in tiers:
+            for q_ in polygons(set_precision(p.buffer(-inset, join_style="mitre") if inset else p, 1 / Q)):
+                if q_.area > 40:
+                    solids.append((q_, height * share, 0.0))
+    # the Morrison Hotel, pulled down in 1965
+    mx, my = site.at(41.88165, -87.63015)
+    solids += [(box(mx - 24, my - 28, mx + 24, my + 28), 72, 0.0), (box(mx - 13, my - 13, mx + 13, my + 13), 160, 3.0)]
+    flat = [v for h in houses for v in h]
+    write("chicago", count=len(solids) + len(houses), quarter=Q, solids=pack(solids, 1956),
+          houses=base64.b64encode(struct.pack(f"<{len(flat)}h", *flat)).decode(), land=rings,
+          credit="City of Chicago building footprints; © OpenStreetMap contributors, ODbL")  # fmt: skip
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)

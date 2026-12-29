@@ -136,43 +136,103 @@ def voisin_sheets(rec: Record, m: Model) -> list[Sheet]:
 # --- Mile-High --------------------------------------------------------------
 
 
-def _kite(k: float, nose: float = 1.0) -> list[P2]:
+# Measured from Wright's plan at the base and his three elevations. The tower is
+# one straight taper; what goes up plumb comes out through its leaning faces.
+KITE = {"prow": -88.0, "corner": (61.0, 17.7), "nose": 53.3}
+TAPER = {"from": 37.5, "tip": 0.067, "about": -15.0, "nose_end": 1205.0}
+LIFTS = {
+    "x": (14.6, 29.0),
+    "y": (-36.2, -28.7, -22.5, -16.0, -4.0),  # each bank's own strip of the wall
+    "floors": (868.0, 1021.0, 1203.0, 1376.0),  # the last floor each one serves
+    "parapet": 30.0,
+    "last": {"x": (10.0, 14.6), "y": (-20.0, -10.0), "tops": (1609.0, 1563.0)},  # west, east
+}
+GARDEN = {"nose": 35.2, "slope": 1.377, "top": 1013.0}  # a sharp prow out of the blunt nose
+BALCONIES = ((1368.0, 13.0, 33.0), (1602.0, 4.5, 30.0))  # height, half its width, its bracket
+BASE = {
+    "levels": 5, "drop": 7.5, "walk": 5.5, "tread": 15.3,
+    "park": ((-62.2, 8.5), (-166.8, 36.5), (-12.7, -225.5), (-12.0, -94.0)),  # west side
+    "deck": ((-8.4, 137.5), (-158.8, 51.0), (-88.0, 36.0), (-8.4, 84.0)),
+    "ramps": (((61.0, 16.2), (170.0, 49.0)), ((0.0, 53.3), (0.0, 153.0)), ((-61.0, 16.2), (-170.0, 49.0)), ((0.0, -86.0), (0.0, -238.0))),
+    "wide": 14.0,
+}  # fmt: skip
+
+
+def _drawn_in(z: float, top: float) -> float:
+    """How far the plan has closed on its vanishing point at this height."""
+    k = (z - TAPER["from"]) / (top - TAPER["from"])
+    return 1 - (1 - TAPER["tip"]) * min(max(k, 0.0), 1.0)
+
+
+def _kite(k: float) -> list[P2]:
     """The plan: a 60° prow to the south, a blunt 120° nose to the north."""
-    return [(0, -88 * k), (61 * k, 17.7 * k), (0, 17.7 * k + 35.6 * k * nose), (-61 * k, 17.7 * k)]
+    (cx, cy), o = KITE["corner"], TAPER["about"]
+    return [(x * k, o + (y - o) * k) for x, y in ((0, KITE["prow"]), (cx, cy), (0, KITE["nose"]), (-cx, cy))]
+
+
+def _meets(x: float, y: float, top: float) -> float:
+    """The height at which a plumb line comes out through a long face."""
+    o, run = TAPER["about"], KITE["corner"][0] / (KITE["corner"][1] - KITE["prow"])
+    k = (abs(x) / run - y + o) / (o - KITE["prow"])
+    return TAPER["from"] + (1 - k) / (1 - TAPER["tip"]) * (top - TAPER["from"])
 
 
 @model("mile-high")
 def illinois(rec: Record) -> Model:
     m = Model()
     h = rec.size["height"]
-    for i in range(5):  # terraces of parking and entrances
-        m.prism(_kite(2.75 - 0.32 * i), 9 * i, 9 * (i + 1))
-    for x, y, a in ((-1, -1, 30), (1, -1, -30), (-1, 1, -45), (1, 1, 45)):
-        c = (x * 128, -40 if y < 0 else 78)
-        m.box(c, 34, 120, 0, 10, a, style="f")
+    drop, n = BASE["drop"], BASE["levels"]
+    deck = n * drop
 
-    def at(z: float) -> float:  # how far the plan has drawn in at this height
-        return 1.0 - 0.545 * min((z - 45) / 955, 1.0)
+    # terraces of cars on the long sides, landing decks on the short ones
+    for e in (-1, 1):
+        a, b, c, d = [(-e * x, y) for x, y in BASE["park"]]
+        for i in range(n):
+            def at(p: P2, q: P2, k: float) -> P2:
+                return (p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k)
 
-    def lower(z: float) -> list[P2]:
-        return _kite(at(z), 1.0)
+            m.prism([at(a, b, i / n), at(a, b, (i + 1) / n), at(d, c, (i + 1) / n), at(d, c, i / n)], 0, deck - drop * i)
+        m.prism([(-e * x, y) for x, y in BASE["deck"]], 0, deck - drop)
+    for (x0, y0), (x1, y1) in BASE["ramps"]:
+        run = math.hypot(x1 - x0, y1 - y0)
+        ux, uy = (y1 - y0) / run * BASE["wide"] / 2, -(x1 - x0) / run * BASE["wide"] / 2
+        lo = [(x0 + ux, y0 + uy, 0), (x0 - ux, y0 - uy, 0), (x1 - ux, y1 - uy, 0), (x1 + ux, y1 + uy, 0)]
+        m.loft([lo, [(x, y, deck if i < 2 else 1.0) for i, (x, y, _) in enumerate(lo)]])
+    m.prism(_kite(1.09), 0, deck)
 
-    m.loft([lift(lower(z), z) for z in (45, 1000)])
-    m.loft([lift(_kite(0.452, 0.35), 1000), lift(_kite(0.44, 0.35), 1372)])
-    m.loft([lift(_kite(0.23, 0.6), 1372), lift(_kite(0.16, 0.6), h - 30), lift(_kite(0.05, 0.6), h)])
-    m.line([(0, 0, h), (0, 0, h + 122)], "e")
-    # lift shafts ride up the faces and stop, each at the last floor it serves
-    for (x, y), top in (((-0.62, -0.02), 896), ((0.62, -0.02), 1061), ((-0.36, -0.42), 1234), ((0.36, -0.42), 1402), ((0, 0.24), 1576)):
-        lo, hi = at(45), 0.455
-        rings = []
-        for z, k in ((45, lo), (1000, hi), (top, hi)) if top > 1000 else ((45, lo), (top, at(top))):
-            rings.append(lift(rect((x * 61 * k * 1.12, y * 88 * k * 1.06), 15, 15, 30 if x < 0 else -30), z))
-        m.loft(rings)
+    def plan(z: float) -> list[P2]:
+        p = _kite(_drawn_in(z, h))
+        return p if z < TAPER["nose_end"] - 0.5 else [p[0], p[1], p[3]]
+
+    end = TAPER["nose_end"]
+    m.loft([lift(_kite(_drawn_in(z, h)), z) for z in (deck, end)])
+    m.loft([lift(plan(z), z) for z in (end, h - 0.5)])
+
+    # the lifts go up plumb, so the faces lean away from them
+    (x0, x1), ys = LIFTS["x"], LIFTS["y"]
+    for e in (-1, 1):
+        for lo, hi, top in zip(ys, ys[1:], LIFTS["floors"]):
+            m.prism([(e * x0, lo), (e * x1, lo), (e * x1, hi), (e * x0, hi)], deck, top)
+            m.prism([(e * (x1 - 4.4), lo), (e * x1, lo), (e * x1, lo + 4.4), (e * (x1 - 4.4), lo + 4.4)], top, top + LIFTS["parapet"])
+        foot = [(e * x1, y, _meets(x1, y, h)) for y in ys]
+        m.line([(e * x0, ys[0], _meets(x0, ys[0], h)), *foot], "e")
+    (x0, x1), (y0, y1) = LIFTS["last"]["x"], LIFTS["last"]["y"]
+    for e, top in zip((-1, 1), LIFTS["last"]["tops"]):
+        m.prism([(e * x0, y0), (e * x1, y0), (e * x1, y1), (e * x0, y1)], LIFTS["floors"][-1] - 40, top)
+
+    # the gardens
+    nose, slope, top = GARDEN["nose"], GARDEN["slope"], GARDEN["top"]
+    cx, cy = plan(top)[1]
+    m.prism([(0, nose), (-cx, nose - cx * slope), (cx, nose - cx * slope)], 300, top)
+    for z, half, bracket in BALCONIES:
+        back = plan(z)[1][1] - 1
+        rim = [(half, back), (0, back + half * 0.8), (-half, back)]
+        m.loft([[(0, back, z - bracket)] * 3, lift(rim, z)])
+
+    m.line([(0, -19.0, h - 0.5), (0, -19.0, h + 122)], "e")
     for i in range(1, 44):  # every twelfth floor
-        z = 45 + (h - 45) * i / 44
-        plan = lower(z) if z < 1000 else _kite(0.445, 0.35) if z < 1372 else _kite(0.23 - 0.07 * (z - 1372) / (h - 1402), 0.6)
-        if z < h - 35:
-            m.line(lift(plan, z, close=True), "x")
+        z = deck + (h - deck) * i / 44
+        m.line(lift(plan(z), z, close=True), "x")
     return m
 
 

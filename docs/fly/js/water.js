@@ -4,7 +4,7 @@ import * as T from "../vendor/three.module.min.js";
 import { shader } from "./air.js";
 
 export class Water {
-  constructor({ size = 9000, deep = [0.012, 0.02, 0.022], swell = 1, share = 0.5, ice = 0, height = 0 } = {}) {
+  constructor({ size = 9000, deep = [0.012, 0.02, 0.022], swell = 1, share = 0.5, ice = 0, height = 0, lit = "1.0", head = "", uniforms = {}, wide = 0 } = {}) {
     this.share = share;
     this.height = height;
     this.target = new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType });
@@ -13,6 +13,8 @@ export class Water {
     this.view = new T.Matrix4();
     this.material = shader({
       uniforms: {
+        ...uniforms,
+        wide: { value: wide },
         mirror: { value: this.target.texture },
         view: { value: this.view },
         deep: { value: new T.Vector3(...deep) },
@@ -24,7 +26,8 @@ export class Water {
         void main(){ vec4 w = modelMatrix * vec4(position, 1.0); vWorld = w.xyz; vMirror = view * w; gl_Position = projectionMatrix * viewMatrix * w; }`,
       fragmentShader: /* glsl */ `
         varying vec3 vWorld; varying vec4 vMirror;
-        uniform sampler2D mirror; uniform vec3 deep, sunlight; uniform float swell, ice;
+        uniform sampler2D mirror; uniform vec3 deep, sunlight; uniform float swell, ice, wide;
+        ${head}
         vec2 slope(vec2 p, float t){
           const float e = 0.35; float a = vnoise(p + vec2(t, t * 0.6)), b = vnoise(p * 1.7 - vec2(t * 0.8, -t));
           return vec2(vnoise(p + vec2(e + t, t * 0.6)) - a + vnoise(p * 1.7 + vec2(e - t * 0.8, t)) - b,
@@ -32,7 +35,8 @@ export class Water {
         }
         void main(){
           vec3 r = vWorld - cameraPosition; float dist = length(r); vec3 look = r / dist;
-          vec2 s = slope(vWorld.xy * 0.045, uClock * 0.16) * 0.42;
+          vec2 s = slope(vWorld.xy * 0.045, uClock * 0.16) * 0.42 * (wide > 0.0 ? ss(5200.0, 700.0, dist) : 1.0);
+          float sunny = ${lit};
           s += slope(vWorld.xy * 0.21, uClock * 0.5) * 0.46 * ss(1500.0, 60.0, dist);
           s += slope(vWorld.xy * 0.9, uClock * 1.1) * 0.34 * ss(260.0, 10.0, dist);
           s *= swell;
@@ -48,10 +52,17 @@ export class Water {
           m /= w;
           vec3 body = deep * (0.35 + 2.4 * dot(uHorizon, vec3(0.333)));
           vec3 c = mix(body, m, clamp(f, 0.0, 0.94));
+          if (wide > 0.0) {
+            /* seen from the air: cat's-paws, and shoals along the shore */
+            float paws = fbm(vWorld.xy * 0.0011 + vec2(uClock * 0.0015, 3.0)) - 0.5 + 0.5 * (vnoise(vWorld.xy * vec2(0.012, 0.004)) - 0.5) * ss(9000.0, 1500.0, dist);
+            c *= 1.0 + wide * paws * 0.55;
+            c = mix(c * 0.52, c, 0.25 + 0.75 * sunny);
+          }
           vec3 h = normalize(uSun - look);
           vec3 rough = normalize(vec3(-s * 0.35, 1.0));
           float spec = pow(max(dot(rough, h), 0.0), 340.0) * 9.0 + pow(max(dot(rough, h), 0.0), 60.0) * 0.35;
-          c += sunlight * spec * f * 3.0;
+          if (wide > 0.0) spec += pow(max(dot(normalize(vec3(-s * 0.12, 1.0)), h), 0.0), 26.0) * 0.14 * wide;
+          c += sunlight * spec * f * 3.0 * sunny;
           if (ice > 0.0) {
             /* pancake ice, gathered in drifts */
             float drift = ss(0.50, 0.70, fbm(vWorld.xy * 0.009 + vec2(5.0, uClock * 0.004)));

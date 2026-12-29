@@ -21,6 +21,7 @@ export const air = {
   uNight: { value: 0 },
   uClock: { value: 0 },
   uTurn: { value: 0 },
+  uMist: { value: new T.Vector4(0, 1, 0, 1) }, // a layer of cloud round the eye: foot, top, strength, reach
 };
 
 const START = Object.fromEntries(Object.entries(air).map(([k, u]) => [k, u.value.clone?.() ?? u.value]));
@@ -67,6 +68,7 @@ export function sunAt(latitude, declination, hourOfDay) {
 export const GLSL = /* glsl */ `
 uniform vec3 uSun, uZenith, uHorizon, uGlow, uCloudLit;
 uniform float uDensity, uScale, uStars, uCloud, uNight, uClock, uTurn;
+uniform vec4 uMist;
 
 /* smoothstep, but defined whichever way round its edges are */
 float ss(float a, float b, float x){ x = clamp((x - a) / (b - a), 0.0, 1.0); return x * x * (3.0 - 2.0 * x); }
@@ -95,14 +97,27 @@ float hazeOf(vec3 from, vec3 to){
   float mean = abs(b - a) < 1e-3 ? exp(-a) : (exp(-a) - exp(-b)) / (b - a);
   return 1.0 - exp(-len * uDensity * mean);
 }
+/* Being inside a cloud: how much of it lies between two points, with soft edges above and below. */
+float rampTo(float x){ x = max(x, 0.0); return x < 1.0 ? 0.5 * x * x : x - 0.5; }
+vec3 misted(vec3 c, vec3 from, vec3 to){
+  if (uMist.z <= 0.0) return c;
+  vec3 r = to - from; float len = length(r), w = (uMist.y - uMist.x) * 0.4;
+  r *= min(1.0, uMist.w / len); len = min(len, uMist.w);
+  if (abs(r.z) < 0.05) r.z = 0.05;
+  float a = from.z, b = from.z + r.z;
+  float inside_ = w * (rampTo((b - uMist.x) / w) - rampTo((b - uMist.y) / w) - rampTo((a - uMist.x) / w) + rampTo((a - uMist.y) / w)) / r.z;
+  vec3 white = uHorizon * 0.62 + uCloudLit * 0.42 + uGlow * 0.30 * pow(max(dot(r / len, uSun), 0.0), 3.0);
+  return mix(white * (0.94 + 0.10 * r.z / len), c, exp(-len * uMist.z * max(inside_, 0.0)));
+}
 vec3 hazed(vec3 c, vec3 from, vec3 to){
   vec3 d = normalize(to - from);
-  return mix(c, skyAt(normalize(vec3(d.xy, max(d.z, 0.0) * 0.6 + 0.015))), hazeOf(from, to));
+  c = mix(c, skyAt(normalize(vec3(d.xy, max(d.z, 0.0) * 0.6 + 0.015))), hazeOf(from, to));
+  return misted(c, from, to);
 }
 `;
 
 /** Give a built-in material the shared air, and any extra shader text. */
-export function dress(material, { uniforms = {}, vertex = "", vertexHead = "", head = "", color = "", glow = "", normal = "", key = "" } = {}) {
+export function dress(material, { uniforms = {}, vertex = "", vertexHead = "", head = "", color = "", glow = "", normal = "", light = "", key = "" } = {}) {
   material.fog = false;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, air, uniforms);
@@ -119,6 +134,7 @@ export function dress(material, { uniforms = {}, vertex = "", vertexHead = "", h
       .replace("#include <common>", `#include <common>\nvarying vec3 vWorld;\n${GLSL}\n${head}`)
       .replace("#include <color_fragment>", `#include <color_fragment>\n${color}`)
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>\n${normal}`)
+      .replace("#include <lights_fragment_end>", `#include <lights_fragment_end>\n${light}`)
       .replace("#include <opaque_fragment>", `
         vec3 look = normalize(vWorld - cameraPosition);
         vec3 worldN = normalize((vec4(normal, 0.0) * viewMatrix).xyz);
@@ -126,7 +142,7 @@ export function dress(material, { uniforms = {}, vertex = "", vertexHead = "", h
         outgoingLight = hazed(outgoingLight, cameraPosition, vWorld);
         #include <opaque_fragment>`);
   };
-  material.customProgramCacheKey = () => key + color.length + glow.length + vertex.length;
+  material.customProgramCacheKey = () => key + color.length + glow.length + vertex.length + light.length;
   return material;
 }
 
@@ -199,7 +215,7 @@ export class Air {
               c = mix(c, lit * mix(1.0, 1.6, uNight), veil * 0.86);
             }`}
             c += uGlow * 34.0 * ss(0.99990, 0.99997, s) * (1.0 - veil) * ss(-0.02, 0.0, d.z);
-            gl_FragColor = vec4(c, 1.0);
+            gl_FragColor = vec4(misted(c, cameraPosition, cameraPosition + d * 9000.0), 1.0);
           }`,
       }),
     );
@@ -210,10 +226,11 @@ export class Air {
   }
 
   /** Set the hour by the sun's direction. Returns true when shadows must be redrawn. */
-  set(sun, { density, tint = 1, moonlight = this.moonlight, fill = 1 } = {}) {
+  set(sun, { density, tint = 1, moonlight = this.moonlight, fill = 1, lift = 0 } = {}) {
     air.uSun.value.copy(sun);
     const alt = (Math.asin(sun.z) * 180) / Math.PI;
-    const [zenith, horizon, glow, light] = [1, 2, 3, 4].map((c) => hour(alt, c));
+    const [zenith, horizon, glow] = [1, 2, 3].map((c) => hour(alt, c));
+    const light = hour(alt + lift, 4); // from a height the sun stands higher
     air.uZenith.value.set(...zenith);
     air.uHorizon.value.set(...horizon);
     air.uGlow.value.set(...glow);

@@ -128,20 +128,28 @@ float pane, lit;
 float band(float x, float half_, float w){ return clamp((half_ - abs(x)) / max(w, 1e-4) + 0.5, 0.0, 1.0); }`;
 
 /** Plaster, glass and roofs. `paint` holds eight wall colours. */
-export function walls({ paint, facade, snow = 0, litShare = 0.05, lamp = [2.4, 1.35, 0.55], roof = [0.12, 0.11, 0.1], extra = "" }) {
+export function walls({ paint, facade, snow = 0, litShare = 0.05, lamp = [2.4, 1.35, 0.55], roof = [0.12, 0.11, 0.1], extra = "", boxes = false, light = "", head = "", uniforms = {} }) {
   const m = new T.MeshLambertMaterial({ color: 0xffffff });
   return dress(m, {
-    key: "walls" + extra.length,
+    key: "walls" + extra.length + boxes,
+    light,
     uniforms: {
+      ...uniforms,
       paint: { value: paint.map((c) => new T.Vector3(...c)) },
       facade: { value: new T.Vector4(...facade) },
       snow: { value: snow },
       litShare: { value: litShare },
       lamp: { value: new T.Vector3(...lamp) },
     },
-    vertexHead: "attribute vec4 aux; varying vec4 vAux; varying vec3 vFlat;",
-    vertex: "vAux = aux; vFlat = normal;",
-    head: HEAD,
+    ...(boxes
+      ? {
+          // one unit box, drawn many times: its walls are measured from its size
+          vertexHead: "attribute float seed; varying vec4 vAux; varying vec3 vFlat;",
+          vertex: `vec3 sc = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), instanceMatrix[2].z);
+            vAux = normal.z > 0.5 ? vec4(0.0, 0.0, seed, 0.0) : vec4(dot(vec2(-normal.y, normal.x), position.xy * sc.xy) + 200.0, position.z * sc.z, seed, sc.z); vFlat = normal;`,
+        }
+      : { vertexHead: "attribute vec4 aux; varying vec4 vAux; varying vec3 vFlat;", vertex: "vAux = aux; vFlat = normal;" }),
+    head: HEAD + head,
     color: /* glsl */ `
       pane = 0.0; lit = 0.0;
       float H = abs(vAux.w);
