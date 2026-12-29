@@ -43,9 +43,9 @@ The other half and the town follow the bird's-eye plate, simplified. The plate s
 
 ## Soane's Royal Palace
 
-The outside follows the one bird's-eye view that Soane published. He gives no dimensions, so the size is this catalog's guess, and the storey heights with it.
+The outside follows the one bird's-eye view that Soane published. We fitted a camera to the engraving and measured the plan from it, to within a few metres, because the engraving is not in exact perspective. He gives no dimensions. The scale comes from his remark that the portico was copied from the Pantheon's, and the heights come from the Pantheon's columns. A sketch of half a front, now at Yale, has other proportions, and we have not followed it.
 
-There is no drawing of the inside. For the rotunda we have Soane's word that the dome was "similar to that of the Pantheon", and have drawn the Pantheon. For the second dome we have his sentence about hidden light and a machine for the planets. The machine is ours, after the orreries of the time. So are the great houses along the park.
+There is no drawing of the inside. Soane says that there was a second dome under the first, smaller, with a space left between them for light, and that it was to show the Solar System with the help of machinery. The ring of columns that carries it, the hidden windows and the machine are ours. The machine is modelled on the orreries of the time. The great houses along the park are ours as well.
 
 ## Città Nuova
 

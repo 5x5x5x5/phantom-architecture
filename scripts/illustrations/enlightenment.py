@@ -353,89 +353,128 @@ def _row(m: Model, p: V, q: V, step: float, high: float, out: P2, w: str = "x") 
 
 @model("soane-royal-palace")
 def soane(rec: Record) -> Model:
-    """A triangle with three courts, reconstructed from the plate of 1828."""
+    """A triangle with three courts. The plan is measured off the plate of 1828 by
+    fitting a camera to it; the scale is the Pantheon's, whose portico Soane copied."""
     m = Model()
-    side = rec.assumed["side"]
-    big = side / math.sqrt(3)  # centre to corner
-    mid = big / 2  # centre to the middle of a side
-    base, order = 6.0, 12.0
-    roof = base + order + 3.0
+    p = rec.assumed["portico"]
+    entry = rec.assumed["side"] / math.sqrt(3)  # centre to a corner entrance
+    k = entry / 161.7  # the measured plan, in metres
+    order = 0.4275 * p  # the Pantheon's columns against the width of its portico
+    base = 5.0
+    roof = base + order + 2.9
+    mid, face, back = 61.0 * k, 69.5 * k, 54.0 * k  # axis, outer and court wall of a range
+    bend, front = 84.0 * k, 82.2 * k  # where the range turns, and the portico's foot
 
-    third = Model()  # one side and one corner, repeated three times
-    # facing south: the long front, its portico and its two small domes
-    def block(x0: float, x1: float, y0: float, y1: float, z: float, **kw) -> None:
-        third.box(((x0 + x1) / 2, (y0 + y1) / 2), x1 - x0, y1 - y0, 0, z, **kw)
+    third = Model()  # one side and one corner, repeated three times, facing south
+    def block(x0: float, x1: float, y0: float, y1: float, z: float, z0: float = 0.0, **kw) -> None:
+        third.box(((x0 + x1) / 2, (y0 + y1) / 2), x1 - x0, y1 - y0, z0, z, **kw)
 
-    y = -mid
+    def double(m: Model, c: P2, dx: float, dy: float, along: str) -> None:
+        """Two ridged roofs side by side, with a gutter between them."""
+        for s in (-1, 1):
+            if along == "x":
+                refs.ridge(m, (c[0], c[1] + s * dy / 4), dx, dy / 2 - 1.6, roof, roof + 1.8, "x")
+            else:
+                refs.ridge(m, (c[0] + s * dx / 4, c[1]), dx / 2 - 1.6, dy, roof, roof + 1.8, "y")
+
     for s in (-1, 1):
-        a, b = sorted((s * 26, s * (side / 2 - 34)))
-        block(a, b, y - 9, y + 9, roof)
-        block(a - 0.8, b + 0.8, y - 10, y + 10, base, style="f")
-        _row(third, (a, y - 9, base), (b, y - 9, base), 4.4, order, (0, -1))
-        for i in range(12):  # figures on the cornice
-            x = a + (b - a) * (i + 0.5) / 12
-            third.line([(x, y - 8.6, roof), (x, y - 8.6, roof + 2.8)], "e")
-        c = (s * 78, y)
-        third.box(c, 24, 24, 0, roof + 3)
-        third.revolve([(9, roof + 3), (9, roof + 6), (6.6, roof + 9.4), (0, roof + 11)], c, 24)
-        third.box((s * 78, y + 22), 26, 26, 0, roof - 4)
-        third.revolve([(10, roof - 4), (8, roof - 0.8), (0, roof + 1.2)], (s * 78, y + 24), 20)
-    # the portico: eight columns wide, three deep
-    w, front = 0.33 * big, 0.7 * big
-    third.box((0, (y - front) / 2 + 4), w, front - mid + 8, 0, base)
-    third.box((0, y + 3), w + 6, 30, 0, roof + 6)
-    third.prism(rect((0, y + 3), w + 6, 30), roof + 6, roof + 11, top=0.4)
-    refs.ridge(third, (0, -front + 11), w, 21, base + 18, base + 25, "y", z0=base + 14.6)
+        a, b = sorted((s * (p / 2 + 1), s * bend))
+        block(a, b, -face, -back, roof)
+        block(a, b, -face - 0.8, -back + 0.6, base, style="f")
+        double(third, ((a + b) / 2, -(face + back) / 2), b - a, face - back, "x")
+        _row(third, (a, -face, base), (b, -face, base), 4.4, order, (0, -1))
+        for i in range(10):  # figures on the cornice
+            x = a + (b - a) * (i + 0.5) / 10
+            third.line([(x, -face + 0.3, roof), (x, -face + 0.3, roof + 2.4)], "e")
+        n = 9
+        for i in range(n):  # two rows of windows to the court
+            x = a + (b - a) * (i + 0.5) / n
+            if abs(abs(x) - 47 * k) > 8:
+                for z, h in ((base + 1.2, 5.0), (base + 9.4, 2.2)):
+                    third.line([(x - 0.8, -back + 0.05, z), (x + 0.8, -back + 0.05, z), (x + 0.8, -back + 0.05, z + h), (x - 0.8, -back + 0.05, z + h), (x - 0.8, -back + 0.05, z)], "e")
+        # a small dome on a square attic, with a round bay to the court
+        c = (s * 47 * k, -mid)
+        third.box(c, 17.6, 17, roof, roof + 3.4)
+        third.revolve([(8.2, roof + 3.4), (8.2, roof + 4.4), (7.5, roof + 5.2), (6.7, roof + 7.0), (4.8, roof + 9.0), (2.6, roof + 10.0), (2.6, roof + 10.6)], c, 24)
+        third.revolve([(6.8, 0), (6.8, roof)], (c[0], -back), 20)
+        for i in range(9):
+            t = math.pi * i / 8
+            q = (c[0] + 7.2 * math.cos(t), -back + 7.2 * math.sin(t))
+            third.line([(*q, base), (*q, base + order)], "x")
+    # the portico: eight columns wide, three deep, and the block behind it
+    third.box((0, -(front + face) / 2 + 1), p, front - face + 2, 0, base)
+    third.box((0, -mid - 0.5), p + 2.4, 22, 0, roof + 6.4)
+    third.prism(rect((0, -mid - 0.5), p + 3.6, 23.2), roof + 6.4, roof + 11, top=0.42)
+    third.box((0, -mid - 0.5), 9, 5.5, roof + 10, roof + 14)
+    refs.ridge(third, (0, -(front + mid + 8) / 2), p, front - mid - 8, roof, roof + 6.8, "y", z0=base + order)
     for i in range(8):
         for j in range(3):
-            third.revolve([(0.95, base), (0.8, base + 14.6)], (-w / 2 + 2.2 + (w - 4.4) * i / 7, -front + 2.4 + 6.6 * j), 8, style="f")
+            third.revolve([(0.75, base), (0.66, base + order)], (-p / 2 + 0.75 + (p - 1.5) * i / 7, -front + 1.3 + 4.5 * j), 8, style="f")
     for i in range(6):
-        third.box((0, -front - 1.5 - 2.6 * (5 - i) / 2), w * 0.55, 3 + 2.6 * (5 - i), 0, base * (i + 1) / 6 - 0.1, style="f")
+        d = 10 - 10 * i / 6
+        third.box((0, -front - d / 2), 25, d, 0, base * (i + 1) / 6 - 0.1, style="f")
     for s in (-1, 1):
-        third.box((s * w * 0.36, -front - 6), 7, 13, 0, base * 0.8, style="f")
-        third.person(s * w * 0.36, -front - 9, base * 0.8, 3.4)
+        third.box((s * 14.6, -front - 5.5), 4.2, 11, 0, base * 0.9, style="f")
+        third.person(s * 14.6, -front - 9, base * 0.9, 3.4)
     # the range from this side to the middle
-    third.box((0, -mid / 2 - 12), 17, mid - 24, 0, roof - 1)
+    reach = mid - 11
+    third.box((0, -(reach + 16) / 2), 14, reach - 16, 0, roof)
+    double(third, (0, -(reach + 16) / 2), 14, reach - 16, "y")
     for s in (-1, 1):
-        _row(third, (s * 8.5, -mid + 10, base), (s * 8.5, -30, base), 4.4, order - 1, (s, 0))
-    # the corner towards the south-east
+        for i in range(8):
+            y = -16 - (reach - 16) * (i + 0.5) / 8
+            for z, h in ((base + 1.2, 5.0), (base + 9.4, 2.2)):
+                third.line([(s * 7.05, y - 0.8, z), (s * 7.05, y + 0.8, z), (s * 7.05, y + 0.8, z + h), (s * 7.05, y - 0.8, z + h), (s * 7.05, y - 0.8, z)], "e")
+    # the corner, facing south
     corner = Model()
-    corner.box((0, 0), 46, 46, 0, roof)
-    corner.box((0, 0), 48, 48, 0, base, style="f")
-    corner.revolve([(13, roof), (13, roof + 15), (14.4, roof + 15), (14.4, roof + 17), (10, roof + 19), (10, roof + 21), (5, roof + 23)], n=32)
+    corner.box((0, -124.5 * k), 36, 49 * k, 0, roof)
+    corner.box((0, -124.5 * k), 37.2, 50 * k, 0, base, style="f")
+    tower = (0.0, -115.0 * k)
+    corner.box(tower, 24, 24, roof, roof + 2.4)
+    corner.revolve([(10, roof + 2.4), (10, roof + 4.4), (6.6, roof + 4.4), (6.6, roof + 15.9)], tower, 32)
+    corner.revolve([(8.8, roof + 15.9), (8.8, roof + 18.6), (9.4, roof + 19.2), (7.8, roof + 19.2), (7.8, roof + 20.8), (6, roof + 20.8), (6, roof + 22.4), (4.4, roof + 22.4), (4.4, roof + 23.6)], tower, 32)
     for i in range(16):
         t = TAU * i / 16
-        corner.revolve([(0.7, roof + 1), (0.7, roof + 15)], (14 * math.cos(t), 14 * math.sin(t)), 6, style="f")
-    corner.line([(0, 0, roof + 23), (0, 0, roof + 28)], "o")
-    corner.box((0, -44), 52, 42, 0, base)
-    corner.box((0, -38), 44, 34, base, base + order + 3)
-    corner.box((0, -42), 50, 42, base + order, base + order + 3)
+        corner.revolve([(0.55, roof + 4.4), (0.48, roof + 15.9)], (8 * math.cos(t), tower[1] + 8 * math.sin(t)), 6, style="f")
+    corner.revolve([(4, roof), (4, roof + 6), (4.6, roof + 6.4), (3, roof + 7.4)], (0, -97 * k), 18)
+    for s in (-1, 1):
+        _row(corner, (s * 18, -107.5 * k, base), (s * 18, -128 * k, base), 4.4, order, (s, 0))
+        # a triumphal arch at each end, with its trophies
+        corner.box((s * 17.4, -140.5 * k), 7.4, 25 * k, 0, roof + 4.6)
+        corner.line(refs.arch((s * 21.15, -140.5 * k, 0), (0, 1, 0), 6.4, 11.5, 8), "f")
+        for y in (-129.6, -134.4, -146.6, -151.4):
+            corner.revolve([(0.75, base), (0.66, base + order)], (s * 21.9, y * k), 8, style="f")
+        corner.box((s * 17.4, -140.5 * k), 3.6, 7, roof + 4.6, roof + 7.4, style="f")
+    refs.ridge(corner, (0, -141 * k), 27, 20 * k, roof, roof + 3.6, "x")
+    corner.box((0, -157 * k), 29, 10 * k, 0, base)
+    corner.box((0, -156 * k), 28.6, 11.4 * k, base + order, roof)
     for i in range(10):
-        corner.revolve([(0.85, base), (0.75, base + order)], (-20 + 40 * i / 9, -61), 8, style="f")
-    for s in (-1, 1):  # triumphal arches at each end, with their trophies
-        corner.box((s * 28, -50), 10, 26, 0, base + order + 4)
-        corner.line(refs.arch((s * 33.05, -50, 0), (0, 1, 0), 8, 13, 8), "f")
-        corner.line(refs.arch((s * 28, -63.05, 0), (1, 0, 0), 5, 12, 8), "f")
-        corner.box((s * 28, -50), 5, 9, base + order + 4, base + order + 8, style="f")
+        for y in (-160.6, -156.4):
+            corner.revolve([(0.72, base), (0.62, base + order)], (-13.1 + 26.2 * i / 9, y * k), 8, style="f")
+        corner.line([(-13.1 + 26.2 * i / 9, -entry, roof), (-13.1 + 26.2 * i / 9, -entry, roof + 2.4)], "e")
+    corner.line([(0, -entry, roof), (0, -entry, roof + 3)], "o")
     for i in range(6):
-        corner.box((0, -64 - 2.4 * (5 - i) / 2 - 1.2), 30, 2.4 * (6 - i), 0, base * (i + 1) / 6 - 0.1, style="f")
-    third.add(corner, (big * math.sin(math.radians(60)), -big * math.cos(math.radians(60)), 0), 60)
+        d = 11 - 11 * i / 6
+        corner.box((0, -entry - d / 2), 19, d, 0, base * (i + 1) / 6 - 0.1, style="f")
+    for s in (-1, 1):
+        corner.box((s * 11.4, -entry - 6), 3.8, 12, 0, base * 0.9, style="f")
+        corner.person(s * 11.4, -entry - 9.6, base * 0.9, 3.2)
+    third.add(corner, (0, 0, 0), 60)
     # a fountain in the court behind this corner
-    f = (0.44 * big * math.sin(math.radians(60)), -0.44 * big * math.cos(math.radians(60)))
-    third.revolve([(12, 0), (12, 1)], f, 28, style="f")
-    third.revolve([(1.2, 1), (3.4, 5), (0, 5.4)], f, 12, style="f")
-    for k in range(3):
-        m.add(third, turn=120 * k + 60)
-    # the rotunda: a drum, a stepped Pantheon dome and a group on top
-    q = 0.12 * big
-    m.prism(ngon((0, 0), 0.19 * big, 6, 0), 0, roof)
-    m.revolve([(q + 4, roof), (q + 4, roof + 3), (q, roof + 3), (q, roof + 15)], n=48)
-    dome = [(q + 0.9, roof + 15), (q + 0.9, roof + 16.5)]
-    for i in range(4):
-        dome += [(q * (0.95 - 0.07 * i), roof + 16.5 + 1.3 * i), (q * (0.95 - 0.07 * i), roof + 17.8 + 1.3 * i)]
-    dome += [(q * 0.70 * math.cos(a), roof + 21.7 + q * 0.34 * math.sin(a)) for a in (math.radians(12 * i) for i in range(7))]
-    m.revolve(dome, n=48)
-    m.line([(0, 0, roof + 27), (0, 0, roof + 33)], "o")
+    f = (45 * k * math.sin(math.radians(60)), -45 * k * math.cos(math.radians(60)))
+    third.revolve([(6.4, 0), (6.4, 1), (5, 1), (5, 1.6)], f, 28, style="f")
+    third.revolve([(1, 1), (2.6, 3.4), (0, 3.8)], f, 12, style="f")
+    for turn in range(3):
+        m.add(third, turn=120 * turn + 60)
+    # the rotunda: six sides, a low drum with a frieze, a stepped dome and a group on top
+    m.prism(ngon((0, 0), 19.5, 6, 0), 0, roof)
+    m.revolve([(16.6, roof), (16.6, roof + 1.6), (14.4, roof + 1.6), (14.4, roof + 6), (15.2, roof + 6.4), (15.2, roof + 7)], n=48)
+    dome = []
+    for i in range(3):
+        dome += [(14.3 - 1.0 * i, roof + 7 + 1.0 * i), (14.3 - 1.0 * i, roof + 8 + 1.0 * i)]
+    dome += [(11.6 * math.cos(a), roof + 10 + 7.6 * math.sin(a)) for a in (math.radians(12 * i) for i in range(7))]
+    m.revolve([*dome, (3.6, roof + 17.6)], n=48)
+    m.line([(0, 0, roof + 17.6), (0, 0, roof + 21)], "o")
     return m
 
 
@@ -444,28 +483,30 @@ def soane_sheets(rec: Record, m: Model) -> list[Sheet]:
     s = Sheet(rec, "Axonometric", "After Soane's plate of 1828")
     scene = Model()
     scene.extend(m)
-    big = rec.assumed["side"] / math.sqrt(3)
-    # curved ramps between columns, leading to the southern corner
+    # curved ramps between sphinxes, leading to the arches of the southern corner
     for sgn in (-1, 1):
-        for d in (0, 9):
-            run = [(sgn * (16 + d + 70 * (1 - math.cos(t))), -1.36 * big - 95 * math.sin(t) * 0.75, 0) for t in (math.pi / 2 * i / 14 for i in range(15))]
+        for d in (0, 11):
+            run = [(sgn * (22 + (62 + d * 0.8) * math.sin(t)), -(135 + d + 58 * (1 - math.cos(t))), 0) for t in (math.radians(52) * i / 14 for i in range(15))]
             scene.line(run, "f")
-            for x, y, _ in run[2::2]:
-                scene.box((x, y), 2, 4.4, 0, 2.6, style="f")
-        scene.tube((sgn * 34, -1.36 * big - 78, 0), (sgn * 34, -1.36 * big - 78, 30), 2.2, 1.8, n=10)
-        scene.line([(sgn * 34, -1.36 * big - 78, 30), (sgn * 34, -1.36 * big - 78, 35)], "o")
+            for x, y, _ in run[2:-1:2]:
+                scene.box((x, y), 1.8, 3.6, 0, 2.4, style="f")
+            x, y, _ = run[-1]
+            scene.box((x, y), 4, 4, 0, 3)
+            scene.tube((x, y, 3), (x, y, 19), 1.2, 1.0, n=10)
+            scene.line([(x, y, 19), (x, y, 22.4)], "o")
     rnd = random.Random(1779)
     while len(scene.trees) < 130:
-        a, q = rnd.uniform(0, TAU), rnd.uniform(1.0, 1.75) * big
+        a, q = rnd.uniform(0, TAU), rnd.uniform(84, 235)
         x, y = q * math.cos(a), q * math.sin(a)
-        far = min(math.dist((x, y), (big * k * math.cos(t), big * k * math.sin(t))) for k in (0.9, 1.2, 1.45) for t in (math.radians(-90), math.radians(30), math.radians(150)))
-        if far > 86 and q > 1.05 * big:
-            scene.tree((x, y), rnd.uniform(11, 17))
-    v = s.view(scene, Ortho(-16, 32, 1.12, (0, -20, 0), (366, 262)), sun=sun(51.5, 14, 9.4))
-    s.note(v, "Rotunda", 330, 78, (0, -20, 38.4), "middle")
-    s.note(v, "Portico", 60, 392, (-0.866 * 122, -0.5 * 122, 31))
-    s.note(v, "Court and\nfountain", 560, 96, (0.44 * big * 0.866, 0.22 * big, 5))
-    s.note(v, "Corner entrance", 520, 446, (12, -1.22 * big, 21))
+        out = max(x * math.cos(math.radians(t)) + y * math.sin(math.radians(t)) for t in (-30, 90, 210))
+        way = min(abs(x * math.sin(math.radians(t)) - y * math.cos(math.radians(t))) + (0 if x * math.cos(math.radians(t)) + y * math.sin(math.radians(t)) > 0 else 999) for t in (-90, 30, 150))
+        if out > 104 and way > 34 and not (y < -120 and abs(x) < 92):
+            scene.tree((x, y), rnd.uniform(10, 16))
+    v = s.view(scene, Ortho(-16, 32, 1.62, (0, -14, 0), (366, 262)), sun=sun(51.5, 14, 9.4))
+    s.note(v, "Rotunda", 330, 78, (0, -13, 36), "middle")
+    s.note(v, "Portico", 60, 392, (-0.866 * 84, -0.5 * 84, 26))
+    s.note(v, "Court and\nfountain", 560, 96, (39, 22.5, 3.7))
+    s.note(v, "Corner entrance", 520, 446, (12, -161, 21))
     return [s]
 
 
