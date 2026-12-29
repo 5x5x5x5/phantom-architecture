@@ -5,7 +5,7 @@ from __future__ import annotations
 import importlib
 import time
 
-from records import ROOT, load
+from records import GATHERINGS, ROOT, load
 
 from . import export
 from .registry import MODELS, SHEETS
@@ -22,7 +22,7 @@ LINE_UP = "line-up"  # not a building, but all of them
 
 
 def everything() -> list[str]:
-    return [*load(), LINE_UP]
+    return [*load(), LINE_UP, *GATHERINGS]
 
 
 def draw(slug: str, draft: bool = False) -> dict[str, str]:
@@ -31,6 +31,8 @@ def draw(slug: str, draft: bool = False) -> dict[str, str]:
         from . import lineup
 
         drawn, out = lineup.sheets(), {}
+    elif slug in GATHERINGS:
+        drawn, out = importlib.import_module(f".{slug.replace('-', '')}", __package__).sheets(), {}
     else:
         rec = load()[slug]
         m = MODELS[slug](rec)

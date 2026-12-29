@@ -5,7 +5,8 @@ built this hook writes the sidebar, each entry's heading, metadata, drawings,
 sources and next link, and the contents list on the front page, all from the
 same records the drawings are made from. A building with a poster in
 ``docs/fly/posters/`` has a fly-through, and gets a link to it and its captions
-in print, for anyone who cannot see the flight or would rather read.
+in print, for anyone who cannot see the flight or would rather read. So does a
+page that gathers several buildings in one place.
 """
 
 from __future__ import annotations
@@ -21,7 +22,7 @@ from mkdocs.exceptions import PluginError  # noqa: E402
 from mkdocs.utils import get_relative_url  # noqa: E402
 
 import captions  # noqa: E402
-from records import NUMERALS, PARTS, ROOT, Record, load  # noqa: E402
+from records import GATHERINGS, NUMERALS, PARTS, ROOT, Gathering, Record, load  # noqa: E402
 
 SHEETS = ROOT / "docs" / "assets" / "illustrations"
 POSTERS = ROOT / "docs" / "fly" / "posters"
@@ -42,6 +43,7 @@ def on_config(config):
     config.nav = [
         {"Front matter": "index.md"},
         {"The line-up": "line-up.md"},
+        *({g.name: g.page} for g in GATHERINGS.values()),
         {"Fly-throughs": "fly-throughs.md"},
         *parts,
         {"Method & sources": "about.md"},
@@ -53,6 +55,10 @@ def on_config(config):
 def _record(page) -> Record | None:
     r = load().get(Path(page.file.src_uri).stem)
     return r if r and r.page == page.file.src_uri else None
+
+
+def _gathering(page) -> Gathering | None:
+    return next((g for g in GATHERINGS.values() if g.page == page.file.src_uri), None)
 
 
 def _inline(text: str) -> str:
@@ -78,6 +84,9 @@ def on_page_markdown(markdown, page, config, files):
             onward = f"**Next:** [{to.name} →](../{to.page})"
         else:
             onward = "[← Back to the catalog](../index.md)"
+        for g in GATHERINGS.values():
+            if r.slug in g.of:
+                onward = f"**With others:** [{g.name} →](../{g.page})\n\n{onward}"
         markdown = (
             f"# {r.name}\n\n"
             f'<dl class="entry-meta">\n{rows}\n'
@@ -88,12 +97,14 @@ def on_page_markdown(markdown, page, config, files):
             f"{markdown.strip()}\n\n"
             f"## Sources\n\n{sources}\n\n---\n\n{onward}\n"
         )
+    elif g := _gathering(page):
+        markdown = markdown.replace("<!-- flight -->", _flight(g, page) + _words(g))
     elif page.file.src_uri == "index.md":
         markdown = markdown.replace("<!-- contents -->", _contents())
     elif page.file.src_uri == "line-up.md":
         markdown = markdown.replace("<!-- sizes -->", _sizes())
     elif page.file.src_uri == "fly-throughs.md":
-        cards = "".join(_flight(r, page) for r in load().values())
+        cards = "".join(_flight(r, page) for r in [*load().values(), *GATHERINGS.values()])
         markdown = markdown.replace("<!-- flights -->", f'<div class="flights">{cards}</div>')
     return re.sub(
         r"<!-- sheet: ([\w-]+)(?: \| (.+?))? -->",
@@ -102,20 +113,21 @@ def on_page_markdown(markdown, page, config, files):
     )
 
 
-def _flight(r: Record, page) -> str:
+def _flight(r: Record | Gathering, page) -> str:
     """A link to the building's fly-through, if it has one."""
+    own = page.file.src_uri == r.page
     if not (POSTERS / f"{r.slug}.webp").exists():
         return ""
     fly = get_relative_url("fly/", page.url)
     return (
         f'<a class="flight" href="{fly}#{r.slug}">'
         f'<img src="{fly}posters/{r.slug}.webp" alt="" width="1000" height="1300" loading="lazy">'
-        f"<span><strong>{'Fly through it' if _record(page) else escape(r.name)}</strong>"
-        f"<small>{'At full size, in a minute or two' if _record(page) else escape(f'{r.by}, {r.dates or r.year}')}</small></span></a>\n\n"
+        f"<span><strong>{'Fly through it' if own else escape(r.name)}</strong>"
+        f"<small>{'At full size, in a minute or two' if own else escape(f'{r.by}, {r.dates or r.year}')}</small></span></a>\n\n"
     )
 
 
-def _words(r: Record) -> str:
+def _words(r: Record | Gathering) -> str:
     """What the fly-through says at each stop."""
     if r.slug not in captions.flights():
         return ""
@@ -128,7 +140,7 @@ def _words(r: Record) -> str:
 
 def on_post_page(output, page, config):
     """Say what a link to the page should look like where it is shared."""
-    r = _record(page)
+    r = _record(page) or _gathering(page)
     card = r.slug if r else "fly-throughs" if page.file.src_uri == "fly-throughs.md" else "phantom-architecture"
     if not (CARDS / f"{card}.jpg").is_file():
         raise PluginError(f"{card} has no preview picture: run scripts/cards.py")
@@ -181,7 +193,7 @@ def on_page_content(html, page, config, files):
         elif r:
             caption, note = r.captions[slug.removeprefix(f"{r.slug}-")], ""
         else:
-            caption, note = unescape(found[2]), ""
+            caption, note = unescape(found[2]) or GATHERINGS[slug].caption, ""
         words = re.findall(r'<g class="n">.*?<text [^>]*>(.*?)</text>', svg)
         key = "".join(
             f"<li>{re.sub('<[^>]+>', ' ', w).strip()}</li>" for w in words

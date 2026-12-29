@@ -4,7 +4,7 @@ import * as T from "../vendor/three.module.min.js";
 import { clear } from "./air.js";
 import { Stage, smooth } from "./stage.js";
 
-// In catalog order.
+// In catalog order, and then the ones with several buildings in them.
 const FLIGHTS = {
   babel: { file: "./babel.js", need: [], minutes: "2 min" },
   sforzinda: { file: "./sforzinda.js", need: [], minutes: "1½ min" },
@@ -31,6 +31,7 @@ const FLIGHTS = {
   "mega-city-pyramid": { file: "./pyramid.js", need: ["tokyobay.json"], minutes: "2 min" },
   "cardiff-opera": { file: "./cardiff.js", need: ["cardiff.json"], minutes: "2 min" },
   "crystal-island": { file: "./crystal.js", need: ["nagatino.json"], minutes: "2 min" },
+  "new-york": { file: "./skyline.js", need: ["midtown.json", "lower.json"], minutes: "2 min" },
 };
 const ORDER = Object.keys(FLIGHTS);
 const $ = (id) => document.getElementById(id);

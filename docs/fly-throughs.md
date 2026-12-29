@@ -5,7 +5,7 @@ description: Buildings from the catalog, at full size, to fly round and through.
 
 # Fly-throughs
 
-The buildings below can be flown round and through at full size. A flight lasts a minute or two and keeps to a path, with a few lines of text at each stop. You can pause it, drag to look about, skip from stop to stop, and at the end steer round the building yourself. Every entry in the catalog has the words of its flight in print.
+The buildings below can be flown round and through at full size. A flight lasts a minute or two and keeps to a path, with a few lines of text at each stop. You can pause it, drag to look about, skip from stop to stop, and at the end steer round the building yourself. The last of them puts four of the buildings into one city. The words of each flight are in print on the building's page.
 
 <!-- flights -->
 
@@ -162,3 +162,7 @@ The docks are the present ones from OpenStreetMap, less the Millennium Centre, t
 The height, the width and the two decks are published. The curve of the tent and the spacing of the net are measured from the renderings, as in the catalog. The architects gave out no plans that we have found, so the terraces, the low buildings between the points and the garden round them are ours, and so is the section. The colours in it put the published list of uses in a likely order, with no areas to go by. The five floors below ground, under the whole of the circle, come to about the published 1.4 million square metres.
 
 The panels are said to open in summer. How they were hinged is a guess, and the streaks of rising air are a diagram. The river and the streets are the present ones from OpenStreetMap, less what has been built there since 2007, and the tent stands where it clears the banks. Beyond two kilometres the city is plain blocks set down by rule, with the Kremlin, the seven Stalinist towers and the television tower in their places. Nothing was ever put up, and the scene in which the tent sinks into the ground only stands for the withdrawal. Dream Island is on its true outline, with castles of our own.
+
+## New York, as proposed
+
+The hotel, the dome, the Walking Cities and the Monument are the models from their own flights, set in one plan of Manhattan. Their sites are ours apart from the dome's, and so is the size of two of them. [The page about it](new-york.md) says what was decided and why. The way each one arrives, and the way all four go at the end, is only our means of adding and removing them. Beneath them is the city of 1960 that the flights for the dome and the Walking Cities use, carried down to the Battery. Its piers, ships and traffic are generic.

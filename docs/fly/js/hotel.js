@@ -3,7 +3,7 @@
 import { Air } from "./air.js";
 import { Builder, TAU, dice } from "./build.js";
 import { DRESS, LAMP, T, beacon, cart, flight, ground, label, person, puffs, ramp, shade, slice, smooth, strollers, stuff, traffic, trees } from "./kit.js";
-import { bridge, buildings, liberty, piers, shores, steamer, town } from "./newyork.js";
+import { buildings, harbour, liberty, shores, singer, steamer, town } from "./newyork.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -24,19 +24,9 @@ const BASE = 2.5;
 const STONE = [0.55, 0.45, 0.33];
 const TILE = { green: [0.105, 0.23, 0.165], blue: [0.095, 0.165, 0.25], gold: [0.52, 0.34, 0.11], white: [0.60, 0.56, 0.48], red: [0.36, 0.125, 0.075] };
 
-export async function make({ facts, load, stage }) {
-  const plan = await load("downtown.json");
-  const f = facts["hotel-attraction"];
-  const H = f.size.height;
+/** The outside of the hotel: nine towers, the low bodies between them, and the paint for them. */
+export function attraction(H, rnd) {
   const TOP = 0.92 * H;
-  const scene = new T.Scene();
-  const sky = new Air(scene, { ground: [0.29, 0.27, 0.24], shadow: 260, map: 3072 });
-  const rnd = dice(1908);
-  const water = new Water({ size: 24000, height: 0, deep: [0.018, 0.034, 0.036], swell: 0.5 });
-  scene.add(water.mesh);
-
-  // --- the hotel -------------------------------------------------------------------------------------
-
   // each tower: middle, radius at the ground, height; its radius falls as the root of the height left
   const MAIN_R = 45;
   const TOWERS = [
@@ -169,6 +159,22 @@ export async function make({ facts, load, stage }) {
   // where a side tower runs into the main one, its wall stops
   const joined = `if (length(vLocal.xy) < ${MAIN_R}.0 * sqrt(max(1.0 - (vLocal.z - ${BASE.toFixed(1)}) / ${TOP.toFixed(1)}, 0.0)) - 1.5) discard;`;
   const mosaic = `${ghost} ${joined} { float grey_ = 1.0 - ss(0.05, 0.16, max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b)) - 0.08); vec3 tint_ = mix(vec3(0.84, 0.94, 0.66), vec3(1.14, 0.88, 0.80), ss(24.0, 150.0, vLocal.z)); c *= mix(vec3(1.0), tint_, grey_); } { vec2 g = q * vec2(1.5, 1.7); vec2 id = floor(g + 0.6 * vec2(vnoise(g * 0.7), vnoise(g * 0.7 + 9.0))); float near_ = ss(0.45, 0.06, px); float t = hash1(id); c *= mix(1.0, 0.72 + 0.56 * t, 0.5 * near_ + 0.12); }`;
+  return { TOP, TOWERS, wide, shell, lining, panes, cutaway, lines, rooms, star, uGone, ghost, head, uniforms, joined, mosaic };
+}
+
+export async function make({ facts, load, stage }) {
+  const plan = await load("downtown.json");
+  const f = facts["hotel-attraction"];
+  const H = f.size.height;
+  const scene = new T.Scene();
+  const sky = new Air(scene, { ground: [0.29, 0.27, 0.24], shadow: 260, map: 3072 });
+  const rnd = dice(1908);
+  const water = new Water({ size: 24000, height: 0, deep: [0.018, 0.034, 0.036], swell: 0.5 });
+  scene.add(water.mesh);
+
+  // --- the hotel -------------------------------------------------------------------------------------
+
+  const { TOP, TOWERS, wide, shell, lining, panes, cutaway, lines, rooms, star, uGone, ghost, head, uniforms, joined, mosaic } = attraction(H, rnd);
   const outer = shell.mesh(stuff({ key: "attraction", rough: 0.3, grain: 0.7, grime: 0.12, head, uniforms, color: mosaic, side: T.DoubleSide }));
   const lights = panes.mesh(stuff({ key: "attrpanes", gloss: 0.8, head, uniforms, color: ghost + joined }), { cast: false });
   const stars = star.mesh(stuff({ key: "star", gloss: 0.3, rough: 0, head: `${head} uniform float uStar;`, uniforms: { ...uniforms, uStar: { value: 1 } }, color: ghost, glow: "outgoingLight += vec3(2.6, 1.8, 0.8) * uNight * 1.6 + diffuseColor.rgb * 0.25;" }));
@@ -304,21 +310,7 @@ export async function make({ facts, load, stage }) {
   scene.add(shores(plan, shore));
   // the Singer Tower and Trinity Church, which the survey no longer has or draws only as walls
   const own = new Builder();
-  const singer = [221, -222];
-  own.color = [0.46, 0.21, 0.13];
-  own.box([singer[0] - 14, singer[1] - 4, BASE], [56, 38, 58], TURN);
-  own.color = [0.50, 0.23, 0.14];
-  own.box([...singer, BASE + 58], [20, 20, 92], TURN);
-  own.color = [0.62, 0.55, 0.43];
-  for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [x, y] = R(u * 9.2, v * 9.2); own.box([singer[0] + x, singer[1] + y, BASE + 58], [3, 3, 93], TURN); }
-  own.box([...singer, BASE + 148], [23, 23, 3], TURN);
-  own.color = [0.22, 0.33, 0.28];
-  own.lathe([[12.6, 151], [13, 156], [12, 163], [8.6, 168.5], [5, 170], [4.4, 178], [3.4, 180], [0.4, 184], [0, 190]], [...singer, BASE], 8, { from: TURN + TAU / 16, to: TURN + TAU / 16 + TAU });
-  const trinity = [47, -403];
-  own.color = [0.27, 0.17, 0.12];
-  own.box([...trinity, BASE], [44, 24, 19], TURN + Math.PI);
-  own.box([trinity[0] + 26, trinity[1] - 6, BASE], [10, 10, 40], TURN);
-  own.lathe([[5.6, 40], [0, 84]], [trinity[0] + 26, trinity[1] - 6, BASE], 8);
+  singer(own);
   const row = [422, -68]; // the Park Row Building's two cupolas
   own.color = [0.52, 0.46, 0.37];
   own.box([...row, BASE], [32, 40, 105], TURN);
@@ -326,16 +318,7 @@ export async function make({ facts, load, stage }) {
   for (const e of [-1, 1]) { const [x, y] = R(9, e * 15); own.lathe([[4, 105], [4, 112], [4.6, 112.5], [3.4, 117], [0, 120]], [row[0] + x, row[1] + y, BASE], 10); }
   scene.add(own.mesh(stuff({ key: "singer", window: [2.6, 3.9, 1.2, 2.1], lit: 0.3, rough: 0.25 })));
   const civil = new Builder();
-  bridge(civil, [1340, -622], [0.652, -0.758]);
-  liberty(civil, [-2677, -2499, 49], 46, -0.7);
-  civil.color = [0.50, 0.44, 0.35];
-  civil.prism([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [-2677 + 14 * u, -2499 + 14 * v]), 20, 49, { top: 0.72, about: [-2677, -2499] });
-  civil.lathe(Array.from({ length: 23 }, (_, i) => i).slice(0, 2).map((i) => [52 - 4 * i, 3 + 17 * i]).concat([[0, 20]]), [-2677, -2499, 0], 11);
-  const H1 = [[-395, -640], [-335, -290], [-117, 245], [-52, 610], [30, 1500], [150, 2400]].map(([x, y]) => [x, y]);
-  const slips = [];
-  for (let i = 0; i + 1 < H1.length; i++) slips.push(...piers(civil, H1[i + 1], H1[i], { side: -1, seed: 5 + i, long: i < 1 ? 150 : 210 }));
-  slips.push(...piers(civil, [760, -900], [1090, -560], { side: -1, seed: 31, long: 130, every: 74 }));
-  slips.push(...piers(civil, [1230, -430], [2350, 40], { side: -1, seed: 33, long: 120, every: 78 }));
+  const slips = harbour(civil);
   scene.add(civil.mesh(stuff({ key: "harbour", rough: 0.3, grain: 0.4, side: T.DoubleSide })));
 
   // --- ships, streets, smoke ---------------------------------------------------------------------------------------

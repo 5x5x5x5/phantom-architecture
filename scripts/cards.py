@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from html import escape
 from pathlib import Path
 
-from records import ROOT, load
+from records import GATHERINGS, ROOT, load
 
 CARDS = ROOT / "docs" / "assets" / "cards"
 LIST = CARDS / "made-from.json"
@@ -65,7 +65,7 @@ def pages() -> dict[str, str]:
     title = lambda name, by: f"<p><b>{escape(name)}</b>{escape(by)}</p>"  # noqa: E731
     out = {
         slug: f"<main>{_sheet(slug)}{title(r.name, f'{r.by}, {r.dates or r.year}')}</main>{_still(slug, 470)}"
-        for slug, r in load().items()
+        for slug, r in [*load().items(), *GATHERINGS.items()]
     }
     out["phantom-architecture"] = (
         f"<main>{_sheet('line-up')}{title('Phantom Architecture', 'Twenty-five designs that never left the page')}</main>"

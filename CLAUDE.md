@@ -11,6 +11,8 @@ designs that were drawn, modeled, or otherwise imagined but never built
     docs/
       index.md                          Front matter / introduction
       line-up.md                        Every building at one scale
+      new-york.md                       The four meant for or shown in New York,
+                                        in one plan and one flight
       fly-throughs.md                   The flights, one for each building, and
                                         what in them is conjecture
       ideas.md                          Six project directions from the
@@ -34,7 +36,8 @@ designs that were drawn, modeled, or otherwise imagined but never built
                                         build step
         js/main.js                      The player: menu, captions, controls
         js/<building>.js                One building each: scene, path, captions
-                                        (FLIGHTS in main.js says which)
+                                        (FLIGHTS in main.js says which); skyline.js
+                                        is the one with four of them in New York
         js/{air,stage,herd,water,city,clouds,build}.js   Shared engine
         js/kit.js                       People, trees, traffic, ground, walls, and
                                         flight(), which runs a list of shots
@@ -53,6 +56,7 @@ designs that were drawn, modeled, or otherwise imagined but never built
                                         solid.py (geometry), view.py (camera,
                                         hidden lines, shadows), sheet.py (the
                                         page and its labels), lineup.py,
+                                        newyork.py (the plan of New York),
                                         refs.py (scale references), tours.py
                                         (facts for the fly-throughs)
     scripts/cities.py, stars.py         City plans and stars for the flights

@@ -12,9 +12,9 @@ import math
 from pathlib import Path
 
 import captions
-from records import NUMERALS, PARTS, ROOT, load
+from records import GATHERINGS, NUMERALS, PARTS, ROOT, load
 
-from . import enlightenment, late, modernism, power, revolution, visions
+from . import enlightenment, late, modernism, newyork, power, revolution, visions
 
 FILE = ROOT / "docs" / "fly" / "data" / "facts.json"
 SUN = -8.9  # the Sun's declination on 16 October, the day the mile-high flight spends in Chicago
@@ -197,6 +197,14 @@ def facts() -> dict:
         out[slug]["words"] = {k: say(figures[k]) for k in sorted(quoted)}
         if slug in SHAPES:
             out[slug]["shape"] = SHAPES[slug](r)
+    for slug, g in GATHERINGS.items():
+        size = newyork.size()
+        quoted = {k for s in captions.stops(slug) for k in captions.HOLE.findall(s["text"])}
+        out[slug] = {
+            "name": g.name, "by": g.by, "dates": g.dates, "part": "Together",
+            "page": g.page.removesuffix(".md") + "/", "latitude": g.latitude, "size": size,
+            "words": {k: say(size[k]) for k in sorted(quoted)}, "shape": newyork.shape(),
+        }  # fmt: skip
     return out
 
 

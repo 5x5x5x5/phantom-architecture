@@ -29,21 +29,15 @@ const TABLE = [[0, 0.10], [0.03, 0.17], [0.08, 0.27], [0.16, 0.40], [0.26, 0.48]
 const HIPS = [[0.22, -33], [0.46, -10], [0.66, 10], [0.91, 33]];
 const TONES = [[0.43, 0.44, 0.41], [0.47, 0.40, 0.29], [0.33, 0.38, 0.41], [0.36, 0.38, 0.29], [0.45, 0.33, 0.25]];
 const [GC, GS] = [Math.cos((29 * Math.PI) / 180), Math.sin((29 * Math.PI) / 180)];
-const NORTH = Math.atan2(GC, GS); // up the avenues
+export const NORTH = Math.atan2(GC, GS); // up the avenues
 
-export async function make({ facts, load, stage }) {
-  const f = facts["walking-city"];
-  const L = f.size.length;
+/** The five cities, `L` metres long: their hulls, their legs and the corridors between them.
+ *  `over` is let into every one of their materials. */
+export function fleet(scene, L, over = {}) {
   const H = L / 2.65;
   const BELLY = H * 0.44;
   const ZC = BELLY + H / 2;
   const DEEP = H * 0.46;
-  const plan = await load("midtown.json");
-  stage.camera.far = 26000;
-  const scene = new T.Scene();
-  const sky = new Air(scene, { ground: [0.26, 0.26, 0.25], shadow: 900, map: 3072 });
-  const rnd = dice(1964);
-  const P = midtown;
 
   // --- the hull ------------------------------------------------------------------------------------------------
 
@@ -106,7 +100,7 @@ export async function make({ facts, load, stage }) {
       }
     }`;
   const armour = () => stuff({
-    key: "hull", rough: 0.14, gloss: 0.02, side: T.DoubleSide, head: "vec3 hall_ = vec3(0.0);", color: ROOMS,
+    key: "hull", rough: 0.14, gloss: 0.02, side: T.DoubleSide, ...over, head: `vec3 hall_ = vec3(0.0); ${over.head ?? ""}`, color: `${ROOMS} ${over.color ?? ""}`,
     glow: "outgoingLight += hall_ * vec3(0.86, 0.62, 0.38) * (0.05 + 0.95 * uNight);", lamp: [1.9, 1.3, 0.7],
   });
   const top = ZC + H / 2;
@@ -197,11 +191,11 @@ export async function make({ facts, load, stage }) {
 
   const N = 7;
   const unitTube = (rings) => { const b = new Builder(); b.color = [1, 1, 1]; b.lathe(rings, [0, 0, 0], 20); return b.geometry(); };
-  const legs = new T.InstancedMesh(unitTube([[0.94, 0], [0.94, 0.9], [1.05, 0.9], [1.05, 1], [0.7, 1]]), stuff({ key: "legs", rough: 0.05, gloss: 0.12 }), 5 * 8 * N);
+  const legs = new T.InstancedMesh(unitTube([[0.94, 0], [0.94, 0.9], [1.05, 0.9], [1.05, 1], [0.7, 1]]), stuff({ key: "legs", rough: 0.05, gloss: 0.12, ...over }), 5 * 8 * N);
   const shoe = new Builder();
   shoe.color = [1, 1, 1];
   shoe.lathe([[H * 0.05, -4], [H * 0.075, -3.6], [H * 0.078, 1], [H * 0.06, 4], [H * 0.045, 5], [H * 0.03, 6.4]], [0, 0, 0], 28);
-  const feet = new T.InstancedMesh(shoe.geometry(), stuff({ key: "feet", rough: 0.2, grime: 0 }), 40);
+  const feet = new T.InstancedMesh(shoe.geometry(), stuff({ key: "feet", rough: 0.2, grime: 0, ...over }), 40);
   const way = new Builder(); // a length of corridor, along z
   way.color = [1, 1, 1];
   way.lathe([[0.94, 0], [0.94, 0.94], [1.06, 0.94], [1.06, 1]], [0, 0, 0], 20);
@@ -209,7 +203,7 @@ export async function make({ facts, load, stage }) {
   for (const e of [0, Math.PI]) for (let i = 0; i < 6; i++) { const [a0, a1] = [e - 0.2, e + 0.2]; const [z0, z1] = [0.05 + i * 0.148, 0.05 + i * 0.148 + 0.11]; const p = (a, z) => [0.955 * Math.cos(a), 0.955 * Math.sin(a), z]; way.quad(p(a0, z0), p(a1, z0), p(a1, z1), p(a0, z1), Array(4).fill(LAMP)); }
   const LINKS = [[0, 1], [0, 2], [0, 3], [2, 4], [3, 4], [1, 3]];
   const SECT = 6;
-  const corridors = new T.InstancedMesh(way.geometry(), stuff({ key: "ways", rough: 0.05, gloss: 0.1, side: T.DoubleSide }), LINKS.length * SECT);
+  const corridors = new T.InstancedMesh(way.geometry(), stuff({ key: "ways", rough: 0.05, gloss: 0.1, side: T.DoubleSide, ...over }), LINKS.length * SECT);
   for (const m of [legs, feet, corridors]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
   const ink = new T.Color();
   cities.forEach(({ tone }, i) => { for (let j = 0; j < 8; j++) { for (let q = 0; q < N; q++) legs.setColorAt((i * 8 + j) * N + q, ink.setRGB(...shade(tone, 0.82 + 0.05 * (q % 2)))); feet.setColorAt(i * 8 + j, ink.setRGB(...shade(tone, 0.6))); } });
@@ -266,6 +260,20 @@ export async function make({ facts, load, stage }) {
     for (const t of [0, 1]) { const e = skin(t, 0); e[1] = 0; const p = place(c, e); const d = Math.hypot(p[0] - other.x, p[1] - other.y); if (d < best[1]) best = [p, d]; }
     return best[0];
   };
+  return { BELLY, DEEP, MASTS, top, N, LINKS, SECT, Z, dir, cities, legs, feet, corridors, sections, place, stand, port };
+}
+
+export async function make({ facts, load, stage }) {
+  const f = facts["walking-city"];
+  const L = f.size.length;
+  const plan = await load("midtown.json");
+  stage.camera.far = 26000;
+  const scene = new T.Scene();
+  const sky = new Air(scene, { ground: [0.26, 0.26, 0.25], shadow: 900, map: 3072 });
+  const rnd = dice(1964);
+  const P = midtown;
+
+  const { BELLY, DEEP, MASTS, top, N, LINKS, SECT, Z, dir, cities, legs, feet, corridors, sections, place, stand, port } = fleet(scene, L);
 
   // --- New York ------------------------------------------------------------------------------------------------------------------
 
@@ -339,10 +347,9 @@ export async function make({ facts, load, stage }) {
 
   // --- who is where ------------------------------------------------------------------------------------------------------------------------------
 
-  // in the river: along the streets, up the avenues, and which way the snout points
-  const BERTH = [[-2370, 20, Math.PI], [-2610, 330, Math.PI + 0.32], [-2340, -385, Math.PI - 0.08], [-2640, -90, -0.1], [-2560, -640, Math.PI + 0.12]];
   const GLIDE = -(BELLY - 7);
-  const river = (t) => BERTH.map(([a, b, turn], i) => {
+  const { berths } = facts["new-york"].shape; // along the streets, up the avenues, and which way the snout points
+  const river = (t) => berths.map(([a, b, turn], i) => {
     const [x, y] = P(a, b);
     const head = NORTH + turn;
     // how far each still has to come, then the legs, then the lift

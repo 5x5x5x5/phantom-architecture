@@ -27,7 +27,7 @@ const GRID_GLSL = /* glsl */ `{ vec2 g = vAux.xy, fw = max(fwidth(g), vec2(1e-4)
 const WHITE = [0.70, 0.745, 0.765];
 
 /** A box ruled in squares of side u, `n` squares each way, from a corner. Long ones go down in lengths. */
-function ruled(b, u, [x, y, z], [nx, ny, nz], turn = 0, place = null) {
+export function ruled(b, u, [x, y, z], [nx, ny, nz], turn = 0, place = null) {
   b.color = WHITE;
   const LONG = 40;
   for (let i = 0; i < nx; i += LONG) for (let j = 0; j < ny; j += LONG) {
@@ -38,7 +38,7 @@ function ruled(b, u, [x, y, z], [nx, ny, nz], turn = 0, place = null) {
     for (let k = n; k < b.a.length; k += 4) { b.a[k] /= u; b.a[k + 1] /= u; b.a[k + 2] = 0; }
   }
 }
-const marble = (o = {}) => stuff({ key: "monument", rough: 0.025, grain: 0.03, gloss: 0.16, ...o, color: `${o.color ?? ""} ${GRID_GLSL}` });
+export const marble = (o = {}) => stuff({ key: "monument", rough: 0.025, grain: 0.03, gloss: 0.16, ...o, color: `${o.color ?? ""} ${GRID_GLSL}` });
 
 /** Something in nx by ny patches, shaded as one curved sheet. */
 function sheet(nx, ny, at, material) {

@@ -7,7 +7,7 @@ import struct
 import pytest
 
 import cards
-from records import load
+from records import GATHERINGS, load
 
 
 @pytest.mark.parametrize("slug", load())
@@ -34,6 +34,15 @@ def test_front_page_lists_everything(site):
     for r in load().values():
         assert f'href="{r.page.removesuffix(".md")}/"' in listing
     assert 'class="sheet-figure"' in html
+
+
+def test_gatherings(site):
+    for g in GATHERINGS.values():
+        html = (site / g.slug / "index.html").read_text(encoding="utf-8")
+        assert html.count('class="sheet-figure"') == 1 and "<!--" not in html.split("<article")[1].split("</article")[0]
+        for slug in g.of:
+            page = (site / load()[slug].page).with_suffix("") / "index.html"
+            assert f'href="../../{g.slug}/"' in page.read_text(encoding="utf-8").split("</article")[0].split("<article")[1]
 
 
 def test_line_up(site):

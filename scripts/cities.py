@@ -2,17 +2,18 @@
 
     uv run --with shapely python scripts/cities.py [--cache DIR] [name …]
 
-The names are petrograd, chicago, downtown, midtown, michigan, paris, moscow,
+The names are petrograd, chicago, downtown, lower, midtown, michigan, paris, moscow,
 berlin, lea, tokyobay, cardiff and nagatino.
 
 Petrograd is today's St Petersburg from OpenStreetMap: the centre has kept its
 eighteenth- and nineteenth-century plan and roof line. Chicago is the city's own
-survey of building footprints, less everything it dates after 1956. The two
-pieces of Manhattan come from New York's survey in the same way, one for 1908 and
-one for 1960, and a smaller one of Chicago is for 1922. Where a building has gone
-up since, a plain block of its neighbours' height stands on its lot. The others
-are the present place from OpenStreetMap, less what stands on the site. This is
-run by hand, when the plans need to change; the tests do not need the network.
+survey of building footprints, less everything it dates after 1956. The pieces
+of Manhattan come from New York's survey in the same way: the south of it for
+1908 and again for 1960, and the middle for 1960. A smaller one of Chicago is
+for 1922. Where a building has gone up since, a plain block of its neighbours'
+height stands on its lot. The others are the present place from OpenStreetMap,
+less what stands on the site. This is run by hand, when the plans need to
+change; the tests do not need the network.
 
 Each plan is one JSON file. ``solids`` is a run of 16-bit integers: for every
 building its height, how far its roof slopes in, a random number for its colour,
@@ -435,7 +436,7 @@ WEST_STREET = [(40.7040, -74.0176), (40.7090, -74.0157), (40.7139, -74.0142), (4
 
 
 def _newyork(cache: Path, name: str, site: Site, year: int, frame: tuple[float, float, float, float],
-             fine: float, wrong: dict[tuple[float, float], float | None]) -> None:  # fmt: skip
+             fine: float, wrong: dict[tuple[float, float], float | None], shore: bool = True) -> None:  # fmt: skip
     """The buildings of ``year`` in a frame (south, west, north, east); small ones as boxes."""
     s, w, n, e = frame
     form = {"$select": "the_geom,construction_year,height_roof", "$limit": "50000", "$order": "bin",
@@ -475,13 +476,21 @@ def _newyork(cache: Path, name: str, site: Site, year: int, frame: tuple[float, 
                 height, built = (value, year) if value else (0, -1)
         if built >= 0:
             known.append((p, min(height, 125) if year == 1908 else height, built))
-    _plan(name, year, known, land, fine, "City of New York building footprints; © OpenStreetMap contributors, ODbL")
+    _plan(name, year, known, land if shore else Polygon(), fine, "City of New York building footprints; © OpenStreetMap contributors, ODbL")
 
 
 def downtown(cache: Path) -> None:
     # The survey's spires that are not walls, and what the flight draws itself.
     wrong = {(40.70549, -74.01287): 40.0, (40.7055, -74.01586): 60.0, (40.70807, -74.01224): None, (40.71111, -74.00781): None}
     _newyork(cache, "downtown", WARD, 1908, (40.699, -74.022, 40.7340, -73.9715), 900, wrong)
+
+
+def lower(cache: Path) -> None:
+    """Downtown again, in 1960 and measured from Midtown, up to where that plan begins."""
+    # The six whose tops are not flat, which the flight draws itself.
+    wrong = {(40.71236, -74.0083): None, (40.70702, -74.00973): None, (40.70648, -74.00772): None,
+             (40.70547, -74.00957): None, (40.71297, -74.00363): None, (40.70764, -74.01077): None}  # fmt: skip
+    _newyork(cache, "lower", TIMES, 1960, (40.699, -74.022, 40.7330, -73.9715), 0, wrong, shore=False)
 
 
 def midtown(cache: Path) -> None:
@@ -956,7 +965,7 @@ def nagatino(cache: Path) -> None:
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--cache", type=Path, default=Path("/tmp/phantom-cities"))
-    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "midtown", "michigan", "paris", "moscow", "berlin", "lea", "tokyobay", "cardiff", "nagatino"])
+    ap.add_argument("which", nargs="*", default=["petrograd", "chicago", "downtown", "lower", "midtown", "michigan", "paris", "moscow", "berlin", "lea", "tokyobay", "cardiff", "nagatino"])
     args = ap.parse_args()
     for name in args.which:
         globals()[name](args.cache)

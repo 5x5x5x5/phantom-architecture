@@ -28,7 +28,7 @@ LLM-seeded *new* unbuilt buildings in the voice of historical architects — Bou
 
 Pick four to six iconic unbuilt buildings and render each as a navigable 3D model the reader flies through — Boullée's Newton cenotaph at dusk, Tatlin spinning, Wright's mile rising out of Chicago. Weeks of work per building but genuinely impressive output.
 
-**Status:** all twenty-five can be [flown through](fly-throughs.md). The camera keeps to a path, though the reader can look about and steer round the outside at the end. Walking in at will is still to do.
+**Status:** done, for all twenty-five. Each can be [flown through](fly-throughs.md). The camera keeps to a path, though the reader can look about and steer round the outside at the end. Walking in at will is still to do.
 
 **Effort:** less than expected for a fly-through. Free walking would need every room to be finished, not only the ones the camera passes.
 
@@ -36,9 +36,9 @@ Pick four to six iconic unbuilt buildings and render each as a navigable 3D mode
 
 Pick one real city (Manhattan, Paris, Moscow) and layer every unbuilt proposal for that city onto an interactive map — Gaudí's hotel, Ferriss's pyramids, Le Corbusier's X-towers. The city as it would have been if every architect had gotten their way. Map + story + architectural history.
 
-**Status:** [the line-up](line-up.md) puts the buildings side by side at one scale, but not in any real city. The models are in metres, so they could be set on a map, and the fly-throughs have made a start on the maps: Manhattan twice, central Paris, and Moscow at two places.
+**Status:** begun. [New York](new-york.md) has the four designs in this catalog that were meant for it or shown there, on a plan and in a fly-through. It is not every proposal ever made for the city, and it is not an interactive map. Moscow could be done next: the plans made for the Palace of the Soviets and Crystal Island cover both their sites.
 
-**Effort:** one to two months, primarily for the map UI and data collection.
+**Effort:** less than expected for the buildings already in the catalog, since the models are in metres. Each new proposal has to be researched and modelled first, and that is most of the work.
 
 ## 6. Blend
 

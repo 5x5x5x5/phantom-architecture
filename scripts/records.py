@@ -77,3 +77,33 @@ def load() -> dict[str, Record]:
             out.append(Record(slug=path.stem, **tomllib.load(f)))
     out.sort(key=lambda r: (r.part, r.order))
     return {r.slug: r for r in out}
+
+
+@dataclass(frozen=True)
+class Gathering:
+    """One place with several of the catalog's buildings in it: a page, a plan and a flight."""
+
+    slug: str
+    name: str
+    by: str
+    dates: str
+    caption: str  # under the plan
+    latitude: float
+    of: tuple[str, ...]  # the buildings, in order of date
+
+    @property
+    def page(self) -> str:
+        return f"{self.slug}.md"
+
+
+GATHERINGS = {
+    "new-york": Gathering(
+        slug="new-york",
+        name="New York, as proposed",
+        by="Four of the buildings together",
+        dates="1908–1969",
+        caption="Manhattan, turned to face up its avenues, with the four at the same scale. The blocks in black are its taller buildings in 1960",
+        latitude=40.75,
+        of=("hotel-attraction", "dome-over-manhattan", "walking-city", "continuous-monument"),
+    ),
+}

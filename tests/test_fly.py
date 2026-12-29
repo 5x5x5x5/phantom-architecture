@@ -11,15 +11,16 @@ import pytest
 
 import captions
 from illustrations import tours
-from records import ROOT, load
+from records import GATHERINGS, ROOT, load
 
 FLY = ROOT / "docs" / "fly"
 FLIGHTS = captions.flights()
+PAGES = {slug: r.page for slug, r in [*load().items(), *GATHERINGS.items()]}
 
 
 def test_every_flight_has_its_parts():
     assert set(tours.SHAPES) <= set(FLIGHTS) == set(tours.facts())
-    assert list(FLIGHTS) == list(load()), "every building, in catalog order"
+    assert list(FLIGHTS) == list(PAGES), "every building, in catalog order, and then the gatherings"
     assert set(FLIGHTS) == {p.stem for p in (FLY / "posters").iterdir()}
     for file, need in FLIGHTS.values():
         assert (FLY / "js" / file).is_file()
@@ -55,7 +56,7 @@ def test_figures_worked_out_for_the_captions():
 
 @pytest.mark.parametrize("slug", FLIGHTS)
 def test_the_words_are_on_the_page(slug, site):
-    page = (site / load()[slug].page).with_suffix("") / "index.html"
+    page = (site / PAGES[slug]).with_suffix("") / "index.html"
     told = re.search(r'<details class="tour" id="tour">(.*?)</details>', page.read_text("utf-8"), re.S)[1]
     for s in captions.filled(slug):
         assert escape(s["text"], quote=False) in told
@@ -63,13 +64,22 @@ def test_the_words_are_on_the_page(slug, site):
 
 def test_linked_from_the_site(site):
     shelf = (site / "fly-throughs" / "index.html").read_text(encoding="utf-8")
-    for slug in load():
-        page = (site / load()[slug].page).with_suffix("") / "index.html"
+    for slug in PAGES:
+        page = (site / PAGES[slug]).with_suffix("") / "index.html"
         links = re.findall(r'class="flight" href="([^"#]+)#([\w-]+)"', page.read_text("utf-8"))
         assert [s for _, s in links] == ([slug] if slug in FLIGHTS else [])
         for to, _ in links:
             assert (page.parent / to / "index.html").resolve().is_file()
         assert (f'href="../fly/#{slug}"' in shelf) == (slug in FLIGHTS)
+
+
+def test_new_york_uses_the_sizes_on_record():
+    size, rec = tours.facts()["new-york"]["size"], load()
+    assert size["hotel"] == rec["hotel-attraction"].size["height"]
+    assert size["dome"] == rec["dome-over-manhattan"].size["height"]
+    assert size["city"] == rec["walking-city"].assumed["length"]
+    assert 4 * size["hotel"] < size["dome"] < 5 * size["hotel"], "four hotels under the dome, says the page"
+    assert set(GATHERINGS["new-york"].of) <= set(rec)
 
 
 def test_fullers_ratio():
