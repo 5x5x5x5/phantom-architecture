@@ -83,6 +83,12 @@ The city that is cleared is the real street plan of Paris, taken from OpenStreet
 
 The towers have his plan, height and spacing. Which churches stay is our guess, since he gave no full list, and two or three stand where a tower would. The aeroplane comes from the drawings of his earlier city for three million people. The view at the end shows La Défense as a rough outline.
 
+## Broadacre City
+
+The roads, lake, school, stadium, orchards and arterial road stand where the plan of 1935 has them. The houses are scattered by rule, one to an acre, until there are 1,400. Their five types follow Wright's houses of those years, but the designs are ours. So is the shape of the aerotor, which we took from his later drawings.
+
+Near the end one part of the plan turns into an ordinary estate, with five houses to the acre. That is a comparison, not something he drew. The flight ends with the model as an exhibit, with visitors at the same scale.
+
 ## The Mile-High
 
 The shape is measured from Wright's plan and three elevations. The lifts climb at the mile a minute he promised, and between the ground and the top the camera climbs with them. The shadow is worked out for Chicago on 16 October, the day he unveiled the drawing, by sun time.

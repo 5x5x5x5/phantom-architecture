@@ -74,12 +74,22 @@ def _mile(rec) -> dict:
 
 
 # The rest fly the catalog's own model, which has the dimensions in it.
+def _voisin(rec: Record) -> dict:
+    return {"reach": modernism.REACH, "row": modernism.ROW, "towers": modernism.TOWERS}
+
+
+def _broadacre(rec: Record) -> dict:
+    return modernism.ACRES
+
+
 SHAPES = {
     "babel": _babel,
     "sforzinda": _sforzinda,
     "ideal-city": _ideal,
     "newton-cenotaph": _newton,
     "tatlin": _tatlin,
+    "plan-voisin": _voisin,
+    "broadacre": _broadacre,
     "mile-high": _mile,
 }
 

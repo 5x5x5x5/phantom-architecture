@@ -19,16 +19,13 @@ export const stops = [
 ];
 
 const TURN = (22 * Math.PI) / 180; // the plan's axis lies this far east of north
-const REACH = 165;
-const ROW = 330;
-const TOWERS = [[0, 0], [1, 0], [2, 0], [3, 0], [0, 1], [1, 1], [2, 1], [3, 1], [0, 2], [1, 2], [2, 2], [3, 2], [0, 3], [3, 3], [1, 4], [2, 4], [1, 5], [2, 5]];
 const RECT = [-900, 900, -766, 1426];
 const inside = (x, y) => (x > RECT[0] && x < RECT[1] && y > RECT[2] && y < RECT[3]) || (Math.abs(y) < 60 && Math.abs(x) < 1240);
 
 const FALL = 9; // seconds that the front takes to cross the site
 const when = (y) => (y - RECT[2]) / (RECT[3] - RECT[2]); // 0 at the rue de Rivoli, 1 at the station
 
-const cross = ([cx, cy]) => { // four arms with three bays a side
+const cross = ([cx, cy], REACH) => { // four arms with three bays a side
   const [s, b, e] = [0.0415, 0.0935, 0.125];
   const side = [[0.082, s]];
   for (let i = 1; i < 4; i++) { const u = 0.105 * i; side.push([u, s], [u + 0.014, b], [u + 0.086, b], [u + 0.1, s]); }
@@ -61,6 +58,7 @@ function gate(b, [x, y], wide, deep, high, arches, tone) {
 export async function make({ facts, load, stage }) {
   const f = facts["plan-voisin"];
   const { height: H, spacing: GAP } = f.size;
+  const { reach: REACH, row: ROW, towers: TOWERS } = f.shape;
   const plan = await load("paris.json");
   const spot = ([c, r]) => [(c - 1.5) * GAP, (r - 1.5) * ROW + (r > 1 ? 90 : -90)];
   stage.camera.far = 26000;
@@ -349,7 +347,7 @@ export async function make({ facts, load, stage }) {
 
   const rise = new Works();
   TOWERS.map(spot).map((c, i) => [c, i]).sort((a, b) => a[0][1] - b[0][1] || a[0][0] - b[0][0]).forEach(([c], i) => {
-    const ring = cross(c);
+    const ring = cross(c, REACH);
     rise.add(i * 0.42, 2.6, (b) => {
       b.color = [0.62, 0.60, 0.55];
       b.prism(ring, 0, H);
@@ -525,6 +523,7 @@ export async function make({ facts, load, stage }) {
       few.visible = free || (t > 52 && t < 64);
       visitors.visible = free || (t > 75 && t < 86);
       quarter.visible = k < 0.02;
+      water.mesh.visible = free || t < 14 || (t > 26 && t < 52) || t > 86;
       stalls.visible = crowd.visible = handcarts.visible = t < 26.1;
       gas.visible = t > 60;
       today.visible = !free && t > 86;

@@ -88,7 +88,7 @@ export class Water {
   }
 
   reflect(renderer, scene, camera, w, h) {
-    if (camera.position.z <= this.height) return;
+    if (camera.position.z <= this.height || !this.mesh.visible) return;
     const e = this.eye;
     const [tw, th] = [Math.max(2, Math.round(w * this.share)), Math.max(2, Math.round(h * this.share))];
     if (this.target.width !== tw || this.target.height !== th) this.target.setSize(tw, th);

@@ -259,6 +259,23 @@ def illinois_sheets(rec: Record, m: Model) -> list[Sheet]:
 # --- Broadacre --------------------------------------------------------------
 
 
+# Read off the plan published in 1935, as fractions of its side from the top left.
+ACRES = {
+    "roads": {"x": (0.25, 0.865), "y": (0.21, 0.74)},
+    "arterial": (0.925, 0.945),
+    "field": (0.875, 0.42, 0.91, 0.55),
+    "lake": (0.19, 0.35, 0.055, 0.125),
+    "seat": (0.19, 0.205),
+    "towers": ((0.33, 0.12), (0.6, 0.13), (0.34, 0.86), (0.72, 0.87)),
+    "stadium": (0.19, 0.56),
+    "temple": (0.42, 0.94),
+    "school": (0.478, 0.27, 0.502, 0.047),
+    "orchards": (0.705, 0.265, 0.0082, 0.0148),
+    "hills": (0.115, 0.865, 0.115),
+    "families": 1400,
+}  # fmt: skip
+
+
 @model("broadacre")
 def broadacre(rec: Record) -> Model:
     m = Model()
@@ -275,37 +292,38 @@ def broadacre(rec: Record) -> Model:
 
     q = size / 2
     m.line([(-q, -q, 0), (q, -q, 0), (q, q, 0), (-q, q, 0), (-q, -q, 0)], "o")
-    for x in (0.25, 0.865):
+    for x in ACRES["roads"]["x"]:
         strip(x - 0.004, 0, x + 0.004, 1, 0.5, style="e")
-    for y in (0.21, 0.74):
+    for y in ACRES["roads"]["y"]:
         strip(0, y - 0.004, 1, y + 0.004, 0.5, style="e")
     for i in range(1, 8):  # lesser roads
         if i not in (2, 7):
             m.line([(*at(i / 8, 0), 0), (*at(i / 8, 1), 0)], "x")
             m.line([(*at(0, i / 8), 0), (*at(0.905, i / 8), 0)], "x")
-    strip(0.925, 0, 0.945, 1, 7)  # the arterial, with lorries beneath
+    strip(ACRES["arterial"][0], 0, ACRES["arterial"][1], 1, 7)  # the arterial, with lorries beneath
     m.line([(*at(0.935, 0), 9), (*at(0.935, 1), 9)], "o")
     for i in range(24):
         y = 0.02 + 0.04 * i
         strip(0.952, y, 0.972, y + 0.028, 8, style="f")
         if i % 3:
             strip(0.89, y, 0.912, y + 0.022, 9, style="f")
-    strip(0.875, 0.42, 0.91, 0.55, 3, style="f")  # the aerotor field
-    lake = [at(0.19 + 0.055 * math.cos(a) * (1 + 0.16 * math.sin(3 * a)), 0.35 + 0.125 * math.sin(a)) for a in (TAU * i / 40 for i in range(40))]
+    strip(*ACRES["field"], 3, style="f")  # the aerotor field
+    lx, ly, rx, ry = ACRES["lake"]
+    lake = [at(lx + rx * math.cos(a) * (1 + 0.16 * math.sin(3 * a)), ly + ry * math.sin(a)) for a in (TAU * i / 40 for i in range(40))]
     for k in (1.0, 0.9, 0.78):
-        c = at(0.19, 0.35)
+        c = at(lx, ly)
         m.line(lift([(c[0] + (x - c[0]) * k, c[1] + (y - c[1]) * k) for x, y in lake], 0.3, close=True), "e" if k == 1 else "x")
     stream = [at(0.245 + 0.07 * i, 0.29 - 0.028 * i + 0.012 * math.sin(i * 1.7)) for i in range(11)]
     m.line(lift(stream, 0.3), "f")
-    c = at(0.19, 0.205)  # the county seat, the one tall building
+    c = at(*ACRES["seat"])  # the county seat, the one tall building
     for d in (-12, 12):
         m.box((c[0] + d, c[1] + 24), 14, 40, 0, 96)
     m.box((c[0], c[1] + 24), 70, 70, 0, 12)
-    for x, y in ((0.33, 0.12), (0.6, 0.13), (0.34, 0.86), (0.72, 0.87)):
+    for x, y in ACRES["towers"]:
         m.prism(ngon(at(x, y), 11, 4, 20), 0, 52)
-    m.lathe([(118, 0), (183, 0), (183, 20), (170, 20), (118, 3)], at(0.19, 0.56), 40)  # stadium
-    m.prism(ngon(at(0.42, 0.94), 62, 6), 0, 16)
-    m.prism(ngon(at(0.42, 0.94), 34, 6), 16, 34, top=0.4)
+    m.lathe([(118, 0), (183, 0), (183, 20), (170, 20), (118, 3)], at(*ACRES["stadium"]), 40)  # stadium
+    m.prism(ngon(at(*ACRES["temple"]), 62, 6), 0, 16)
+    m.prism(ngon(at(*ACRES["temple"]), 34, 6), 16, 34, top=0.4)
     for i in range(9):  # the school group, along its pool
         strip(0.478, 0.27 + 0.047 * i, 0.502, 0.297 + 0.047 * i, 6 + 5 * (i % 3 == 1), style="f")
     strip(0.507, 0.27, 0.515, 0.69, 0.4, style="e")
@@ -328,7 +346,7 @@ def broadacre(rec: Record) -> Model:
             if any(a <= fx <= c_ and b <= fy <= d for a, b, c_, d in taken) or rnd.random() < 0.18:
                 continue
             x, y = at(fx, fy)
-            if homes < 1400 and rnd.random() < 0.8:
+            if homes < ACRES["families"] and rnd.random() < 0.8:
                 homes += 1
                 px, py = x + rnd.uniform(-22, 22), y + rnd.uniform(-10, 10)
                 m.box((px, py), 22, 9, 0, 4.5, 90 * rnd.randrange(2), style="f")
