@@ -10,11 +10,17 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from records import ROOT, load
+from records import NUMERALS, PARTS, ROOT, load
 
-from . import enlightenment, modernism, revolution
+from . import enlightenment, modernism, revolution, visions
 
 FILE = ROOT / "docs" / "fly" / "data" / "facts.json"
+
+
+def _babel(rec) -> dict:
+    n = visions.STEPS
+    ramp = [visions._ramp(rec, i / n) for i in range(int(visions.TURNS * n) + 1)]
+    return {"steps": n, "turns": visions.TURNS, "ramp": [[round(r, 2), round(z, 2)] for r, z in ramp]}
 
 
 def _tatlin(rec) -> dict:
@@ -49,23 +55,25 @@ def _mile(rec) -> dict:
     }
 
 
-SHAPES = {"tatlin": _tatlin, "newton-cenotaph": _newton, "mile-high": _mile}
+# The rest fly the catalog's own model, which has the dimensions in it.
+SHAPES = {"babel": _babel, "tatlin": _tatlin, "newton-cenotaph": _newton, "mile-high": _mile}
 
 
 def facts() -> dict:
     out = {}
-    for slug, shape in SHAPES.items():
-        r = load()[slug]
+    for slug, r in load().items():
         out[slug] = {
             "name": r.name,
             "by": r.by,
             "dates": r.dates or str(r.year),
             "chip": r.chip,
+            "part": f"{NUMERALS[r.part - 1]}. {PARTS[r.part - 1]}",
             "page": r.page.removesuffix(".md") + "/",
             "latitude": r.latitude,
             "size": {**r.assumed, **r.size},
-            "shape": shape(r),
         }
+        if slug in SHAPES:
+            out[slug]["shape"] = SHAPES[slug](r)
     return out
 
 

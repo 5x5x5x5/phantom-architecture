@@ -1,0 +1,614 @@
+// What most of the flights share: the catalog's own models dressed for close
+// quarters, ground to stand them on, trees, people and traffic, and a camera
+// that can cut from one place to another.
+
+import * as T from "../vendor/three.module.min.js";
+import { air, dress, shader, sunAt } from "./air.js";
+import { Builder, TAU, cross, dice, dot, sub, unit } from "./build.js";
+import { Curve, ramp, smooth } from "./stage.js";
+
+const num = (x) => (Number.isInteger(x) ? `${x}.0` : `${x}`);
+const vec = (c) => `vec3(${c.map(num).join(",")})`;
+
+/** Smooth noise over the plane, from -1 to 1, with finer noise laid over it. */
+export function noise(seed = 1) {
+  const at = (x, y) => {
+    const s = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453;
+    return s - Math.floor(s);
+  };
+  const one = (x, y) => {
+    const [i, j] = [Math.floor(x), Math.floor(y)];
+    const [u, v] = [x - i, y - j].map((k) => k * k * (3 - 2 * k));
+    return (at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v;
+  };
+  return (x, y, rows = 3) => {
+    let [sum, k, all] = [0, 1, 0];
+    for (let i = 0; i < rows; i++) {
+      sum += k * one(x * 2 ** i + i * 17.3, y * 2 ** i - i * 9.1);
+      all += k;
+      k *= 0.5;
+    }
+    return (sum / all) * 2 - 1;
+  };
+}
+
+// --- the catalog's models -------------------------------------------------------------
+
+/** The triangles of a model in docs/assets/models, in metres. */
+export function solid(json) {
+  const { step: k, v, t } = json;
+  const at = (i) => [v[3 * i] * k, v[3 * i + 1] * k, v[3 * i + 2] * k];
+  const out = [];
+  for (let i = 0; i < t.length; i += 4) {
+    const ids = [t[i], t[i + 1], t[i + 2]];
+    const [a, b, c] = ids.map(at);
+    const n = cross(sub(b, a), sub(c, a));
+    const l = Math.hypot(...n);
+    if (l < 1e-9) continue;
+    out.push({ ids, p: [a, b, c], n: n.map((x) => x / l), area: l / 2, mid: [0, 1, 2].map((d) => (a[d] + b[d] + c[d]) / 3), part: t[i + 3] >> 3, tone: t[i + 3] & 3 });
+  }
+  return out;
+}
+
+/** Sort triangles into Builders by the name `sort` gives each; null leaves one out.
+ *  `sort` may also return [name, colour, aux]. Bends of less than `crease` degrees
+ *  are shaded as curves. */
+export function skin(tris, sort, { crease = 32, out = {}, move = null } = {}) {
+  const least = Math.cos((crease * Math.PI) / 180);
+  const kept = [];
+  const round = new Map();
+  for (const f of tris) {
+    const to = sort(f);
+    if (!to) continue;
+    const [name, color = [1, 1, 1], aux = [0, 0, 0, 0]] = Array.isArray(to) ? to : [to];
+    kept.push([f, name, color, aux]);
+    for (const i of f.ids) (round.get(i) ?? round.set(i, []).get(i)).push(f);
+  }
+  for (const [f, name, color, aux] of kept) {
+    const b = (out[name] ??= new Builder());
+    b.color = color;
+    const ids = f.p.map((p, j) => {
+      const n = [0, 0, 0];
+      for (const g of round.get(f.ids[j])) if (dot(g.n, f.n) > least) for (let d = 0; d < 3; d++) n[d] += g.n[d] * g.area;
+      return b.vertex(move ? move(p) : p, unit(n), aux);
+    });
+    b.i.push(...ids);
+  }
+  return out;
+}
+
+/** The model's drawn lines, as bars. `wide` gives a width for each weight. */
+export function wires(json, b, wide, keep = () => true) {
+  const { step: k, v } = json;
+  for (const [weight, part, ...ids] of json.l) {
+    const pts = ids.map((i) => [v[3 * i] * k, v[3 * i + 1] * k, v[3 * i + 2] * k]);
+    const w = typeof wide === "function" ? wide(weight, part, pts) : wide;
+    if (w && pts.length > 1 && keep(weight, part, pts)) for (let i = 1; i < pts.length; i++) b.beam(pts[i - 1], pts[i], w, w, [0, 0, 1], false);
+  }
+  return b;
+}
+
+// --- surfaces --------------------------------------------------------------------------
+
+/** Given as `aux`, it keeps windows off a face. */
+export const BARE = [0, 0, -1, 0];
+/** The same colour, lighter or darker. */
+export const shade = (c, k) => c.map((x) => x * k);
+
+const STUFF = /* glsl */ `
+varying vec3 vLocal, vFlat; varying vec4 vAux; uniform float uShare;
+float pane, lit;
+float edge(float d, float w){ return clamp(d / max(w, 1e-4) + 0.5, 0.0, 1.0); }
+float line(float x, float gap, float half_, float w){ float f = abs(fract(x / gap + 0.5) - 0.5) * gap; float fine = clamp((half_ - f) / max(w, 1e-4) + 0.5, 0.0, 1.0); return mix(fine, 2.0 * half_ / gap, ss(gap * 0.25, gap * 0.7, w)); }`;
+
+/** A building material. Everything finer than the model is drawn here:
+ *  course: [length, height, depth of joint], window: [bay, storey, width, height, lift] in metres,
+ *  lit: the share of windows alight at night, gloss: how much sky it mirrors,
+ *  around: true if walls are turned about the origin of the piece. */
+export function stuff({ key = "", course, window: w, lit = 0.35, lamp = [2.4, 1.45, 0.65], gloss = 0, rough = 0.25, grain = 0.35, grime = 0, foot = 0, glass = [0.03, 0.038, 0.045], around = false, color = "", glow = "", light = "", head = "", normal = "", uniforms = {}, side = T.FrontSide, snow = "0.0", ...rest } = {}) {
+  const share = { value: lit };
+  const m = new T.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side, ...rest });
+  dress(m, {
+    key: `stuff${key}${[course, w, gloss, rough, grain, grime, foot, glass, around, lamp, snow]}${color.length}/${head.length}`,
+    light,
+    normal,
+    uniforms: { ...uniforms, uShare: share },
+    vertexHead: "attribute vec4 aux; varying vec3 vLocal, vFlat; varying vec4 vAux;",
+    vertex: "vLocal = vw.xyz; vFlat = objectNormal; vAux = aux;",
+    head: STUFF + head,
+    color: /* glsl */ `
+      pane = 0.0; lit = 0.0;
+      vec3 N = normalize(vFlat); vec3 c = diffuseColor.rgb;
+      bool lies = abs(N.z) > 0.72;
+      vec2 q = lies ? vLocal.xy : vec2(${around ? "atan(vLocal.y, vLocal.x) * length(vLocal.xy)" : "dot(vec2(-N.y, N.x) / max(length(N.xy), 1e-3), vLocal.xy)"}, vLocal.z);
+      float px = max(length(fwidth(vWorld)) * 0.75, 1e-4), far_ = length(vWorld - cameraPosition);
+      float blot = fbm(q * ${num(grain)} * 0.21 + N.xy * 9.0), fine = vnoise(q * ${num(grain)} * 9.0);
+      c *= 1.0 + ${num(rough)} * (blot * 1.7 - 0.85) + ${num(rough * 0.5)} * (fine - 0.5) * ss(0.5, 0.05, px * ${num(grain)} * 4.0);
+      ${course ? /* glsl */ `
+      { vec2 g = q / vec2(${num(course[0])}, ${num(course[1])}); float row = floor(g.y); g.x += 0.5 * mod(row, 2.0) + 0.13 * hash1(vec2(row, 3.0));
+        float tone = hash1(vec2(floor(g.x), row));
+        float j = max(line(q.y, ${num(course[1])}, 0.02, px), line(g.x * ${num(course[0])}, ${num(course[0])}, 0.016, px));
+        c *= (1.0 - ${num(course[2] ?? 0.45)} * j) * (0.92 + 0.16 * mix(tone, 0.5, ss(0.3, 1.2, px / ${num(course[1])}))); }` : ""}
+      ${w ? /* glsl */ `
+      if (abs(N.z) < 0.4) {
+        vec2 g = vec2(q.x / ${num(w[0])}, (q.y - ${num(foot)}) / ${num(w[1])}); vec2 id = floor(g), f = fract(g) - 0.5; f.y -= ${num((w[4] ?? 0) / w[1])};
+        vec2 p2 = vec2(px) / vec2(${num(w[0])}, ${num(w[1])});
+        float seen = edge(${num(w[2] / w[0] / 2)} - abs(f.x), p2.x) * edge(${num(w[3] / w[1] / 2)} - abs(f.y), p2.y), mean = ${num((w[2] * w[3]) / w[0] / w[1])};
+        float blur = ss(0.3, 0.85, max(p2.x, p2.y)), on = step(0.0, g.y) * step(-0.5, vAux.z);
+        pane = mix(seen, mean, blur) * on;
+        float r = hash1(id + floor(N.xy * 17.0));
+        lit = mix(seen * step(1.0 - uShare, r) * (0.45 + fract(r * 57.0)), mean * uShare * 0.8, blur) * on;
+        float trim = edge(${num((w[2] / 2 + 0.14) / w[0])} - abs(f.x), p2.x) * edge(${num((w[3] / 2 + 0.14) / w[1])} - abs(f.y), p2.y) * (1.0 - seen) * on;
+        c *= 1.0 + 0.16 * trim * (1.0 - blur);
+        c = mix(c, ${vec(glass)}, pane);
+      }` : ""}
+      ${grime ? `c *= mix(${num(1 - grime)}, 1.0, ss(0.0, 7.0, vLocal.z + 3.0 * (blot - 0.5))) * (1.0 - ${num(grime * 0.45)} * ss(0.52, 0.75, vnoise(vec2(q.x * 0.9, q.y * 0.045))) * (lies ? 0.0 : 1.0));` : ""}
+      { float cover = (${snow}) * ss(0.42, 0.62, N.z + 0.35 * (blot - 0.5)); c = mix(c, vec3(0.78, 0.81, 0.86), cover); }
+      ${color}
+      diffuseColor.rgb = c;`,
+    glow: /* glsl */ `
+      { float shine = max(pane, ${num(gloss)});
+        if (shine > 0.01) {
+          vec3 rr = reflect(look, worldN); rr.z = abs(rr.z);
+          float fr = 0.06 + 0.94 * pow(1.0 - max(dot(-look, worldN), 0.0), 5.0);
+          vec3 sk = skyAt(rr) * 0.85 + directLight.color * 0.0;
+          outgoingLight = mix(outgoingLight, sk, clamp(shine * (fr + ${num(gloss * 0.18)}), 0.0, 1.0));
+        } }
+      outgoingLight += ${vec(lamp)} * lit * uNight;
+      ${glow}`.replace(" + directLight.color * 0.0", ""),
+  });
+  m.userData.lit = share;
+  return m;
+}
+
+/** A material that only shines: lamps, screens, signs. */
+export const beacon = (color, { night = 1, day = 0, ...rest } = {}) =>
+  shader({
+    vertexShader: "varying vec3 vWorld; void main(){ vec4 p = vec4(position, 1.0);\n#ifdef USE_INSTANCING\np = instanceMatrix * p;\n#endif\n vec4 w = modelMatrix * p; vWorld = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }",
+    fragmentShader: `varying vec3 vWorld; void main(){ vec3 c = ${vec(color)} * mix(${num(day)}, ${num(night)}, uNight); gl_FragColor = vec4(hazed(c, cameraPosition, vWorld), 1.0); }`,
+    ...rest,
+  });
+
+// --- the ground --------------------------------------------------------------------------
+
+/** Ways to colour the ground at a point: each is a GLSL function of place, blur and distance. */
+export const LAND = {
+  meadow: /* glsl */ `vec3 meadow(vec2 w, float px, float d){ float n = fbm(w * 0.011), m = fbm(w * 0.13), g = vnoise(w * 2.3); vec3 c = mix(vec3(0.115, 0.150, 0.045), vec3(0.235, 0.225, 0.085), n * 0.8 + m * 0.35 - 0.1); return c * (0.86 + 0.28 * mix(g, 0.5, ss(0.1, 0.6, px))); }`,
+  sand: /* glsl */ `vec3 sand(vec2 w, float px, float d){ float n = fbm(w * 0.0016), m = fbm(w * 0.02 + 5.0); vec3 c = mix(vec3(0.46, 0.35, 0.225), vec3(0.62, 0.49, 0.33), n * 0.7 + m * 0.5); float r = sin(w.x * 0.9 + w.y * 0.35 + 6.0 * vnoise(w * 0.05)); return c * (0.96 + 0.05 * r * ss(0.9, 0.1, px)); }`,
+  flags: /* glsl */ `vec3 flags(vec2 w, float px, float size){ vec2 g = w / size; float t = hash1(floor(g)); vec2 f = abs(fract(g) - 0.5) * size; float j = clamp((max(f.x, f.y) - size * 0.5 + 0.02) / max(px, 1e-3) + 0.5, 0.0, 1.0) * ss(size * 0.8, size * 0.25, px); return vec3(0.36, 0.335, 0.29) * (0.86 + 0.2 * mix(t, 0.5, ss(size * 0.3, size, px)) + 0.16 * (fbm(w * 0.08) - 0.5)) * (1.0 - 0.45 * j); }`,
+  earth: /* glsl */ `vec3 earth(vec2 w, float px, float d){ float n = fbm(w * 0.05), m = fbm(w * 0.6 + 9.0); return mix(vec3(0.27, 0.205, 0.135), vec3(0.42, 0.335, 0.225), n * 0.7 + m * 0.4 - 0.05); }`,
+  fields: /* glsl */ `vec3 fields(vec2 w, float px, float d){
+    vec2 q = w + 60.0 * vec2(vnoise(w * 0.0031), vnoise(w * 0.0031 + 9.0)); vec2 g = q / vec2(210.0, 340.0); g.y += 0.37 * floor(g.x); vec2 id = floor(g), f = fract(g); float k = hash1(id + 2.0);
+    vec3 c = k < 0.3 ? vec3(0.13, 0.17, 0.05) : k < 0.55 ? vec3(0.33, 0.28, 0.12) : k < 0.75 ? vec3(0.21, 0.155, 0.10) : k < 0.9 ? vec3(0.20, 0.21, 0.08) : vec3(0.40, 0.35, 0.17);
+    float rows = 0.5 + 0.5 * sin((k > 0.5 ? q.x : q.y) * 1.7); c *= 0.88 + 0.24 * mix(rows, 0.5, ss(0.4, 1.6, px)) * step(0.3, k) + 0.24 * fbm(w * 0.03);
+    vec2 e = min(f, 1.0 - f) * vec2(210.0, 340.0); float hedge = 1.0 - ss(1.6, 3.2 + px, min(e.x, e.y) + 1.6 * vnoise(w * 0.4)); return mix(c, vec3(0.065, 0.085, 0.03), hedge * 0.9 * ss(14.0, 4.0, px)); }`,
+};
+
+/** A level sheet out to the horizon. `color` is GLSL that sets `c` from `w`, `px` and `d`. */
+export function ground({ color, land = ["meadow"], head = "", uniforms = {}, z = 0, size = 16000, hole = null, key = "", ...rest } = {}) {
+  const g = new T.CircleGeometry(size, 96);
+  const m = dress(new T.MeshLambertMaterial({ color: 0xffffff, ...rest }), {
+    key: `ground${key}${land}${color?.length}${head.length}`,
+    uniforms,
+    head: land.map((k) => LAND[k]).join("\n") + STUFF.replace("varying vec3 vLocal, vFlat; varying vec4 vAux; uniform float uShare;", "") + head,
+    color: /* glsl */ `vec2 w = vWorld.xy; float px = max(length(fwidth(w)) * 0.7, 1e-4), d = length(vWorld - cameraPosition); vec3 c;
+      ${hole ? `if (${hole}) discard;` : ""}
+      ${color ?? `c = ${land[0]}(w, px, d);`}
+      diffuseColor.rgb = c;`,
+  });
+  const mesh = new T.Mesh(g, m);
+  mesh.position.z = z;
+  mesh.receiveShadow = true;
+  return mesh;
+}
+
+/** Low hills round the horizon, so that the plain has an end. */
+export function hills({ from = 6000, to = 11000, high = 260, seed = 3, color = [0.15, 0.165, 0.085], z = -4, gap = null } = {}) {
+  const b = new Builder();
+  const rnd = dice(seed);
+  const waves = Array.from({ length: 7 }, (_, i) => [2 + i * 3, rnd(0, TAU), 1 / (1 + i * 0.55)]);
+  const n = 180;
+  const rows = [0, 0.18, 0.42, 0.62, 0.82, 1].map((k, j) =>
+    Array.from({ length: n + 1 }, (_, i) => {
+      const a = (TAU * (i % n)) / n;
+      const r = from + (to - from) * k;
+      let h = 0;
+      for (const [f, p, s] of waves) h += s * Math.sin(f * a + p + k * 1.7 * f * 0.3);
+      h = high * Math.max(0.18, 0.5 + 0.3 * h) * Math.sin(Math.PI * Math.min(k * 0.72, 1)) * (gap ? gap(a) : 1);
+      return [r * Math.cos(a), r * Math.sin(a), z + (j ? h : 0)];
+    }),
+  );
+  b.color = color;
+  for (let j = 0; j < rows.length - 1; j++)
+    for (let i = 0; i < n; i++) b.quad(rows[j][i], rows[j + 1][i], rows[j + 1][i + 1], rows[j][i + 1]);
+  // shade the slopes as curves
+  const g = b.geometry();
+  const at = new Map();
+  const [p, nn] = [g.attributes.position, g.attributes.normal];
+  for (let i = 0; i < p.count; i++) {
+    const k = `${p.getX(i).toFixed(0)},${p.getY(i).toFixed(0)}`;
+    const s = at.get(k) ?? at.set(k, [0, 0, 0]).get(k);
+    const up = nn.getZ(i) < 0 ? -1 : 1;
+    [s[0], s[1], s[2]] = [s[0] + up * nn.getX(i), s[1] + up * nn.getY(i), s[2] + up * nn.getZ(i)];
+  }
+  for (let i = 0; i < p.count; i++) nn.setXYZ(i, ...unit(at.get(`${p.getX(i).toFixed(0)},${p.getY(i).toFixed(0)}`)));
+  const m = new T.Mesh(g, stuff({ rough: 0.5, grain: 0.02, side: T.DoubleSide }));
+  m.receiveShadow = false;
+  return m;
+}
+
+// --- small things, many times over ------------------------------------------------------
+
+/** Standing things: places are [x, y, z, turn, size, height]. */
+export function flock(geometry, material, places, tint) {
+  const m = new T.InstancedMesh(geometry, material, places.length);
+  const o = new T.Object3D();
+  const c = new T.Color();
+  places.forEach(([x, y, z = 0, turn = 0, k = 1, h = k], i) => {
+    o.position.set(x, y, z);
+    o.rotation.set(0, 0, turn);
+    o.scale.set(k, k, h);
+    o.updateMatrix();
+    m.setMatrixAt(i, o.matrix);
+    if (tint) m.setColorAt(i, c.setRGB(...tint(i)));
+  });
+  m.castShadow = m.receiveShadow = true;
+  return m;
+}
+
+const MOVE_HEAD = /* glsl */ `attribute vec4 place, go; attribute vec3 pace, tint; varying vec3 vTint; uniform float uClock, uShow;
+  vec4 stand; float gait;
+  void step_(){ float f = fract(go.w + uClock * pace.x); if (pace.y > 0.5) { f = abs(2.0 * f - 1.0); } float a = place.w + (pace.y > 0.5 && fract(go.w + uClock * pace.x) < 0.5 ? 3.14159265 : 0.0);
+    float in_ = pace.y > 0.5 || pace.x == 0.0 ? 1.0 : smoothstep(0.0, 0.03, f) * smoothstep(1.0, 0.97, f);
+    stand = vec4(place.xyz + go.xyz * f, a); gait = in_ * pace.z * uShow; }
+  vec3 turn_(vec3 p){ float c = cos(stand.w), s = sin(stand.w); return vec3(c * p.x - s * p.y, s * p.x + c * p.y, p.z); }`;
+
+/** Moving things, all of them in one draw. Each is { from, to, speed, phase, size,
+ *  tint, turn, back }: it goes from one place to the other and starts again, or
+ *  comes back the same way. `shade` is the height of a level floor for their shadows. */
+export function traffic(geometry, list, { shade = null, bob = 0, gloss = 0, glow = "", lit = null } = {}) {
+  const n = list.length;
+  const g = new T.InstancedBufferGeometry();
+  g.index = geometry.index;
+  for (const k of ["position", "normal", "color"]) g.setAttribute(k, geometry.attributes[k]);
+  const [place, go, pace, tint] = [4, 4, 3, 3].map((k) => new Float32Array(n * k));
+  list.forEach(({ from, to = from, speed = 0, phase = 0, size = 1, tint: c = [1, 1, 1], turn, back = false }, i) => {
+    const d = to.map((x, j) => x - from[j]);
+    const L = Math.hypot(...d);
+    place.set([...from, turn ?? Math.atan2(d[1], d[0])], i * 4);
+    go.set([...d, phase], i * 4);
+    pace.set([L ? speed / L / (back ? 2 : 1) : 0, back ? 1 : 0, size], i * 3);
+    tint.set(c, i * 3);
+  });
+  g.setAttribute("place", new T.InstancedBufferAttribute(place, 4));
+  g.setAttribute("go", new T.InstancedBufferAttribute(go, 4));
+  g.setAttribute("pace", new T.InstancedBufferAttribute(pace, 3));
+  g.setAttribute("tint", new T.InstancedBufferAttribute(tint, 3));
+  g.instanceCount = n;
+  const uShow = { value: 1 };
+  const m = dress(new T.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), {
+    key: `traffic${bob}${gloss}${glow.length}${lit}`,
+    uniforms: { uShow },
+    vertexHead: MOVE_HEAD.replace("uniform float uClock, uShow;", "uniform float uClock, uShow;"),
+    begin: `transformed = stand.xyz + turn_(position) * gait; ${bob ? `transformed.z += abs(sin(uClock * 5.0 + go.w * 91.0)) * ${num(bob)} * step(0.0001, pace.x);` : ""} vTint = tint;`,
+    beginNormal: "step_(); objectNormal = turn_(objectNormal);",
+    head: "varying vec3 vTint;",
+    color: "if (min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b)) > 0.97) diffuseColor.rgb = vTint;",
+    glow: `${gloss ? `{ vec3 rr = reflect(look, worldN); rr.z = abs(rr.z); outgoingLight = mix(outgoingLight, skyAt(rr) * 0.9, ${num(gloss)} * (0.1 + 0.9 * pow(1.0 - max(dot(-look, worldN), 0.0), 5.0))); }` : ""}${lit ? `outgoingLight += ${vec(lit)} * uNight * step(0.9, vColor.r) * step(vColor.b, 0.5);` : ""}${glow}`,
+  });
+  const mesh = new T.Mesh(g, m);
+  mesh.frustumCulled = false;
+  mesh.receiveShadow = true;
+  const group = new T.Group();
+  group.add(mesh);
+  if (shade !== null) {
+    // each thing pressed flat along the sunlight; nothing is darkened twice
+    const s = new T.Mesh(g, shader({
+      uniforms: { uShow },
+      transparent: true, depthWrite: true, depthFunc: T.LessDepth, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2,
+      vertexShader: `${MOVE_HEAD} uniform vec3 uSun; varying vec3 vWorld; void main(){ step_(); vec3 p = stand.xyz + turn_(position) * gait; float z = max(uSun.z, 0.07); p.xy -= uSun.xy / z * (p.z - stand.z); p.z = stand.z + 0.02; vWorld = p; vTint = tint; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0); }`,
+      fragmentShader: `varying vec3 vWorld; void main(){ float far_ = length(vWorld - cameraPosition); gl_FragColor = vec4(uZenith * 0.12, 0.55 * ss(-0.01, 0.05, uSun.z) * ss(2200.0, 500.0, far_)); }`,
+    }));
+    s.frustumCulled = false;
+    s.renderOrder = 1;
+    group.add(s);
+  }
+  group.userData = { show: uShow, list };
+  return group;
+}
+
+/** Someone. `era` is robe, hat (long coats and hats) or plain. White is their own colour. */
+export function person(era = "plain") {
+  const b = new Builder();
+  b.color = [1, 1, 1];
+  if (era === "robe") b.lathe([[0.3, 0], [0.26, 0.5], [0.19, 1.0], [0.24, 1.3], [0.08, 1.45]], [0, 0, 0], 8);
+  else {
+    b.lathe([[0.24, era === "hat" ? 0.45 : 0.82], [0.21, 1.0], [0.25, 1.36], [0.09, 1.47]], [0, 0, 0], 8);
+    b.color = [0.075, 0.075, 0.085];
+    for (const y of [-0.1, 0.1]) b.lathe([[0.075, 0], [0.1, 0.86]], [0, y, 0], 5);
+  }
+  b.color = [0.55, 0.38, 0.28];
+  b.lathe([[0, -0.15], [0.115, -0.02], [0.1, 0.1], [0, 0.15]], [0.02, 0, 1.6], 7);
+  b.color = [0.09, 0.075, 0.065];
+  if (era === "hat") b.lathe([[0.21, 0], [0.12, 0.02], [0.11, 0.15], [0, 0.16]], [0, 0, 1.69], 8);
+  else b.lathe([[0.125, -0.07], [0.1, 0.09], [0, 0.13]], [-0.02, 0, 1.65], 7);
+  return b.geometry();
+}
+
+export const DRESS = {
+  old: [[0.30, 0.12, 0.08], [0.16, 0.17, 0.22], [0.38, 0.30, 0.18], [0.20, 0.22, 0.12], [0.45, 0.42, 0.36], [0.12, 0.10, 0.09], [0.36, 0.18, 0.08]],
+  dark: [[0.09, 0.09, 0.10], [0.14, 0.12, 0.10], [0.20, 0.18, 0.15], [0.12, 0.13, 0.17], [0.30, 0.27, 0.22], [0.22, 0.10, 0.08]],
+  bright: [[0.55, 0.12, 0.09], [0.12, 0.20, 0.42], [0.62, 0.52, 0.18], [0.60, 0.58, 0.54], [0.15, 0.30, 0.20], [0.10, 0.10, 0.12], [0.55, 0.30, 0.36], [0.70, 0.38, 0.12]],
+};
+
+/** People strolling to and fro within a shape: `spot(rnd)` gives a place or null. */
+export function strollers(n, spot, { seed = 1, era = "plain", tones = DRESS.dark, stride = 14, still = 0.35, z = 0, shade = z } = {}) {
+  const rnd = dice(seed);
+  const list = [];
+  for (let i = 0; list.length < n && i < n * 20; i++) {
+    const p = spot(rnd);
+    if (!p) continue;
+    const a = rnd(0, TAU);
+    const l = rnd(0.4, 1) * stride;
+    const [x, y, h = z] = p;
+    const stay = rnd() < still;
+    list.push({ from: [x, y, h], to: stay ? [x, y, h] : [x + l * Math.cos(a), y + l * Math.sin(a), h], turn: stay ? a : undefined, speed: stay ? 0 : rnd(0.9, 1.5), phase: rnd(), back: true, size: rnd(0.93, 1.06), tint: tones[Math.floor(rnd() * tones.length)] });
+  }
+  return traffic(person(era), list, { shade, bob: 0.05 });
+}
+
+/** A tree one metre high, in one of a few habits. White is leaves. */
+export function tree(kind = "round", seed = 4) {
+  const b = new Builder();
+  const rnd = dice(seed);
+  b.color = [0.17, 0.125, 0.09];
+  b.tube([[0, 0, 0], [0.01, 0, 0.5]], kind === "round" ? 0.032 : 0.02, 5);
+  b.color = [1, 1, 1];
+  const lump = (x, y, z, r, h = r) => b.lathe([[0, -1], [0.62, -0.72], [0.98, -0.1], [0.72, 0.62], [0, 1]].map(([a, u]) => [a * r * rnd(0.9, 1.1), u * h]), [x, y, z], 7);
+  if (kind === "round") for (const [x, y, z, r] of [[0, 0, 0.68, 0.32], [0.18, 0.1, 0.52, 0.23], [-0.17, 0.09, 0.56, 0.23], [0.02, -0.19, 0.53, 0.23], [-0.05, 0.12, 0.8, 0.19]]) lump(x, y, z, r);
+  else if (kind === "poplar") for (const [z, r, h] of [[0.3, 0.08, 0.2], [0.52, 0.1, 0.3], [0.74, 0.075, 0.26]]) lump(rnd(-0.01, 0.01), 0, z, r, h);
+  else if (kind === "cypress") b.lathe([[0.02, 0.04], [0.09, 0.12], [0.105, 0.32], [0.065, 0.7], [0, 1]], [0, 0, 0], 8);
+  else for (const [z, r, h] of [[0.36, 0.2, 0.3], [0.56, 0.155, 0.27], [0.78, 0.1, 0.22]]) b.lathe([[r, -h * 0.35], [r * 0.55, 0], [0, h]], [0, 0, z], 8); // a fir
+  return b.geometry();
+}
+
+const LEAF = [[0.085, 0.125, 0.035], [0.115, 0.150, 0.045], [0.14, 0.165, 0.055], [0.075, 0.105, 0.04]];
+
+/** Trees at [x, y, height, z], coloured from a few greens or the given ones. */
+export function trees(list, { kind = "round", tones = LEAF, seed = 9, snow = "0.0", uniforms = {} } = {}) {
+  const rnd = dice(seed);
+  const leaf = stuff({ key: `leaf${kind}`, rough: 0.55, grain: 3.2, snow, uniforms, color: "c *= 0.62 + 0.5 * ss(-0.7, 0.9, N.z);" });
+  const m = flock(tree(kind, seed), leaf, list.map(([x, y, h, z = 0]) => [x, y, z, rnd(0, TAU), h * rnd(0.85, 1.12), h]), () => tones[Math.floor(rnd() * tones.length)].map((c) => c * rnd(0.85, 1.15)));
+  return m;
+}
+
+/** A motor car, five metres long, facing east. */
+export function car({ roof = null, long = 4.6 } = {}) {
+  const b = new Builder();
+  b.color = [1, 1, 1];
+  b.box([0, 0, 0.32], [long, 1.75, 0.55]);
+  b.color = [0.05, 0.06, 0.07];
+  b.box([-0.2, 0, 0.87], [long * 0.52, 1.5, 0.48]);
+  b.color = roof ?? [1, 1, 1];
+  b.box([-0.25, 0, 1.35], [long * 0.42, 1.44, 0.08]);
+  b.color = [0.02, 0.02, 0.02];
+  for (const x of [-0.3, 0.31]) b.box([x * long, 0, 0], [0.62, 1.8, 0.6]);
+  b.color = [0.95, 0.85, 0.4]; // headlamps: the only pale yellow, so that they alone light up
+  b.box([long / 2 + 0.01, 0, 0.55], [0.06, 1.3, 0.16]);
+  return b.geometry();
+}
+
+/** A little boat with a sail or without, `long` metres, facing east. */
+export function boat({ long = 12, sail = true, hull = [0.16, 0.10, 0.065], cloth = [0.70, 0.62, 0.48] } = {}) {
+  const b = new Builder();
+  const L = long / 2;
+  const W = long * 0.14;
+  b.color = hull;
+  const ring = [[-L, -W * 0.6], [-L * 0.4, -W], [L * 0.4, -W * 0.95], [L, 0], [L * 0.4, W * 0.95], [-L * 0.4, W], [-L, W * 0.6]];
+  b.prism(ring.map(([x, y]) => [x * 0.86, y * 0.7]), -0.2, long * 0.09, { top: 1.16, lid: true });
+  if (sail) {
+    const h = long * 0.95;
+    b.tube([[0, 0, 0], [0, 0, h]], long * 0.008, 5);
+    b.tube([[L * 0.8, 0, long * 0.08], [L * 1.45, 0, long * 0.2]], long * 0.006, 4);
+    b.color = cloth;
+    // full-bellied, and seen from both sides
+    const belly = (u, v, side) => [(-0.78 + 0.9 * u) * L + 0.1 * L * v * (1 - u), long * 0.13 * Math.sin(Math.PI * u) * (1 - 0.55 * v) + side, long * (0.17 + 0.72 * v)];
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++) for (const side of [-0.03, 0.03]) {
+      const q = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([u, v]) => belly(u / 4, v / 3, side));
+      b.quad(...(side < 0 ? q : q.reverse()));
+    }
+    const jib = [[L * 1.4, 0, long * 0.2], [L * 0.16, -0.06 * long, long * 0.16], [L * 0.06, 0, long * 0.8]];
+    b.tri(...jib);
+    b.tri(...[...jib].reverse());
+  }
+  return b.geometry();
+}
+
+/** Words on a sprite, `tall` metres high for each line. */
+export function label(lines, { ink = "#fff", tall = 10 } = {}) {
+  const c = document.createElement("canvas");
+  [c.width, c.height] = [660, 114 * lines.length];
+  const g = c.getContext("2d");
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  g.fillStyle = ink;
+  lines.forEach((s, i) => {
+    g.font = `500 ${i ? 78 : 96}px "EB Garamond", Garamond, Georgia, serif`;
+    const wide = g.measureText(s).width;
+    g.save();
+    g.translate(330, 60 + i * 104);
+    if (wide > 640) g.scale(640 / wide, 1);
+    g.shadowColor = "rgba(10,14,22,.85)";
+    g.shadowBlur = 20;
+    g.fillText(s, 0, 0);
+    g.fillText(s, 0, 0);
+    g.restore();
+  });
+  const map = new T.CanvasTexture(c);
+  map.colorSpace = T.SRGBColorSpace;
+  map.anisotropy = 4;
+  const s = new T.Sprite(new T.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false }));
+  s.scale.set((tall * 660) / 114, tall * lines.length, 1);
+  return s;
+}
+
+// --- things that go up, and come down --------------------------------------------------------
+
+const GROW = /* glsl */ `
+  { float k = clamp((uNow - born.x) / max(born.y, 1e-4), 0.0, 1.0); k = 1.0 - pow(1.0 - k, 2.0);
+    if (k <= 0.0) transformed = vec3(0.0, 0.0, -9000.0);
+    else if (born.w == 0.0) transformed.z = born.z + (transformed.z - born.z) * k;
+    else transformed.z += born.w * (1.0 - k); }`;
+
+/** A building site. Each piece appears at its own time: it grows from the height
+ *  `foot`, or comes down from `fall` metres above its place. One draw for the lot. */
+export class Works {
+  constructor() {
+    this.b = new Builder();
+    this.born = [];
+    this.now = { value: 1e9 };
+  }
+  add(start, span, draw, { foot = 0, fall = 0 } = {}) {
+    const n = this.b.p.length / 3;
+    draw(this.b);
+    for (let i = this.b.p.length / 3 - n; i > 0; i--) this.born.push(start, span, foot, fall);
+    return this;
+  }
+  mesh(material, { cast = true } = {}) {
+    const { now } = this;
+    const g = this.b.geometry();
+    g.setAttribute("born", new T.Float32BufferAttribute(this.born, 4));
+    const grow = (m) => {
+      const [was, key] = [m.onBeforeCompile, m.customProgramCacheKey?.() ?? ""];
+      m.onBeforeCompile = (s, r) => {
+        was?.call(m, s, r);
+        s.uniforms.uNow = now;
+        s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec4 born; uniform float uNow;").replace("#include <begin_vertex>", `#include <begin_vertex>\n${GROW}`);
+      };
+      m.customProgramCacheKey = () => `${key}grows`;
+      return m;
+    };
+    const m = new T.Mesh(g, grow(material));
+    m.customDepthMaterial = grow(new T.MeshDepthMaterial());
+    m.castShadow = cast;
+    m.receiveShadow = true;
+    m.frustumCulled = false;
+    return m;
+  }
+}
+
+/** Houses with pitched roofs: [x, y, z, turn, long, wide, eaves, wall, roof]. The gables are at the ends. */
+export function houses(b, list, { pitch = 0.9, chimney = [0.24, 0.12, 0.09] } = {}) {
+  for (const [x, y, z, turn, long, wide, high, wall, roof] of list) {
+    const [c, s] = [Math.cos(turn), Math.sin(turn)];
+    const at = (u, w, h) => [x + u * c - w * s, y + u * s + w * c, z + h];
+    const [l, w] = [long / 2, wide / 2];
+    const r = high + w * pitch;
+    b.color = wall;
+    b.quad(at(-l, -w, 0), at(l, -w, 0), at(l, -w, high), at(-l, -w, high));
+    b.quad(at(l, w, 0), at(-l, w, 0), at(-l, w, high), at(l, w, high));
+    for (const e of [-1, 1]) {
+      const p = [at(e * l, e * -w, 0), at(e * l, e * w, 0), at(e * l, e * w, high), at(e * l, e * -w, high)];
+      b.quad(...p);
+      b.tri(p[3], p[2], at(e * l, 0, r));
+    }
+    b.color = roof;
+    const [o, d] = [l + 0.3, w + 0.35];
+    const low = high - 0.35 * pitch;
+    const dark = Array(4).fill(BARE);
+    b.quad(at(-o, -d, low), at(o, -d, low), at(o, 0, r + 0.12), at(-o, 0, r + 0.12), dark);
+    b.quad(at(o, d, low), at(-o, d, low), at(-o, 0, r + 0.12), at(o, 0, r + 0.12), dark);
+    if (chimney) {
+      b.color = chimney;
+      b.box(at(l * 0.55, w * 0.18, r - w * 0.4), [0.9, 0.7, w * 0.4 + 1.3], turn);
+    }
+  }
+  return b;
+}
+
+/** Soft white stuff: cloud, smoke, steam. Each is [x, y, z, size, strength]; with `rise`
+ *  they climb that many metres, spreading, and start again. */
+export function puffs(list, { color = "uCloudLit * 0.9 + uHorizon * 0.35", rise = 0, speed = 0.06, drift = [1, 0.3], flat = 1, uniforms = {}, strength = 1 } = {}) {
+  const q = new T.PlaneGeometry(1, 1);
+  const g = new T.InstancedBufferGeometry();
+  g.index = q.index;
+  g.setAttribute("position", q.attributes.position);
+  g.setAttribute("puff", new T.InstancedBufferAttribute(new Float32Array(list.flatMap((p) => p.slice(0, 4))), 4));
+  g.setAttribute("dense", new T.InstancedBufferAttribute(new Float32Array(list.map((p) => p[4] ?? 1)), 1));
+  g.instanceCount = list.length;
+  const uShow = { value: strength };
+  const m = new T.Mesh(g, shader({
+    uniforms: { ...uniforms, uShow },
+    transparent: true, depthWrite: false, side: T.DoubleSide,
+    vertexShader: /* glsl */ `attribute vec4 puff; attribute float dense; varying vec2 vUv; varying vec3 vWorld; varying float vSeed, vFade; uniform float uClock;
+      void main(){ vUv = position.xy * 2.0; vSeed = fract(puff.x * 0.137 + puff.y * 0.071 + puff.z * 0.19); vec3 p = puff.xyz; float size = puff.w; vFade = dense;
+        ${rise ? `float k = fract(vSeed * 7.0 + uClock * ${num(speed)}); p.z += k * ${num(rise)}; p.xy += vec2(${drift.map(num)}) * k * k * ${num(rise)}; size *= 0.25 + 1.3 * k; vFade *= smoothstep(0.0, 0.08, k) * pow(1.0 - k, 1.4);` : ""}
+        vec3 to = normalize(cameraPosition - p), side = normalize(cross(vec3(0.0, 0.0, 1.0), to)), up = cross(to, side);
+        vWorld = p + (side * position.x + up * position.y * ${num(flat)}) * size; gl_Position = projectionMatrix * viewMatrix * vec4(vWorld, 1.0); }`,
+    fragmentShader: /* glsl */ `varying vec2 vUv; varying vec3 vWorld; varying float vSeed, vFade; uniform float uShow;
+      void main(){ float r = length(vUv); float n = fbm(vUv * 1.7 + vSeed * 40.0 + vec2(uClock * 0.02, -uClock * 0.012));
+        float a = ss(1.0, 0.15, r + (0.55 - n) * 0.9) * vFade * uShow * ss(2.0, 14.0, length(vWorld - cameraPosition));
+        if (a < 0.004) discard;
+        vec3 c = (${color}) * (0.78 + 0.5 * n + 0.18 * vUv.y);
+        gl_FragColor = vec4(hazed(c, cameraPosition, vWorld), clamp(a, 0.0, 1.0)); }`,
+  }));
+  m.frustumCulled = false;
+  m.renderOrder = 5;
+  m.userData.show = uShow;
+  return m;
+}
+
+// --- the camera and the hour -------------------------------------------------------------
+
+/** One or more shots. Each is a list of keys [t, eye x y z, target x y z, field of view];
+ *  the picture dips to black where one gives way to the next. */
+export class Reel {
+  constructor(shots) {
+    this.shots = shots.map((keys) => ({ from: keys[0][0], to: keys.at(-1)[0], curve: new Curve(keys.map((k) => k[0]), keys.map((k) => [...k.slice(1, 7), k[7] ?? 50])) }));
+    this.end = this.shots.at(-1).to;
+  }
+  at(t) {
+    let i = this.shots.length - 1;
+    while (i && t < this.shots[i].from) i--;
+    return this.shots[i].curve.at(t);
+  }
+  fade(t) {
+    let k = 0;
+    for (const s of this.shots.slice(1)) k = Math.max(k, 1 - smooth(0, 0.55, Math.abs(t - s.from)));
+    return k;
+  }
+}
+
+/** Put a flight together. `hours`, `haze` (metres of clear view), `exposure`, `bloom` are keys
+ *  over time or plain numbers; `each` runs every frame and may add to what is returned. */
+export function flight({ f, scene, sky, shots, hours = [[0, 15]], declination = 10, haze = 4000, exposure = 1.2, bloom = null, light = {}, each, water, orbit, ...rest }) {
+  const path = new Reel(shots);
+  const at = (v, t) => (Array.isArray(v) ? ramp(v, t) : v);
+  return {
+    scene, path, water, orbit,
+    length: path.end,
+    ...rest,
+    update(t, w, camera, free) {
+      const hour = at(hours, t);
+      const sun = sunAt(f.latitude, at(declination, t), hour);
+      air.uClock.value = w;
+      air.uTurn.value = ((hour - 12) / 24) * TAU;
+      const more = each?.({ t, w, camera, free, sun, hour }) ?? {};
+      const moved = sky.set(sun, { density: 1 / at(haze, t), tint: at(light.tint ?? 1.35, t), fill: at(light.fill ?? 1, t), moonlight: at(light.moon ?? 1, t) });
+      const s = sky.sun.color;
+      const up = sun.z > -0.03 ? 1 : 0;
+      water?.material.uniforms.sunlight.value.set(s.r * up, s.g * up, s.b * up);
+      const night = air.uNight.value;
+      return { exposure: at(exposure, t), bloom: bloom === null ? 0.32 + 0.4 * night : at(bloom, t), fade: free ? 0 : path.fade(t), ...more, shadows: moved || !!more.shadows };
+    },
+  };
+}
+
+/** A copy of a mesh list under one switch. */
+export const group = (...items) => {
+  const g = new T.Group();
+  g.add(...items.filter(Boolean));
+  return g;
+};
+
+export { T, air, ramp, smooth, sunAt };

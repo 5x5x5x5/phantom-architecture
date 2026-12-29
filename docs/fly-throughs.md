@@ -1,27 +1,33 @@
 ---
 title: Fly-throughs
-description: Three buildings from the catalog, at full size, to fly round and through.
+description: Buildings from the catalog, at full size, to fly round and through.
 ---
 
 # Fly-throughs
 
-Three of the buildings can be flown through at full size. A flight lasts about two minutes and keeps to a path, with a few lines of text at each stop. You can pause it, drag to look about, skip from stop to stop, and at the end steer round the building yourself.
+The buildings below can be flown round and through at full size. A flight lasts a minute or two and keeps to a path, with a few lines of text at each stop. You can pause it, drag to look about, skip from stop to stop, and at the end steer round the building yourself.
 
 <!-- flights -->
 
 They are made from the same measurements as the drawings, and what cannot be measured has to be invented. A drawing can leave a side blank and a flight cannot, so there is more of our guesswork in these than anywhere else on the site. This is where it is.
 
-## Tatlin's tower
+## The Tower of Babel
 
-The two spirals, the leaning mast and the four rooms are measured from the elevations Punin published in 1920. The rooms turn at the rates he gives for three of them; the hourly rate of the fourth is what is usually said. Tatlin's drawings fix no site. The tower is generally supposed to have been meant for the Neva, and it stands across the river here on that supposition.
+The arrangement is Bruegel's: the ramp, the arcades set square to it, the red core, the rock at the front, the king, the town on the left and the harbour on the right. He gives no size. Ours comes from measuring his figures against the storeys they stand on.
 
-The rivets, the glazing, the lifts and everything seen inside the rooms are ours. So is the hour of the projection on the clouds, though the words are the ones on the banner over the model. The city is today's St Petersburg, whose centre has kept its old plan and most of its roof line.
+He painted one side. The back is a continuation of the front, and the inside of each arch is a guess. The stretch that shows the tower going up is our own story. The panel shows only one moment, and nothing says in what order the parts were built. The town is made of plain gabled houses and is not Antwerp's plan.
 
 ## Newton's cenotaph
 
 The sphere, its terraces, the tunnel, the stair and the tomb follow Boullée's plan and sections, and the size comes from the figures he drew beside them. He put it nowhere in particular, so it stands on a plain.
 
 He gives no date for the stars. We have used the sky over London on the night Newton died, with 438 of its stars carried back to 1727 from a modern catalogue. The holes in his section slope down towards the tomb, and from that slope it follows that one star would sometimes let the Sun through. That is our deduction, and it needs the tomb to face south at the latitude of Paris. Nothing we have found says he intended it.
+
+## Tatlin's tower
+
+The two spirals, the leaning mast and the four rooms are measured from the elevations Punin published in 1920. The rooms turn at the rates he gives for three of them; the hourly rate of the fourth is what is usually said. Tatlin's drawings fix no site. The tower is generally supposed to have been meant for the Neva, and it stands across the river here on that supposition.
+
+The rivets, the glazing, the lifts and everything seen inside the rooms are ours. So is the hour of the projection on the clouds, though the words are the ones on the banner over the model. The city is today's St Petersburg, whose centre has kept its old plan and most of its roof line.
 
 ## The Mile-High
 

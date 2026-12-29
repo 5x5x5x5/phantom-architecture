@@ -107,7 +107,7 @@ def _flight(r: Record, page) -> str:
         f'<a class="flight" href="{fly}#{r.slug}">'
         f'<img src="{fly}posters/{r.slug}.webp" alt="" width="1000" height="1300" loading="lazy">'
         f"<span><strong>{'Fly through it' if _record(page) else escape(r.name)}</strong>"
-        f"<small>{'At full size, in about two minutes' if _record(page) else escape(f'{r.by}, {r.dates or r.year}')}</small></span></a>\n\n"
+        f"<small>{'At full size, in a minute or two' if _record(page) else escape(f'{r.by}, {r.dates or r.year}')}</small></span></a>\n\n"
     )
 
 

@@ -19,12 +19,16 @@ FLIGHTS = {
 
 
 def test_every_flight_has_its_parts():
-    assert set(FLIGHTS) == set(tours.SHAPES)
+    assert set(tours.SHAPES) <= set(FLIGHTS) <= set(tours.facts())
+    assert list(FLIGHTS) == [slug for slug in load() if slug in FLIGHTS], "catalog order"
     assert set(FLIGHTS) == {p.stem for p in (FLY / "posters").iterdir()}
     for file, need in FLIGHTS.values():
         assert (FLY / "js" / file).is_file()
         for name in need:
-            json.loads((FLY / "data" / name).read_text(encoding="utf-8"))
+            path = FLY / "data" / name
+            if name.startswith("model:"):
+                path = ROOT / "docs" / "assets" / "models" / f"{name[6:]}.json"
+            json.loads(path.read_text(encoding="utf-8"))
 
 
 def test_the_facts_are_the_ones_on_record():

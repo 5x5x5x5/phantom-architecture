@@ -117,12 +117,14 @@ vec3 hazed(vec3 c, vec3 from, vec3 to){
 `;
 
 /** Give a built-in material the shared air, and any extra shader text. */
-export function dress(material, { uniforms = {}, vertex = "", vertexHead = "", head = "", color = "", glow = "", normal = "", light = "", key = "" } = {}) {
+export function dress(material, { uniforms = {}, vertex = "", vertexHead = "", head = "", color = "", glow = "", normal = "", light = "", begin = "", beginNormal = "", key = "" } = {}) {
   material.fog = false;
   material.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, air, uniforms);
     s.vertexShader = s.vertexShader
       .replace("#include <common>", `#include <common>\nvarying vec3 vWorld;\n${vertexHead}`)
+      .replace("#include <beginnormal_vertex>", `#include <beginnormal_vertex>\n${beginNormal}`)
+      .replace("#include <begin_vertex>", `#include <begin_vertex>\n${begin}`)
       .replace("#include <project_vertex>", `#include <project_vertex>
         vec4 vw = vec4(transformed, 1.0);
         #ifdef USE_INSTANCING
@@ -142,7 +144,7 @@ export function dress(material, { uniforms = {}, vertex = "", vertexHead = "", h
         outgoingLight = hazed(outgoingLight, cameraPosition, vWorld);
         #include <opaque_fragment>`);
   };
-  material.customProgramCacheKey = () => key + color.length + glow.length + vertex.length + light.length;
+  material.customProgramCacheKey = () => key + color.length + glow.length + vertex.length + light.length + begin.length;
   return material;
 }
 
