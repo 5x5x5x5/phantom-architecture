@@ -20,7 +20,7 @@ export const stops = [
   { t: 60, title: "January", text: "In the cold months the panels were to close and hold the warmth. It was to be a covered city, for a place where people spend much of the year hurrying between doors." },
   { t: 72, title: "July", text: "In summer they were to open, and the air would rise through. The streaks show the way it was meant to go." },
   { t: 83, title: "300 metres", text: "There were to be decks for looking out at 150 and 300 metres. The Kremlin is 7.5 km away, in front of us." },
-  { t: 93, title: "October 2008", text: "Moscow’s boom depended on borrowed money. A few weeks after Lehman Brothers failed, the city withdrew the developer’s rights to the site. No work had been done on the ground." },
+  { t: 93, title: "October 2008", text: "Moscow’s boom depended on borrowed money. A few weeks after Lehman Brothers failed, the city withdrew the developer’s rights to the site. We have found no report that work had begun." },
   { t: 104, title: "Dream Island", text: "An amusement park opened on part of the site in February 2020, with glass domes and a façade of fairy-tale castles. Both schemes were for a warm place to spend money in the winter. This one has rides." },
   { t: 114, title: "Neither indoors nor out", text: "Nobody has much experience of a public room on that scale. The nearest thing is Khan Shatyr, a tent a third as high that the same office finished in Astana in 2010. It has shops, and near the top a beach with sand from the Maldives." },
 ];
@@ -413,7 +413,6 @@ export async function make({ facts, load, stage }) {
   cube.box([0, 0, 0], [1, 0.34, 1]);
   const beyond = flock(cube.geometry(), stuff({ key: "beyond", rough: 0.1, window: [3.4, 3.1, 1.6, 1.7], lit: 0.11, ...SNOWY }), lots, () => shade(PANEL[Math.floor(rnd() * 8)], rnd(0.8, 1.05)));
   beyond.castShadow = false;
-  beyond.frustumCulled = false;
   const seven = sisters(HERE);
   { // the Kremlin, the towers going up in the west, and the television tower
     seven.color = [0.42, 0.12, 0.08];
@@ -569,7 +568,6 @@ export async function make({ facts, load, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { height: H, diameter: D },
     near: (t) => ((t >= 48 && t < 72) || (t >= 83 && t < 93) || (t >= 114 && t < 120) ? 0.2 : 4),
     orbit: { target: [0, 0, 120], radius: [420, 3000], start: [1050, -1.0, 0.24], low: 6, fov: 42 },
     hours: [[0, 8.6], [12, 9.4], [12.1, 9.0], [25, 10.2], [25.1, 9.6], [35, 10.4], [35.1, 14.4], [48, 15], [48.1, 13], [60, 13.8], [60.1, 11.4], [72, 12.4], [72.1, 15.4], [83, 16.2], [83.1, 14.6], [93, 15.4], [93.1, 14.6], [104, 16.1], [104.1, 11], [114, 11.6], [114.1, 17.3], [120, 17.5], [120.1, 17.55], [130, 18.4]],

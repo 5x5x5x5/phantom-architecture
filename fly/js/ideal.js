@@ -486,7 +486,6 @@ export async function make({ facts, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { street: W, drop: D },
     near: (t) => (t < 14 || t > 65 ? 1 : 0.12),
     orbit: { target: [0, -40, 6], radius: [40, 520], start: [150, -1.95, 0.42], low: 3, fov: 46 },
     hours: [[0, 8.6], [14, 9.6], [28.9, 12.4], [29, 14.2], [46, 14.8], [65, 13.4], [84, 13.6], [98, 18.0]],

@@ -123,14 +123,14 @@ export function bridge(b, [x, y], [ux, uy], { span = 486, side = 284, high = 84,
   const n = 48;
   for (let i = 0; i < n; i++) {
     const [p, q] = [i, i + 1].map((k) => -E + (2 * E * k) / n);
-    b.beam(at(p, 0, road(p)), at(q, 0, road(q)), 26, 1.2);
+    b.beam(at(p, 0, road(p)), at(q, 0, road(q)), 26, 1.2, [-uy, ux, 0]);
     for (const v of [-13, -4, 4, 13]) { b.beam(at(p, v, road(p) + 4.5), at(q, v, road(q) + 4.5), 0.7, 0.7, [0, 0, 1], false); b.beam(at(p, v, road(p) + 0.5), at(q, v, road(q) + 4.5), 0.4, 0.4, [0, 0, 1], false); }
     for (const v of [-13, -4, 4, 13]) { b.beam(at(p, v, rope(p)), at(q, v, rope(q)), 0.8, 0.8, [0, 0, 1], false); b.beam(at(p, v, road(p)), at(p, v, rope(p)), 0.22, 0.22, [ux, uy, 0], false); }
   }
   for (let k = 1; k <= 8; k++) {
     b.color = [0.20, 0.17, 0.14];
     const [u0, u1] = [E + 0, E + 320].map((u) => u);
-    if (k === 1) for (const s of [-1, 1]) b.beam(at(s * u0, 0, 27), at(s * u1, 0, 3), 26, 1.4);
+    if (k === 1) for (const s of [-1, 1]) b.beam(at(s * u0, 0, 27), at(s * u1, 0, 3), 26, 1.4, [-uy, ux, 0]);
   }
 }
 
@@ -155,6 +155,117 @@ export function liberty(b, [x, y, z], high, turn = 0, tone = [0.27, 0.42, 0.36],
   for (let i = 0; i < 7; i++) { const a = (-0.78 + (1.56 * i) / 6) * 1.25; part([[0.3, 1.5 * Math.sin(a), 36.3 + 1.2 * Math.cos(a)], [0.5, 4.2 * Math.sin(a), 36.3 + 4.2 * Math.cos(a)]], [0.26, 0.04], 5); }
   b.color = gold;
   b.lathe([[0.5, 0], [0.95, 0.9], [0.5, 2.1], [0, 3]].map(([r, h]) => [r * k, h * k]), at([0.2, -3.9, 43]), 8);
+}
+
+/** Lower Manhattan's shore: Brooklyn Bridge, Liberty on her island and the piers. The numbers are
+ *  metres from the blocks later cleared for the World Trade Center, which stand at `at`. */
+export function harbour(b, at = [0, 0]) {
+  const o = ([x, y]) => [x + at[0], y + at[1]];
+  const isle = o([-2677, -2499]);
+  bridge(b, o([1340, -622]), [0.652, -0.758]);
+  liberty(b, [...isle, 49], 46, -0.7);
+  b.color = [0.50, 0.44, 0.35];
+  b.prism([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => [isle[0] + 14 * u, isle[1] + 14 * v]), 20, 49, { top: 0.72, about: isle });
+  b.lathe([[52, 3], [48, 20], [0, 20]], [...isle, 0], 11);
+  const west = [[-395, -640], [-335, -290], [-117, 245], [-52, 610], [30, 1500], [150, 2400]].map(o);
+  const slips = [];
+  for (let i = 0; i + 1 < west.length; i++) slips.push(...piers(b, west[i + 1], west[i], { side: -1, seed: 5 + i, long: i < 1 ? 150 : 210 }));
+  slips.push(...piers(b, o([760, -900]), o([1090, -560]), { side: -1, seed: 31, long: 130, every: 74 }));
+  slips.push(...piers(b, o([1230, -430]), o([2350, 40]), { side: -1, seed: 33, long: 120, every: 78 }));
+  return slips;
+}
+
+const DOWN = -0.226; // the streets there run thirteen degrees off north
+const down = (x, y) => [x * Math.cos(DOWN) - y * Math.sin(DOWN), x * Math.sin(DOWN) + y * Math.cos(DOWN)];
+
+/** The Singer Tower and Trinity Church, which the survey no longer has or draws only as walls. */
+export function singer(b, at = [0, 0]) {
+  const [sx, sy] = [at[0] + 221, at[1] - 222];
+  b.color = [0.46, 0.21, 0.13];
+  b.box([sx - 14, sy - 4, BASE], [56, 38, 58], DOWN);
+  b.color = [0.50, 0.23, 0.14];
+  b.box([sx, sy, BASE + 58], [20, 20, 92], DOWN);
+  b.color = [0.62, 0.55, 0.43];
+  for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const [x, y] = down(u * 9.2, v * 9.2); b.box([sx + x, sy + y, BASE + 58], [3, 3, 93], DOWN); }
+  b.box([sx, sy, BASE + 148], [23, 23, 3], DOWN);
+  b.color = [0.22, 0.33, 0.28];
+  b.lathe([[12.6, 151], [13, 156], [12, 163], [8.6, 168.5], [5, 170], [4.4, 178], [3.4, 180], [0.4, 184], [0, 190]], [sx, sy, BASE], 8, { from: DOWN + TAU / 16, to: DOWN + TAU / 16 + TAU });
+  const [tx, ty] = [at[0] + 47, at[1] - 403];
+  b.color = [0.27, 0.17, 0.12];
+  b.box([tx, ty, BASE], [44, 24, 19], DOWN + Math.PI);
+  b.box([tx + 26, ty - 6, BASE], [10, 10, 40], DOWN);
+  b.lathe([[5.6, 40], [0, 84]], [tx + 26, ty - 6, BASE], 8);
+}
+
+/** Six towers downtown with tops that the survey gives as flat, as they stood in 1960; the
+ *  numbers are metres from Times Square, as in the plan of Midtown. */
+export function spires(b, z = 2.5) {
+  const up = (x, y, turn) => ([w, d], z0, z1, u = 0, v = 0) => b.box([x + u * Math.cos(turn) - v * Math.sin(turn), y + u * Math.sin(turn) + v * Math.cos(turn), z + z0], [w, d, z1 - z0], turn);
+  const roof = (x, y, turn, [w, d], z0, z1, top = 0.04) => b.prism([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => { const [p, q] = [(u * w) / 2, (v * d) / 2]; return [x + p * Math.cos(turn) - q * Math.sin(turn), y + p * Math.sin(turn) + q * Math.cos(turn)]; }), z + z0, z + z1, { top, about: [x, y] });
+  const COPPER = [0.25, 0.37, 0.31];
+  let t = up(-2013, -4702, -0.542); // the Woolworth Building
+  b.color = [0.60, 0.58, 0.52];
+  t([59, 44], 0, 112);
+  t([26, 27], 112, 178, -14);
+  t([21, 22], 178, 204, -14);
+  for (const e of [-1, 1]) for (const f of [-1, 1]) t([3.6, 3.6], 178, 216, -14 + e * 11, f * 11.5);
+  b.color = COPPER;
+  roof(-2013 - 14 * Math.cos(0.542), -4702 + 14 * Math.sin(0.542), -0.542, [21, 22], 204, 236, 0.16);
+  b.lathe([[1.8, 234], [1.3, 238], [0, 241]], [-2013 - 14 * Math.cos(0.542), -4702 + 14 * Math.sin(0.542), z], 8);
+  t = up(-2136, -5305, -0.665); // 40 Wall Street
+  b.color = [0.56, 0.52, 0.44];
+  for (const [w, d, z0, z1] of [[66, 56, 0, 78], [54, 48, 78, 106], [44, 40, 106, 134], [33, 33, 134, 214], [27, 27, 214, 230]]) t([w, d], z0, z1);
+  b.color = COPPER;
+  roof(-2136, -5305, -0.665, [27, 27], 230, 262, 0.12);
+  b.lathe([[1.6, 260], [1.2, 270], [0.3, 283], [0, 283.4]], [-2136, -5305, z], 8);
+  t = up(-1961, -5367, 0.885); // 70 Pine Street
+  b.color = [0.52, 0.45, 0.35];
+  for (const [w, d, z0, z1] of [[38, 74, 0, 82], [36, 58, 82, 118], [33, 44, 118, 150], [29, 32, 150, 226], [24, 25, 226, 240], [17, 17, 240, 251], [11, 11, 251, 259]]) t([w, d], z0, z1);
+  b.lathe([[4, 259], [3, 266], [0.9, 268], [0.5, 288], [0, 290]], [-1961, -5367, z], 8);
+  t = up(-2115, -5472, 0.152); // 20 Exchange Place
+  b.color = [0.57, 0.54, 0.47];
+  for (const [w, d, z0, z1] of [[62, 44, 0, 74], [44, 40, 74, 98], [29, 29, 98, 206], [24, 24, 206, 217], [17, 17, 217, 226]]) t([w, d], z0, z1);
+  t = up(-1616, -4646, 0.953); // the Municipal Building
+  b.color = [0.58, 0.55, 0.48];
+  t([112, 24], 0, 124, 0, -12);
+  for (const e of [-1, 1]) t([30, 44], 0, 124, e * 41, 4);
+  t([24, 24], 124, 140, 0, -8);
+  const [mx, my] = [-1616 + 8 * Math.sin(0.953), -4646 - 8 * Math.cos(0.953)];
+  b.lathe([[10, 140], [10, 153], [11, 154], [6.5, 155], [6.5, 164], [7, 165], [2.6, 168], [2.2, 172], [0, 177]], [mx, my, z], 16);
+  t = up(-2219, -5238, -0.669); // the Bankers Trust Company
+  b.color = [0.60, 0.57, 0.50];
+  t([52, 57], 0, 96);
+  t([30, 30], 96, 134, -8, 8);
+  roof(-2219 - 8 * Math.cos(0.669) + 8 * Math.sin(0.669), -5238 + 8 * Math.sin(0.669) + 8 * Math.cos(0.669), -0.669, [28, 28], 134, 164, 0.1);
+}
+
+/** A steel suspension bridge from its middle: two towers, the cables and a deck out to the land. */
+export function span(b, [x, y], [ux, uy], { main = 450, side = 221, high = 102, deck = 41, wide = 36, tone = [0.27, 0.32, 0.35] } = {}) {
+  const at = (u, v, z) => [x + ux * u - uy * v, y + uy * u + ux * v, z];
+  const turn = Math.atan2(uy, ux);
+  const [h, E] = [main / 2, main / 2 + side];
+  b.color = tone;
+  for (const s of [-1, 1]) {
+    b.color = [0.42, 0.38, 0.32];
+    b.box(at(s * h, 0, -2), [16, wide + 12, 10], turn);
+    b.box(at(s * E, 0, 0), [44, wide, deck - 7], turn);
+    b.color = tone;
+    for (const v of [-1, 1]) b.box(at(s * h, (v * wide) / 2, 8), [7, 5, high - 8], turn);
+    for (const z of [deck + 14, high - 6]) b.box(at(s * h, 0, z), [5, wide, 6], turn);
+    for (const v of [-1, 1]) for (const [p, q] of [[deck + 20, high - 6]]) b.beam(at(s * h, (-v * wide) / 2, p), at(s * h, (v * wide) / 2, q), 2.4, 2.4, [ux, uy, 0]);
+    b.beam(at(s * E, 0, deck - 6), at(s * (E + 520), 0, 5), wide * 0.8, 3, [-uy, ux, 0]); // down to the streets
+  }
+  const rope = (u) => { const a = Math.abs(u); return a < h ? deck + 5 + (high - deck - 5) * (a / h) ** 2 : high - ((high - deck + 4) * (a - h)) / side; };
+  const n = 36;
+  for (let i = 0; i < n; i++) {
+    const [p, q] = [i, i + 1].map((k) => -E + (2 * E * k) / n);
+    b.beam(at(p, 0, deck - 4), at(q, 0, deck - 4), wide, 1.4, [-uy, ux, 0]);
+    for (const v of [-0.5, 0.5]) {
+      b.beam(at(p, v * wide, deck + 1), at(q, v * wide, deck + 1), 0.8, 6, [0, 0, 1], false);
+      b.beam(at(p, v * wide, rope(p)), at(q, v * wide, rope(q)), 0.9, 0.9, [0, 0, 1], false);
+      b.beam(at(p, v * wide, deck), at(p, v * wide, rope(p)), 0.3, 0.3, [ux, uy, 0], false);
+    }
+  }
 }
 
 // Midtown's grid runs twenty-nine degrees off north. `a` counts along the streets from
@@ -214,8 +325,9 @@ export function towers(b, z = 2.5) {
 const SPARKLE = "{ float lv = exp2(ceil(log2(max(px * 2.6, 1.0)))); lit = mix(lit, lit * (hash1(floor(q / lv) + N.xy * 7.0) > 0.7 ? 2.8 : 0.2), ss(1.0, 2.6, px)); }"; // windows too small to see one by one
 
 /** Midtown and what lies round it in 1960, all but what is added to `scene` by hand. The strings
- *  are GLSL let into each material: a flight can put snow on it, or show it by its heat. */
-export function midtown1960(scene, plan, rnd, { uniforms = {}, head = "", light = "", wall = "", cap = "", tall = "", plain = "", earth = "", dock = "", hull = "", snow = "0.0", white = "0.0", lit: lamps = 1 } = {}) {
+ *  are GLSL let into each material: a flight can put snow on it, or show it by its heat.
+ *  `known` says where there is another plan, and no blocks need to be made up. */
+export function midtown1960(scene, plan, rnd, { uniforms = {}, head = "", light = "", wall = "", cap = "", tall = "", plain = "", earth = "", dock = "", hull = "", snow = "0.0", white = "0.0", lit: lamps = 1, known = () => false } = {}) {
   const skin = walls({
     paint: PAINT[1960], facade: [3.0, 3.7, 0.46, 0.55], litShare: 0.17 * lamps, roof: [0.15, 0.14, 0.125], uniforms, head, light, cap,
     extra: `{ float lv = exp2(ceil(log2(max(max(w.x, w.y) * 1.6, 1.0)))); lit = mix(lit, lit * (hash1(floor(q / lv) + floor(vAux.z * 977.0)) > 0.8 ? 4.4 : 0.15), blur); } ${wall}`,
@@ -232,7 +344,7 @@ export function midtown1960(scene, plan, rnd, { uniforms = {}, head = "", light 
   const west = [];
   for (let i = 0; i < 26000 && blocks.length + west.length < 7600; i++) {
     const [x, y] = [rnd(-7600, 5000), rnd(-9000, 4500)];
-    if ((x > -2330 && x < 2500 && y > -2430 && y < 2200) || !dry(x, y)) continue;
+    if ((x > -2330 && x < 2500 && y > -2430 && y < 2200) || !dry(x, y) || known(x, y)) continue;
     const [a, b] = [x * 0.8746 - y * 0.4848, x * 0.4848 + y * 0.8746];
     if (a > -490 && a < 320 && b > 1385) continue; // the park
     const isle = Math.abs(a - 60) < 1500 && y > 0;
@@ -243,7 +355,8 @@ export function midtown1960(scene, plan, rnd, { uniforms = {}, head = "", light 
   cube.color = [1, 1, 1];
   cube.box([0, 0, 0], [1, 0.62, 1]);
   const far = stuff({ key: "far", window: [3.2, 3.7, 1.3, 2.0], lit: 0.3 * lamps, rough: 0.2, uniforms, head, light, snow, color: `${SPARKLE} ${plain}` });
-  for (const list of [blocks, west]) { const m = flock(cube.geometry(), far, list, () => shade(PAINT[1960][Math.floor(rnd() * 8)], rnd(0.7, 1))); m.castShadow = false; scene.add(m); }
+  const outskirts = [];
+  for (const list of [blocks, west]) { const m = flock(cube.geometry(), far, list, () => shade(PAINT[1960][Math.floor(rnd() * 8)], rnd(0.7, 1))); m.castShadow = false; scene.add(m); outskirts.push(m); }
 
   const paving = /* glsl */ `
     vec2 g_ = vec2(w.x * 0.87462 - w.y * 0.48481, w.x * 0.48481 + w.y * 0.87462); float isle = ss(-2100.0, -2060.0, g_.x) * ss(2000.0, 1960.0, g_.x);
@@ -260,7 +373,7 @@ export function midtown1960(scene, plan, rnd, { uniforms = {}, head = "", light 
   const soil = (extra) => ground({ key: `midtown${extra ? 1 : 0}`, land: ["flags"], size: extra ? 26000 : 1, z: 2.3, uniforms, head, color: paving, hole: extra }).material;
   const shown = (m) => { const was = m.onBeforeCompile; m.onBeforeCompile = (s, r) => { was(s, r); s.fragmentShader = s.fragmentShader.replace("#include <lights_fragment_end>", `#include <lights_fragment_end>\n${light}`); }; const k = m.customProgramCacheKey(); m.customProgramCacheKey = () => `${k}${light.length}`; return m; };
   scene.add(shores(plan, shown(soil(null))));
-  const beyond = new T.Mesh(new T.CircleGeometry(26000, 96), shown(soil("(w.x > -7725.0 && w.x < 5108.0 && w.y > -10083.0 && w.y < 4575.0) || abs(w.x + 60.0 - (w.y - 2200.0) * 0.42) < 620.0")));
+  const beyond = new T.Mesh(new T.CircleGeometry(26000, 96), shown(soil("(w.x > -7725.0 && w.x < 5108.0 && w.y > -10083.0 && w.y < 4575.0) || abs(w.x + 60.0 - (w.y - 2200.0) * 0.42 + 300.0 * sin((w.y - 4575.0) * 0.00042) + 70.0 * sin((w.y - 4575.0) * 0.0019)) < 620.0")));
   beyond.position.z = 2.3;
   scene.add(beyond);
 
@@ -272,5 +385,5 @@ export function midtown1960(scene, plan, rnd, { uniforms = {}, head = "", light 
   const tug = steamer({ long: 34, stacks: 1, decks: 1, hull: [0.18, 0.06, 0.04] });
   const tugs = traffic(tug, [[[-2700, -2600], [-2300, 0]], [[-2350, 500], [-2750, -1800]], [[-2150, 700], [-1500, 2200]], [[1250, -1500], [1900, -500]], [[2300, 200], [1500, -1200]], [[-3000, -1200], [-2620, 300]]].map(([p, q], i) => ({ from: [...p, 0.2], to: [...q, 0.2], speed: 4, phase: i * 0.23 + 0.1, size: i === 2 ? 2 : 1 })), { shade: null });
   scene.add(ship, tugs);
-  return { skin, dry, slips };
+  return { skin, dry, slips, outskirts };
 }

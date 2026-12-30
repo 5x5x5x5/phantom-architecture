@@ -635,7 +635,7 @@ const PAINT = [[0.56, 0.38, 0.16], [0.6, 0.47, 0.27], [0.52, 0.31, 0.2], [0.47, 
 // --- the flight -------------------------------------------------------------------
 
 export const stops = [
-  { t: 0, title: "Petrograd, 1920", text: "Upriver along the Neva, past the Nikolaevsky Bridge. Tatlin fixed no site on his drawings. The tower is usually said to have been meant to straddle the river, and here it does." },
+  { t: 0, title: "Petrograd, 1920", text: "Upriver along the Neva, past the Lieutenant Schmidt Bridge. Tatlin fixed no site on his drawings. The tower is usually said to have been meant to straddle the river, and here it does." },
   { t: 13, title: "The mast", text: "A lattice mast carries the lean: {lean}° from upright, which Tatlin meant for the tilt of the Earth’s axis. Its foot is on the Admiralty bank and it tips due north." },
   { t: 25, title: "Under the cube", text: "The legislature would have met here, in a room that turned once a year. Its floor is {cubeFloor} metres up. Measured from the elevations, its top corners would have struck the mast on the way round." },
   { t: 36, title: "Two spirals", text: "Two iron bands climb round the leaning axis and draw in as they go. The struts between them carry the rooms, which stand upright although nothing around them does." },
@@ -961,7 +961,6 @@ export async function make({ facts, load }) {
     path: curve,
     bars: bars.map(([a, c, w]) => [L(...a), L(...c), w]),
     credit: `City plan: ${plan.credit}`,
-    fill: { lean: (f.shape.mast.over / f.shape.mast.height && (f.shape.lean * 180) / PI).toFixed(1), cubeFloor: f.shape.rooms.cube.z[0], slot: f.shape.rooms.pyramid.z[0] - f.shape.rooms.cube.z[1] },
     orbit: { target: [0, 150, 180], radius: [270, 1100], start: [620, -2.2, 0.16], low: 8 },
     update(t, w) {
       const hour = linear(t);

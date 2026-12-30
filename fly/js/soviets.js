@@ -10,8 +10,8 @@ import { Water } from "./water.js";
 
 export const stops = [
   { t: 0, title: "The cathedral", text: "The Cathedral of Christ the Saviour, on the Moskva river, in the winter of 1931. The House on the Embankment, across the water, was just finished, for the Soviet elite." },
-  { t: 11, title: "5 December 1931", text: "It was blown up to make room for a hall in which the Supreme Soviet would meet. A competition for the building was already under way." },
-  { t: 23, title: "Begun", text: "Excavation started in 1935. The concrete foundations were complete early in 1938, and the steel frame was above ground in 1939." },
+  { t: 11, title: "5 December 1931", text: "It was blown up to make room for a hall for the country’s congresses. A competition for the building was already under way." },
+  { t: 23, title: "Begun", text: "Excavation started in 1935. The main foundation was complete early in 1938, and the steel frame was going up by 1940." },
   { t: 35, title: "What it was to be", text: "Boris Iofan’s palace would have risen {height} m, as three square terraces and a stack of ribbed cylinders. Nothing in the world was taller." },
   { t: 48, title: "The great hall", text: "It is 130 m across and 100 m high, with room for 21,000 people. They cannot deliberate in a round room of that size. They can listen, and they can applaud." },
   { t: 61, title: "A pedestal", text: "In Iofan’s first scheme the figure stood on a separate tower. In time it moved to the top, became Lenin and reached {statue} m. The index finger alone would have been six metres long." },
@@ -649,7 +649,6 @@ export async function make({ facts, load, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { height: H, statue: STATUE },
     near: (t) => ((t > 48 && t < 61) || (t > 74 && t < 85) || (t > 95 && t < 107) ? 0.3 : 3),
     orbit: { target: [0, 20, 170], radius: [120, 2400], start: [860, -2.0, 0.22], low: 5, fov: 50 },
     hours: [[0, 9.6], [11, 10.1], [11.1, 11.0], [23, 11.4], [23.1, 8.6], [35, 9.8], [35.1, 6.4], [48, 8.6], [61, 8.0], [74, 9.4], [74.1, 11], [85, 11.4], [85.1, 14.2], [95, 15.6], [95.1, 10.0], [107, 10.8], [107.1, 14.9], [121, 15.95]],

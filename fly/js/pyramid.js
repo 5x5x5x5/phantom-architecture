@@ -11,10 +11,10 @@ import { shores } from "./newyork.js";
 import { Water } from "./water.js";
 
 export const stops = [
-  { t: 0, title: "Two kilometres high", text: "In 1992 an engineer at Shimizu, one of the largest building firms in Japan, published a paper on a pyramid {height} m high, to be built in Tokyo Bay on a base {base} m square." },
+  { t: 0, title: "Two kilometres high", text: "In 1992 an engineer at Shimizu, one of the largest building firms in Japan, published a paper on a pyramid {height} m high, to be built in Tokyo Bay. Its base works out at {base} m square." },
   { t: 12, title: "It has no faces", text: "It is a frame, and the wind blows through it. Eight layers of octahedra are stacked to a point, each made of struts about 350 m long. The Great Pyramid would fit inside one cell of the lowest layer." },
   { t: 24, title: "On bags of air", text: "The Italian architect Dante Bini had made his name by raising concrete domes on inflated balloons. He proposed to lift the frame into place in the same way, layer by layer." },
-  { t: 38, title: "Inside a strut", text: "The struts are the obstacle. A steel member this long, lying at a slope, sags under its own weight before anything is hung from it. The frame waits for something like carbon fibre, by the million tonnes." },
+  { t: 38, title: "Inside a strut", text: "The struts are the obstacle. A steel member this long, lying at a slope, sags under its own weight before anything is hung from it. The frame waits for something like carbon nanotubes, by the million tonnes." },
   { t: 49, title: "A station at every joint", text: "Glass spheres fifty metres across sit at the joints. People change there from one travelling tube to another." },
   { t: 58, title: "Hung, not standing", text: "Each cell can hold towers, fixed to the joints above and below. A block of flats need only carry its own weight, and leaves the frame to deal with earthquakes and the wind." },
   { t: 69, title: "The frame shakes for it", text: "A building in an earthquake is in trouble because it stands on what is shaking. A building hung in a frame has the frame to shake for it. The movement here is many times too large." },
@@ -564,7 +564,6 @@ export async function make({ facts, load, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { height: H.toLocaleString("en-US"), base: B.toLocaleString("en-US") },
     near: (t) => ((t >= 38 && t < 58) || (t >= 79 && t < 101) ? 0.3 : 12),
     orbit: { target: [0, 0, 820], radius: [900, 9000], start: [5200, -1.9, 0.12], low: 8, fov: 44 },
     hours: [[0, 8.4], [12, 9.2], [12.1, 9.4], [24, 10.2], [24.1, 8.2], [38, 16.4], [38.1, 15.4], [58, 16.1], [58.1, 15.2], [69, 15.9], [69.1, 14.2], [79, 14.4], [79.1, 9.6], [90, 10.4], [90.1, 18.15], [101, 18.5], [101.1, 18.4], [116, 20.6]],

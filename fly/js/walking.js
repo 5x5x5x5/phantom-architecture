@@ -13,10 +13,10 @@ import { Water } from "./water.js";
 export const stops = [
   { t: 0, title: "Cities with legs", text: "In 1964 Archigram, a magazine made by six young architects in London, printed a set of drawings by Ron Herron. They showed cities that belonged to no place and could move on." },
   { t: 12, title: "How big?", text: "The drawings have no scale. If each row of windows is a storey, a hull is about {length} m long. That is the size of an ocean liner, on stilts." },
-  { t: 24, title: "It doesn’t walk", text: "Herron explained that it travelled “like a giant hovercraft” and put its legs down only to level itself when it arrived. The critic Reyner Banham looked at the joints and agreed that they could not have done anything else." },
+  { t: 24, title: "It doesn’t walk", text: "Herron explained that it travelled “like a giant hovercraft” and put its legs down only to level itself when it arrived. The critic Reyner Banham worked out that the geometry made any movement of the legs impossible." },
   { t: 37, title: "They meet", text: "Several come together, run out corridors to one another and exchange what they have. Each brings with it what a place needs." },
-  { t: 49, title: "Off Manhattan", text: "In the best known drawing they have come up to New York and are standing in the water, with the skyline behind." },
-  { t: 60, title: "Behind the windows", text: "There is no plan and no section, so nobody knows how it was arranged inside. These rooms are our guess." },
+  { t: 49, title: "Off Manhattan", text: "In one of the best known drawings they have come up to New York and are standing in the water, with the skyline behind." },
+  { t: 60, title: "Behind the windows", text: "The drawings printed in 1964 say little about the inside. These rooms are our guess." },
   { t: 72, title: "Folkestone, 1966", text: "Herron showed it at a conference two years later. There were shouts from the floor of “Fascism”, “war machine” and “totalitarian”. The audience had seen armour, with a population sealed up inside it." },
   { t: 84, title: "At the end of the street", text: "Venice has since had years of a very large hull standing over the rooftops, and in 2021 the biggest were kept out of the basin of St Mark’s. The drawing left out who would be complaining." },
   { t: 94, title: "It can leave", text: "A city that owes nothing to the ground it stands on need not ask before it arrives. It can also go when the bill comes." },
@@ -29,21 +29,15 @@ const TABLE = [[0, 0.10], [0.03, 0.17], [0.08, 0.27], [0.16, 0.40], [0.26, 0.48]
 const HIPS = [[0.22, -33], [0.46, -10], [0.66, 10], [0.91, 33]];
 const TONES = [[0.43, 0.44, 0.41], [0.47, 0.40, 0.29], [0.33, 0.38, 0.41], [0.36, 0.38, 0.29], [0.45, 0.33, 0.25]];
 const [GC, GS] = [Math.cos((29 * Math.PI) / 180), Math.sin((29 * Math.PI) / 180)];
-const NORTH = Math.atan2(GC, GS); // up the avenues
+export const NORTH = Math.atan2(GC, GS); // up the avenues
 
-export async function make({ facts, load, stage }) {
-  const f = facts["walking-city"];
-  const L = f.size.length;
+/** The five cities, `L` metres long: their hulls, their legs and the corridors between them.
+ *  `over` is let into every one of their materials. */
+export function fleet(scene, L, over = {}) {
   const H = L / 2.65;
   const BELLY = H * 0.44;
   const ZC = BELLY + H / 2;
   const DEEP = H * 0.46;
-  const plan = await load("midtown.json");
-  stage.camera.far = 26000;
-  const scene = new T.Scene();
-  const sky = new Air(scene, { ground: [0.26, 0.26, 0.25], shadow: 900, map: 3072 });
-  const rnd = dice(1964);
-  const P = midtown;
 
   // --- the hull ------------------------------------------------------------------------------------------------
 
@@ -106,7 +100,7 @@ export async function make({ facts, load, stage }) {
       }
     }`;
   const armour = () => stuff({
-    key: "hull", rough: 0.14, gloss: 0.02, side: T.DoubleSide, head: "vec3 hall_ = vec3(0.0);", color: ROOMS,
+    key: "hull", rough: 0.14, gloss: 0.02, side: T.DoubleSide, ...over, head: `vec3 hall_ = vec3(0.0); ${over.head ?? ""}`, color: `${ROOMS} ${over.color ?? ""}`,
     glow: "outgoingLight += hall_ * vec3(0.86, 0.62, 0.38) * (0.05 + 0.95 * uNight);", lamp: [1.9, 1.3, 0.7],
   });
   const top = ZC + H / 2;
@@ -197,11 +191,11 @@ export async function make({ facts, load, stage }) {
 
   const N = 7;
   const unitTube = (rings) => { const b = new Builder(); b.color = [1, 1, 1]; b.lathe(rings, [0, 0, 0], 20); return b.geometry(); };
-  const legs = new T.InstancedMesh(unitTube([[0.94, 0], [0.94, 0.9], [1.05, 0.9], [1.05, 1], [0.7, 1]]), stuff({ key: "legs", rough: 0.05, gloss: 0.12 }), 5 * 8 * N);
+  const legs = new T.InstancedMesh(unitTube([[0.94, 0], [0.94, 0.9], [1.05, 0.9], [1.05, 1], [0.7, 1]]), stuff({ key: "legs", rough: 0.05, gloss: 0.12, ...over }), 5 * 8 * N);
   const shoe = new Builder();
   shoe.color = [1, 1, 1];
   shoe.lathe([[H * 0.05, -4], [H * 0.075, -3.6], [H * 0.078, 1], [H * 0.06, 4], [H * 0.045, 5], [H * 0.03, 6.4]], [0, 0, 0], 28);
-  const feet = new T.InstancedMesh(shoe.geometry(), stuff({ key: "feet", rough: 0.2, grime: 0 }), 40);
+  const feet = new T.InstancedMesh(shoe.geometry(), stuff({ key: "feet", rough: 0.2, grime: 0, ...over }), 40);
   const way = new Builder(); // a length of corridor, along z
   way.color = [1, 1, 1];
   way.lathe([[0.94, 0], [0.94, 0.94], [1.06, 0.94], [1.06, 1]], [0, 0, 0], 20);
@@ -209,7 +203,7 @@ export async function make({ facts, load, stage }) {
   for (const e of [0, Math.PI]) for (let i = 0; i < 6; i++) { const [a0, a1] = [e - 0.2, e + 0.2]; const [z0, z1] = [0.05 + i * 0.148, 0.05 + i * 0.148 + 0.11]; const p = (a, z) => [0.955 * Math.cos(a), 0.955 * Math.sin(a), z]; way.quad(p(a0, z0), p(a1, z0), p(a1, z1), p(a0, z1), Array(4).fill(LAMP)); }
   const LINKS = [[0, 1], [0, 2], [0, 3], [2, 4], [3, 4], [1, 3]];
   const SECT = 6;
-  const corridors = new T.InstancedMesh(way.geometry(), stuff({ key: "ways", rough: 0.05, gloss: 0.1, side: T.DoubleSide }), LINKS.length * SECT);
+  const corridors = new T.InstancedMesh(way.geometry(), stuff({ key: "ways", rough: 0.05, gloss: 0.1, side: T.DoubleSide, ...over }), LINKS.length * SECT);
   for (const m of [legs, feet, corridors]) { m.castShadow = m.receiveShadow = true; m.frustumCulled = false; scene.add(m); }
   const ink = new T.Color();
   cities.forEach(({ tone }, i) => { for (let j = 0; j < 8; j++) { for (let q = 0; q < N; q++) legs.setColorAt((i * 8 + j) * N + q, ink.setRGB(...shade(tone, 0.82 + 0.05 * (q % 2)))); feet.setColorAt(i * 8 + j, ink.setRGB(...shade(tone, 0.6))); } });
@@ -266,6 +260,20 @@ export async function make({ facts, load, stage }) {
     for (const t of [0, 1]) { const e = skin(t, 0); e[1] = 0; const p = place(c, e); const d = Math.hypot(p[0] - other.x, p[1] - other.y); if (d < best[1]) best = [p, d]; }
     return best[0];
   };
+  return { BELLY, DEEP, MASTS, top, N, LINKS, SECT, Z, dir, cities, legs, feet, corridors, sections, place, stand, port };
+}
+
+export async function make({ facts, load, stage }) {
+  const f = facts["walking-city"];
+  const L = f.size.length;
+  const plan = await load("midtown.json");
+  stage.camera.far = 26000;
+  const scene = new T.Scene();
+  const sky = new Air(scene, { ground: [0.26, 0.26, 0.25], shadow: 900, map: 3072 });
+  const rnd = dice(1964);
+  const P = midtown;
+
+  const { BELLY, DEEP, MASTS, top, N, LINKS, SECT, Z, dir, cities, legs, feet, corridors, sections, place, stand, port } = fleet(scene, L);
 
   // --- New York ------------------------------------------------------------------------------------------------------------------
 
@@ -339,10 +347,9 @@ export async function make({ facts, load, stage }) {
 
   // --- who is where ------------------------------------------------------------------------------------------------------------------------------
 
-  // in the river: along the streets, up the avenues, and which way the snout points
-  const BERTH = [[-2370, 20, Math.PI], [-2610, 330, Math.PI + 0.32], [-2340, -385, Math.PI - 0.08], [-2640, -90, -0.1], [-2560, -640, Math.PI + 0.12]];
   const GLIDE = -(BELLY - 7);
-  const river = (t) => BERTH.map(([a, b, turn], i) => {
+  const { berths } = facts["new-york"].shape; // along the streets, up the avenues, and which way the snout points
+  const river = (t) => berths.map(([a, b, turn], i) => {
     const [x, y] = P(a, b);
     const head = NORTH + turn;
     // how far each still has to come, then the legs, then the lift
@@ -421,7 +428,6 @@ export async function make({ facts, load, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { length: Math.round(L) },
     near: (t) => ((t > 60 && t < 94) || (t > 24 && t < 37) ? 0.6 : 5),
     orbit: { target: [...P(-2420, -60), 70], radius: [210, 5000], start: [1500, -2.7, 0.2], low: 4, fov: 50 },
     hours: [[0, 6.3], [12, 6.9], [12.1, 9.6], [24, 10.2], [24.1, 14.6], [37, 15.4], [37.1, 15.6], [49, 16.6], [49.1, 17.2], [60, 18.0], [60.1, 18.35], [72, 18.9], [72.1, 19.3], [84, 19.9], [84.1, 13.4], [94, 14], [94.1, 7.2], [106, 7.9], [106.1, 16.6], [120, 18.2]],

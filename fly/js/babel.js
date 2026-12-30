@@ -7,10 +7,10 @@ import { Water } from "./water.js";
 
 export const stops = [
   { t: 0, title: "A port like Antwerp", text: "Genesis gives the tower no height, no plan and no architect. Pieter Bruegel painted it in 1563, standing beside a harbour much like Antwerp’s. This flight follows his panel in Vienna." },
-  { t: 17, title: "The king", text: "A king has come to look at the work, and the masons break off to kneel. He is usually called Nimrod. The name comes from Josephus and not from Genesis." },
-  { t: 30, title: "The side he did not paint", text: "Bruegel shows one side only. The back is ours, carried on from the front: arcaded storeys of pale stone, borrowed from the Colosseum, with a ramp winding up outside them." },
+  { t: 17, title: "The king", text: "A king has come to look at the work, and the masons break off to kneel. He is usually called Nimrod. Genesis makes Nimrod king of Babel. It is Josephus who puts him in charge of the tower." },
+  { t: 30, title: "The side he did not paint", text: "Bruegel shows one side only, and we have measured its storeys off the panel. The back is ours, carried on from the front: arcades of pale stone, borrowed from the Colosseum, with a ramp winding up outside them." },
   { t: 44, title: "Out of true", text: "The arches are set square to the ramp, and the ramp slopes. So the error grows with every turn, and the whole tower leans to the left." },
-  { t: 57, title: "Behind the stone", text: "Here the facing stops. Inside it is a core of red brick, and under that a hill of living rock which the masons are still cutting away." },
+  { t: 57, title: "Behind the stone", text: "Here the facing stops. Brick walls rake down from a red core, much as they do in the panel, and a hill of living rock still stands where the masons have not cut it away." },
   { t: 69, title: "Ahead of itself", text: "The top has gone on without the bottom. Judged by its figures the tower is about {height} metres high, no more than the tallest Gothic spires." },
   { t: 82, title: "From the rock up", text: "The panel is a single moment. Work it backwards and this is one way the tower could have reached it, with the core always ahead and the difficult side left until later. The order is our guess." },
   { t: 102, title: "As he left it", text: "In the story the builders stop because they no longer understand one another. A builder looking at the picture might say that nobody was in charge." },
@@ -45,7 +45,7 @@ function crane(b, [x, y, z], turn, k = 1) {
 
 export async function make({ facts }) {
   const f = facts.babel;
-  const { steps, turns, ramp: table } = f.shape;
+  const { steps, turns, ramp: table, gaps, bare, core, crags } = f.shape;
   const H = f.size.height;
   const scene = new T.Scene();
   const sky = new Air(scene, { ground: [0.42, 0.36, 0.25], shadow: 175, map: 3072 });
@@ -66,18 +66,20 @@ export async function make({ facts }) {
     const r = track(n)[0] + out;
     return lean([r * Math.cos(TAU * n + START), r * Math.sin(TAU * n + START), z]);
   };
-  const built = (n) => {
-    const a = (360 * n + 205) % 360;
-    return n < 2 || !(285 < a && a < 352);
-  };
+  // what stands under the ramp: the pale facing, bare brick where that has not come yet, or nothing
+  const built = (n) => (n > turns || gaps.some(([a, b]) => a <= n && n < b) ? "" : bare.some(([a, b]) => a <= n && n < b) ? "brick" : "stone");
+  const U = H / 125;
+  const inner = (z) => (core.find(([, , top]) => z < top * U - 1) ?? [14.5])[0];
 
   const works = new Works();
   const YEARS = 16; // of the flight's seconds, for the whole of it
   const BAYS = steps / 2;
-  for (let k = 0; k < turns * BAYS; k++) {
+  for (let k = 0; k < Math.round(turns * BAYS); k++) {
     const [n0, n1] = [k / BAYS, (k + 1) / BAYS];
     const nm = (n0 + n1) / 2;
-    if (!built(nm)) continue;
+    const kind = built(nm);
+    if (!kind) continue;
+    const body = kind === "brick" ? BRICK : STONE;
     const lo = (n) => (n < 1 ? -1 : track(n - 1)[1]);
     const hi = (n) => track(n)[1];
     const wide = track(nm)[0] * (TAU / BAYS);
@@ -92,34 +94,46 @@ export async function make({ facts }) {
         return spot(n, -deep, lo(n) + (hi(n) - lo(n)) * (v / tall));
       };
       const half = Math.min(wide * 0.3, tall * 0.42);
-      if (tall > 6) arcade(b, at, wide, tall, { half, foot: Math.min(0.8, tall * 0.05), crown: tall * 0.78, deep: 2.6, tone: shade(STONE, rnd(0.93, 1.05)) });
+      if (tall > 6) arcade(b, at, wide, tall, { half, foot: Math.min(0.8, tall * 0.05), crown: tall * 0.78, deep: 2.6, tone: shade(body, rnd(0.93, 1.05)) });
       else {
-        b.color = STONE;
+        b.color = body;
         b.quad(at(0, 0, 0), at(wide, 0, 0), at(wide, tall, 0), at(0, tall, 0));
       }
       // the ramp over it, its kerb, and the course below the kerb
-      const back = (n) => (n + 1 > turns ? 13 : track(n)[0] - track(n + 1)[0] + 0.5);
+      const above = nm + 1 > turns ? "end" : built(nm + 1);
+      const back = (n) => (above === "end" ? 13 : above ? track(n)[0] - track(n + 1)[0] + 0.5 : track(n)[0] - inner(hi(n)) + 4);
       const cut = [0, 0.5, 1].map((c) => n0 + (n1 - n0) * c);
       for (let j = 0; j < 2; j++) {
         const [p, q] = [cut[j], cut[j + 1]];
         b.color = [0.47, 0.39, 0.28];
         b.quad(spot(p, 0, hi(p)), spot(q, 0, hi(q)), spot(q, -back(q), hi(q)), spot(p, -back(p), hi(p)), Array(4).fill(BARE));
-        b.color = STONE;
+        b.color = body;
         b.beam(spot(p, 0.15, hi(p) - 0.5), spot(q, 0.15, hi(q) - 0.5), 1.0, 1.0);
-        if (rnd() < 0.72) b.beam(spot(p, -0.4, hi(p) + 0.45), spot(q, -0.4, hi(q) + 0.45), 0.9, 0.5);
+        if (kind === "stone" && rnd() < 0.72) b.beam(spot(p, -0.4, hi(p) + 0.45), spot(q, -0.4, hi(q) + 0.45), 0.9, 0.5);
       }
-      if (n1 + 1 > turns) {
+      if (above === "end") {
         // the end of the shell shows its thickness
-        b.color = shade(STONE, 0.8);
+        b.color = shade(body, 0.8);
         const [p, q] = [n0, n1];
         b.quad(spot(q, -13, hi(q) - 9), spot(p, -13, hi(p) - 9), spot(p, -13, hi(p)), spot(q, -13, hi(q)));
+      }
+      // the back of the wall, which shows from inside wherever the front is missing
+      if (hi(nm) > 60 * U) {
+        const d = above === "end" ? 13 : 5.2;
+        const z = (n) => Math.max(lo(n) - 1, 58 * U);
+        b.color = shade(BRICK, rnd(0.8, 0.95));
+        b.quad(spot(n1, -d, z(n1)), spot(n0, -d, z(n0)), spot(n0, -d, hi(n0)), spot(n1, -d, hi(n1)));
+        b.color = DARK;
+        const [p, q] = [n0 + 0.36 / BAYS, n0 + 0.64 / BAYS];
+        const v = (n, k) => z(n) + (hi(n) - z(n)) * k;
+        b.quad(spot(q, -d - 0.06, v(q, 0.12)), spot(p, -d - 0.06, v(p, 0.12)), spot(p, -d - 0.06, v(p, 0.55)), spot(q, -d - 0.06, v(q, 0.55)));
       }
       if (tall > 5) {
         const n = n1;
         const [z0, z1] = [lo(n), lo(n) + (hi(n) - lo(n)) * 0.86];
         const w = 1.15 / track(n)[0] / TAU;
         const [r0, r1] = [2.6, 0.9];
-        b.color = shade(STONE, 1.03);
+        b.color = shade(body, 1.03);
         const p = (s, o, z) => spot(n + s * w, o, z);
         b.quad(p(-1, r0, z0), p(1, r0, z0), p(1, r1, z1), p(-1, r1, z1));
         b.quad(p(1, r0, z0), p(1, -0.2, z0), p(1, -0.2, z1), p(1, r1, z1));
@@ -127,16 +141,17 @@ export async function make({ facts }) {
         b.quad(p(-1, r1, z1), p(1, r1, z1), p(1, -0.2, z1), p(-1, -0.2, z1));
       }
       // where the facing stops, its cut end
-      for (const [n, s] of [[n0, -1], [n1, 1]]) if (n > 1 && !built(n + (s * 0.5) / BAYS)) {
+      for (const [n, s] of [[n0, -1], [n1, 1]]) if (n > 1 && built(n + (s * 0.5) / BAYS) !== kind) {
         b.color = [0.44, 0.33, 0.24];
-        const q = [spot(n, 0, lo(n)), spot(n, -back(n) - 6, lo(n)), spot(n, -back(n) - 6, hi(n)), spot(n, 0, hi(n))];
+        const d = Math.min(back(n), 7) + (n < 5 ? 2 : 0);
+        const q = [spot(n, 0, lo(n)), spot(n, -d, lo(n)), spot(n, -d, hi(n)), spot(n, 0, hi(n))];
         b.quad(...(s > 0 ? q : [...q].reverse()));
       }
     }, { foot: lo(nm) });
   }
 
   // the brick core, always ahead
-  const C = [5, 4];
+  const C = [3, 2];
   const ring = (r, i, n, z) => lean([C[0] + r * Math.cos((TAU * i) / n), C[1] + r * Math.sin((TAU * i) / n), z]);
   const drum = (r, z0, z1, n, early) => {
     for (let i = 0; i < n; i++) {
@@ -153,27 +168,72 @@ export async function make({ facts }) {
       }, { foot: z0 });
     }
   };
-  const [Z1, Z2] = [0.76 * H, 0.9 * H];
-  for (let i = 0; i < 6; i++) drum(39, (Z1 * i) / 6, (Z1 * (i + 1)) / 6, 22, 0.8 + 1.5 * i);
-  drum(31, Z1, Z2, 18, 10.4);
-  works.add(9.9, 0.6, (b) => {
-    b.color = [0.36, 0.2, 0.13];
-    b.flat(Array.from({ length: 44 }, (_, i) => [i, 0]).map(([i]) => ring(39, i, 44, Z1)), [], (p) => [p[0], p[1], Z1], [0, 0, 1], () => BARE);
-  }, { foot: Z1 - 3 });
-  works.add(11.6, 0.6, (b) => {
-    b.color = [0.36, 0.2, 0.13];
-    b.flat(Array.from({ length: 36 }, (_, i) => ring(31, i, 36, Z2)), [], (p) => [p[0], p[1], Z2], [0, 0, 1], () => BARE);
-  }, { foot: Z2 - 3 });
+  let when = 0.8;
+  for (const [r, z0, z1] of core) {
+    const floors = r > 30 ? 4 : z1 - z0 > 20 ? 2 : 1;
+    const bays = Math.max(10, Math.round((r * TAU) / (r > 30 ? 11 : r > 20 ? 7 : 7.4)));
+    for (let i = 0; i < floors; i++, when += 1.35) drum(r, (z0 + ((z1 - z0) * i) / floors) * U, (z0 + ((z1 - z0) * (i + 1)) / floors) * U, bays, when);
+    works.add(when - 0.6, 0.6, (b) => {
+      b.color = [0.36, 0.2, 0.13];
+      b.flat(Array.from({ length: 44 }, (_, i) => ring(r, i, 44, z1 * U)), [], (p) => [p[0], p[1], z1 * U], [0, 0, 1], () => BARE);
+    }, { foot: z1 * U - 3 });
+  }
+  // the floor round the core at the level the front has reached, and the arches that carry it
+  works.add(6.6, 0.8, (b) => {
+    b.color = [0.33, 0.2, 0.14];
+    const N = 60;
+    for (let i = 0; i < N; i++) {
+      const P = (r, j) => lean([r * Math.cos((TAU * j) / N), r * Math.sin((TAU * j) / N), 62 * U]);
+      b.quad(P(26, i), P(52, i), P(52, i + 1), P(26, i + 1), Array(4).fill(BARE));
+    }
+  }, { foot: 60 * U });
+  for (let i = 0; i < 12; i++) works.add(6 + rnd(0, 0.5), 0.8, (b) => {
+    const [a, wide] = [(284 + 6.4 * i) * RAD, 52 * 6.4 * RAD];
+    const at = (u, v, deep) => { const t = a + (u / wide) * 6.4 * RAD; return lean([(52 - deep) * Math.cos(t), (52 - deep) * Math.sin(t), 44 * U + v]); };
+    arcade(b, at, wide, 18 * U, { half: wide * 0.32, foot: 2, crown: 14 * U, deep: 1.6, pair: false, tone: shade(BRICK, rnd(0.84, 1)) });
+  }, { foot: 44 * U });
+  // raking walls between the core and the unfinished front, with a lower arcade behind them
+  for (let i = 0; i < 9; i++) works.add(7.6 + rnd(0, 0.8), 0.9, (b) => {
+    const a = (254 + 9 * i) * RAD;
+    const P = (r, z, e) => lean([Math.cos(a) * r - Math.sin(a) * 0.9 * e, Math.sin(a) * r + Math.cos(a) * 0.9 * e, z * U]);
+    const side = [[26, 64], [51, 64], [50, 68.5], [28, 88]];
+    b.color = shade(BRICK, rnd(0.92, 1.08));
+    for (const e of [-1, 1]) { const q = side.map(([r, z]) => P(r, z, e)); b.quad(...(e > 0 ? q.reverse() : q)); }
+    for (const [m, n] of [[1, 2], [2, 3]]) b.quad(P(...side[m], -1), P(...side[m], 1), P(...side[n], 1), P(...side[n], -1));
+    // steps on its back
+    b.color = shade(BRICK, 1.2);
+    for (let k = 0; k < 12; k++) { const u = (k + 0.5) / 12; b.beam(P(50 - 22 * u, 68.8 + 19.5 * u, -1), P(50 - 22 * u, 68.8 + 19.5 * u, 1), 0.7, 0.7); }
+  }, { foot: 64 * U });
+  for (const [r, z0, z1, early] of [[42, 64, 73.5, 7.2], [35, 64, 80.5, 7.4]]) for (let i = 0; i < 16; i++) works.add(early + rnd(0, 0.6), 0.8, (b) => {
+    const [a, wide] = [(254 + 4.5 * i) * RAD, r * 4.5 * RAD];
+    const at = (u, v, deep) => { const t = a + (u / wide) * 4.5 * RAD; return lean([(r - deep) * Math.cos(t), (r - deep) * Math.sin(t), z0 * U + v]); };
+    arcade(b, at, wide, (z1 - z0) * U, { half: wide * 0.32, foot: 1, crown: (z1 - z0) * U * 0.8, deep: 1.3, pair: false, tone: shade(BRICK, rnd(0.86, 1.02)) });
+    b.color = shade(BRICK, 1.1);
+    b.quad(at(0, (z1 - z0) * U, 0), at(wide, (z1 - z0) * U, 0), at(wide, (z1 - z0) * U, 7), at(0, (z1 - z0) * U, 7));
+  }, { foot: z0 * U });
+  // the red horn on the right, the highest piece of the outer wall
+  for (let i = 0; i < 6; i++) works.add(12.4 + 0.25 * i, 0.8, (b) => {
+    const [n0, n1] = [5.36 + i * 0.026, 5.36 + (i + 1) * 0.026];
+    const z = (n) => track(n)[1] - 0.4;
+    const top = [15, 9.5, 6.8, 5, 3.8, 3, 2.4].map((v) => v * U);
+    const P = (n, deep, up) => spot(n, -deep, z(n) + up);
+    b.color = shade(BRICK, rnd(0.9, 1.05));
+    b.quad(P(n0, 1, 0), P(n1, 1, 0), P(n1, 1.4, top[i + 1]), P(n0, 1.4, top[i]));
+    b.quad(P(n1, 4.4, 0), P(n0, 4.4, 0), P(n0, 4, top[i]), P(n1, 4, top[i + 1]));
+    b.quad(P(n0, 1.4, top[i]), P(n1, 1.4, top[i + 1]), P(n1, 4, top[i + 1]), P(n0, 4, top[i]));
+    if (!i) b.quad(P(n0, 4.4, 0), P(n0, 1, 0), P(n0, 1.4, top[0]), P(n0, 4, top[0]));
+  }, { foot: 96 * U });
   // broken off at different heights
+  const Z2 = core.at(-1)[2] * U;
   for (let i = 0; i < 18; i++) {
-    const z = i === 2 ? H : H * (0.93 + 0.07 * Math.max(Math.sin(i * 0.7), 0) * rnd(0.6, 1));
-    works.add(12 + i * 0.14, 0.6, (b) => {
+    const z = i === 11 ? H : H * (0.945 + 0.05 * Math.max(Math.sin(i * 0.7), 0) * rnd(0.6, 1));
+    works.add(12.6 + i * 0.12, 0.6, (b) => {
       b.color = shade(BRICK, rnd(0.88, 1.1));
-      const p = [ring(24, i, 18, 0), ring(24, i + 1, 18, 0), ring(18, i + 1, 18, 0), ring(18, i, 18, 0)].map(([x, y]) => [x - 0.05 * Z2, y]);
+      const p = [ring(13, i, 18, 0), ring(13, i + 1, 18, 0), ring(10, i + 1, 18, 0), ring(10, i, 18, 0)].map(([x, y]) => [x - 0.05 * Z2, y]);
       const m = [0, 1].map((d) => (p[0][d] + p[1][d]) / 2);
       const n = [0, 1].map((d) => (p[2][d] + p[3][d]) / 2);
       b.prism([p[0], m, n, p[3]], Z2, z, { top: 0.995 });
-      b.prism([m, p[1], p[2], n], Z2, z - rnd(0.4, 2.2), { top: 0.995 });
+      b.prism([m, p[1], p[2], n], Z2, z - rnd(0.3, 1.8), { top: 0.995 });
     }, { foot: Z2 });
   }
 
@@ -193,9 +253,9 @@ export async function make({ facts }) {
     const at = (i, j) => {
       const a = (TAU * (i % N)) / N;
       const h = j / M;
-      const front = Math.exp(-(((((a / RAD - 314 + 540) % 360) - 180) / 25) ** 2));
+      const front = Math.exp(-(((((a / RAD - 270 + 540) % 360) - 180) / 15) ** 2));
       const [x, y] = [Math.cos(a) * 3 + 9, Math.sin(a) * 3 + 9];
-      const r = (68 * Math.sqrt(1 - h * h * 0.92) - 6 * h) * (1 + 0.10 * rough(x + h * 2, y - h * 2)) + front * (26 * (1 - h) ** 0.6 + 9 * rough(x * 2.5 + h * 4, y * 2.5 + h * 6));
+      const r = (68 * Math.sqrt(1 - h * h * 0.92) - 6 * h) * (1 + 0.10 * rough(x + h * 2, y - h * 2)) + front * (17 * (1 - h) ** 0.6 + 6 * rough(x * 2.5 + h * 4, y * 2.5 + h * 6));
       const z = -2 + h * (52 + 4 * front + 5 * rough(x * 2, y * 2 + h * 3)) + (j > 0 ? 1.6 * rough(x * 5, y * 5 + h * 11) : 0);
       return lean([r * Math.cos(a), r * Math.sin(a), z]);
     };
@@ -206,6 +266,27 @@ export async function make({ facts }) {
       b.tri(q[0], q[2], q[3]);
     }
     b.flat(Array.from({ length: N }, (_, i) => at(i, M)), [], (p) => p, [0, 0, 1]);
+    // crags still standing where the masons have not got to them
+    for (const [bearing, far, wide, foot, top] of crags) {
+      const [x, y] = [far * Math.cos(bearing * RAD), far * Math.sin(bearing * RAD)];
+      const [n, m] = [16, 11];
+      const seed = bearing * 0.37;
+      const at = (i, j) => {
+        const a = (TAU * (i % n)) / n;
+        const h = j / m;
+        const low = foot && 14; // the upper ones rise from the hill, behind the facing
+        const r = wide * (1.3 - 0.45 * h - 0.62 * h ** 5) * (1 + 0.42 * rough(Math.cos(a) * 1.3 + seed, Math.sin(a) * 1.3 + h * 1.4) + 0.14 * rough(Math.cos(a) * 4 + seed, Math.sin(a) * 4 + h * 6));
+        const z = (low + (top - low) * (h + (j && j < m ? 0.05 * rough(a * 2 + seed, h * 9) : 0))) * U;
+        return lean([x + r * Math.cos(a), y + r * Math.sin(a), z]);
+      };
+      for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) {
+        b.color = shade([0.42, 0.385, 0.32], rnd(0.86, 1.1));
+        const q = [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)];
+        b.tri(q[0], q[1], q[2]);
+        b.tri(q[0], q[2], q[3]);
+      }
+      b.flat(Array.from({ length: n }, (_, i) => at(i, m)), [], (p) => p, [0, 0, 1]);
+    }
     scene.add(b.mesh(stuff({ key: "rock", rough: 0.7, grain: 0.55, color: "c *= 0.72 + 0.4 * vnoise(vec2(q.x * 0.22, q.y * 1.1));" })));
   }
 
@@ -213,37 +294,36 @@ export async function make({ facts }) {
 
   const site = new Builder();
   const hooks = [];
-  for (const [n, k] of [[1.32, 1.25], [1.66, 1], [1.93, 1.1], [2.36, 1], [2.66, 1], [3.02, 1.2], [3.38, 1], [3.72, 1], [4.1, 1]]) {
-    const n2 = built(n) ? n : 2.19;
-    const p = spot(n2, -4.5, track(n2)[1]);
+  for (const [n, k] of [[1.62, 1], [1.93, 1.1], [2.36, 1], [2.66, 1], [3.02, 1.1], [3.2, 1], [3.72, 1], [4.09, 1], [4.75, 1], [5.05, 1], [5.86, 1]]) {
+    const n2 = n;
+    const p = spot(n2, -3, track(n2)[1]);
     const h = crane(site, p, TAU * n2 + START, k);
     hooks.push([h, track(n2 - 1)[1] + 0.6]);
   }
-  for (const [i, z] of [[2, Z1], [9, Z1], [15, Z1]]) {
-    const p = ring(34.6, i * 2.2, 44, z);
-    const a = (TAU * i * 2.2) / 44;
-    hooks.push([crane(site, p, a, 1), track(4.6)[1] + 2]);
+  for (const deg of [262, 292, 322]) {
+    const a = deg * RAD;
+    hooks.push([crane(site, lean([C[0] + 22.6 * Math.cos(a), C[1] + 22.6 * Math.sin(a), 89 * U]), a, 0.95), 69 * U]);
   }
-  hooks.push([crane(site, [...spot(2.2, -9, 0).slice(0, 2), track(2.2)[1]], TAU * 2.2 + START + 1.1, 1.35), 24]);
+  hooks.push([crane(site, spot(1.36, -3.4, track(1.36)[1]), TAU * 1.36 + START, 1.7), 1]); // the great crane, on the right
   const huts = [];
   for (let i = 0; i < 26; i++) {
-    const n = rnd(1.02, 4.6);
-    if (!built(n) || !built(n + 0.04)) continue;
-    const p = spot(n, -rnd(5.5, 7), track(n)[1] - 0.3);
+    const n = rnd(1.02, 5);
+    if (built(n) !== "stone" || !built(n + 0.04) || !built(n + 1)) continue;
+    const p = spot(n, -rnd(2.4, 3), track(n)[1] - 0.3);
     huts.push([p[0], p[1], p[2], TAU * n + START + Math.PI / 2, rnd(4, 6.5), 3, 2.3, [0.40, 0.31, 0.2], [0.34, 0.26, 0.15]]);
   }
   houses(site, huts, { chimney: null });
   // scaffolding on the core
   site.color = WOOD;
-  for (const [r, n, z0, z1, from, to] of [[32.6, 60, Z1, Z2 + 3, 32, 42], [40.6, 72, 62, Z1 + 2, 61, 70]])
+  for (const [r, n, z0, z1, from, to] of [[19.9, 40, 89 * U, 106 * U, 30, 37], [15.9, 32, 105 * U, 119 * U, 24, 30], [28.4, 60, 67 * U, 90 * U, 53, 57]])
     for (let i = from; i <= to; i++) {
       site.beam(ring(r, i, n, z0), ring(r, i, n, z1), 0.2, 0.2);
       if (i < to) for (let z = z0 + 3; z < z1; z += 3.4) site.beam(ring(r, i, n, z), ring(r, i + 1, n, z), 0.16, 0.16);
     }
   // ladders leaning on the shell
   for (let i = 0; i < 16; i++) {
-    const n = rnd(1.05, 4.4);
-    if (!built(n)) continue;
+    const n = rnd(1.05, 5.4);
+    if (built(n) !== "stone" || !built(n - 1)) continue;
     const [z0, z1] = [track(n - 1)[1], track(n)[1]];
     for (const d of [0, 0.0011]) site.beam(spot(n + d, 3.4, z0 - 0.4), spot(n + d, 0.6, z1 + 0.8), 0.13, 0.13);
   }
@@ -265,10 +345,10 @@ export async function make({ facts }) {
   const crowd = [];
   const someone = (from, to, o = {}) => crowd.push({ from, to: to ?? from, speed: to ? rnd(0.8, 1.4) : 0, phase: rnd(), back: true, turn: to ? undefined : rnd(0, TAU), tint: DRESS.old[Math.floor(rnd() * 7)], size: rnd(0.94, 1.05), ...o });
   for (let i = 0; i < 420; i++) {
-    const n = rnd(1, 4.7);
+    const n = rnd(1, 5.95);
     const d = rnd(0.012, 0.03);
     if (!built(n) || !built(n + d)) continue;
-    const o = -rnd(1.4, 5);
+    const o = -rnd(0.9, 4);
     if (rnd() < 0.55) someone(spot(n, o, track(n)[1]), spot(n + d, o, track(n + d)[1]));
     else someone(spot(n, o, track(n)[1]));
   }
@@ -407,6 +487,7 @@ export async function make({ facts }) {
     const q = spot(n + look[0], look[1], track(n + look[0])[1] + look[2]);
     return [...p, ...q];
   };
+  const polar = (deg, r, z) => lean([r * Math.cos(deg * RAD), r * Math.sin(deg * RAD), z]);
   const shots = [
     [
       [0, 372, -232, 7, 60, -30, 44, 46],
@@ -416,10 +497,10 @@ export async function make({ facts }) {
       [31, -128, -72, 20, -40, -10, 34, 58],
       [37, ...round(1.82, 40, 8), 58],
       [43, ...round(1.62 + 0.35, 24, 9), 60],
-      [49, ...round(2.1, 26, 10, [0.09, 0, 6]), 58],
-      [57, ...spot(2.235, 34, 52), ...spot(2.33, -22, 40), 56],
-      [64, ...spot(2.32, 26, 58), ...spot(2.44, -30, 50), 56],
-      [70, ...spot(2.42, 40, 104), ...lean([5, 4, 96]), 54],
+      [49, ...round(2.06, 30, 22, [0.1, -8, 10]), 58],
+      [57, ...polar(262, 104, 84), ...polar(292, 34, 72), 56],
+      [64, ...polar(290, 92, 90), ...polar(300, 30, 76), 56],
+      [70, ...polar(318, 118, 108), ...lean([3, 2, 96]), 54],
       [76, ...spot(2.62, 26, 142), ...lean([5, 4, 112]), 54],
       [81.4, ...spot(2.82, 52, 150), ...lean([4, 2, 100]), 52],
     ],
@@ -433,7 +514,6 @@ export async function make({ facts }) {
   return flight({
     f, scene, sky, shots, water,
     credit: "After Pieter Bruegel the Elder, The Tower of Babel, 1563, Kunsthistorisches Museum, Vienna",
-    fill: { height: H },
     near: (t) => (t > 18 && t < 80 ? 0.5 : 2),
     orbit: { target: [-2, 0, 50], radius: [120, 620], start: [300, -1.75, 0.22], low: 4, fov: 46 },
     hours: [[0, 8.4], [30, 9.2], [81, 10.4], [82, 9.4], [112, 10.6]],
@@ -450,7 +530,7 @@ export async function make({ facts }) {
       climbers.userData.show.value = people;
       climbers.visible = people > 0;
       gear.visible = lifts.visible = people > 0.5;
-      mist.userData.show.value = free ? 0.6 : ramp([[60, 0.75], [72, 0.9], [76, 0.6], [81, 0.6], [82, 0], [100, 0], [106, 0.7]], t);
+      mist.userData.show.value = free ? 0.6 : ramp([[60, 0.75], [66, 0.35], [71, 0.3], [75, 0.6], [81, 0.6], [82, 0], [100, 0], [106, 0.7]], t);
       return { shadows: !still };
     },
   });

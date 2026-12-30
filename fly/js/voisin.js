@@ -7,8 +7,8 @@ import { BARE, DRESS, T, Works, beacon, car, cart, flight, flock, ground, group,
 import { Water } from "./water.js";
 
 export const stops = [
-  { t: 0, title: "The Right Bank", text: "Paris north of the Seine, close to what it was in 1925. Le Corbusier wanted {hectares} hectares of it, from the rue de Rivoli to the Gare de l’Est." },
-  { t: 14, title: "The rue Saint-Denis", text: "Shops at the pavement, workshops in the courts and lodgings above. He thought that the quarter was already dead." },
+  { t: 0, title: "The Right Bank", text: "Paris north of the Seine, close to what it was in 1925. Le Corbusier wanted 240 hectares of it, from the rue de Rivoli to the Gare de l’Est." },
+  { t: 14, title: "The rue Saint-Denis", text: "Shops at the pavement, workshops in the courts and lodgings above. He thought that the quarter was diseased." },
   { t: 26, title: "Cleared", text: "In our placing of the plan, about {cleared} of the buildings on today’s map have to go. The owners were not asked." },
   { t: 38, title: "Eighteen towers", text: "They are offices of glass and steel on a cross-shaped plan. Each has sixty storeys, stands {height} m high and holds twenty to forty thousand people. Lower housing steps in and out among the trees." },
   { t: 52, title: "Five minutes’ walk", text: "The towers are {spacing} m apart, and nearly all of the ground is open. A clerk who wanted lunch or a shoemaker would have crossed a park to find another tower." },
@@ -270,7 +270,6 @@ export async function make({ facts, load, stage }) {
   }
   const beyond = flock(unit.geometry(), stuff({ key: "beyond", rough: 0.2, window: [2.6, 3.1, 1.0, 2.0], lit: 0.2 }), outer, () => PAINT[Math.floor(rnd() * 8)].map((c) => c * rnd(0.8, 1)));
   beyond.castShadow = false;
-  beyond.frustumCulled = false;
   scene.add(beyond);
   const eiffel = new Builder();
   {
@@ -450,6 +449,24 @@ export async function make({ facts, load, stage }) {
   const quarter = group(stalls, crowd, handcarts, cabs, gas, boulevard);
   scene.add(quarter);
   water.hide = [crowd, handcarts, cabs, motors, few, visitors, planes];
+  { // from the air, only what stands by the river is reflected in it
+    const banks = plan.land.flatMap((p) => p.flatMap((r) => r.flatMap((_, i) => {
+      if (i % 2) return [];
+      const [a, b] = [[r[i], r[i + 1]], [r[(i + 2) % r.length], r[(i + 3) % r.length]]];
+      const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 60) || 1;
+      return Array.from({ length: n }, (_, k) => [a[0] + ((b[0] - a[0]) * k) / n, a[1] + ((b[1] - a[1]) * k) / n]);
+    })));
+    const blocks = town.children.map((m) => {
+      m.geometry.computeBoundingBox();
+      const { min, max } = m.geometry.boundingBox;
+      const off = Math.min(...banks.map(([x, y]) => Math.hypot(Math.max(min.x - x, 0, x - max.x), Math.max(min.y - y, 0, y - max.y))));
+      return { m, off, high: Math.min(max.z, 60), min, max };
+    });
+    water.skip = (e) => blocks.filter(({ off, high, min, max }) => {
+      const far = Math.hypot(Math.max(e.x - min.x, max.x - e.x), Math.max(e.y - min.y, max.y - e.y));
+      return off > (far * high) / (Math.max(e.z, 1) + high) + 40;
+    }).map((b) => b.m);
+  }
 
   // --- the flight -----------------------------------------------------------------------------------------------------------
 
@@ -498,7 +515,6 @@ export async function make({ facts, load, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { height: H, spacing: GAP, cleared: (Math.round(plan.cleared / 100) * 100).toLocaleString("en"), hectares: 240 },
     near: (t) => ((t > 14 && t < 26) || (t > 52 && t < 64) || (t > 75 && t < 86) ? 0.3 : 3),
     orbit: { target: [0, 250, 60], radius: [150, 3200], start: [1500, -2.3, 0.42], low: 5, fov: 50 },
     hours: [[0, 9.6], [14, 9.9], [14.1, 13.0], [26, 13.2], [26.1, 10.2], [52, 13.4], [52.1, 14.6], [64, 14.9], [64.1, 15.6], [75, 15.9], [75.1, 10.9], [86, 11.2], [86.1, 17.2], [97, 18.6], [112, 19.35]],

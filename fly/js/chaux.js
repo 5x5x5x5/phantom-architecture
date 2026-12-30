@@ -7,7 +7,7 @@ import { Water } from "./water.js";
 
 export const stops = [
   { t: 0, title: "Salt water to the wood", text: "The brine rose at Salins, some twenty kilometres away. It was cheaper to bring the salt water to the wood than the wood to the salt water, so a double pipe of hollowed trunks was laid to the edge of the forest of Chaux." },
-  { t: 13, title: "The entrance", text: "Six heavy Doric columns without bases, and behind them an artificial grotto. Ledoux began the works for the king in 1775." },
+  { t: 13, title: "The entrance", text: "Eight heavy Doric columns without bases, six of them across the front, and behind them an artificial grotto. Ledoux began the works for the king in 1775." },
   { t: 25, title: "The Director’s House", text: "The drums of its columns are alternately round and square. It stands at the middle of the straight side, and every door on the arc can be seen from its steps." },
   { t: 37, title: "Boiling the brine", text: "A boiling hall eighty metres long stands on either side of the house. The brine was heated in wide iron pans over wood fires until the salt could be raked out. The timbers and the pans here are our arrangement." },
   { t: 48, title: "What was built", text: "A half-circle {diameter} m across, finished in 1779. The people who worked here lived here, inside a wall, with gardens behind their lodgings. All of this still stands." },
@@ -179,17 +179,20 @@ export async function make({ facts }) {
   for (const e of [-1, 1]) {
     mass(b, [e * 7.45, GY + 4.6], [10.1, 9.8], 0, 11.5, 0, { tone: STONE });
     columns.color = PALE;
-    for (let i = 0; i < 3; i++) columns.lathe([[1.02, 0], [1.0, 3.6], [0.78, 9.9], [0.82, 10.1], [1.3, 10.7], [1.3, 10.8]], [e * (2.2 + 4.4 * i), GY - 3, 0], 24);
-    for (let i = 0; i < 3; i++) columns.box([e * (2.2 + 4.4 * i), GY - 3, 10.8], [2.7, 2.7, 0.7]);
+    // six across the front and one behind each corner, as on Ledoux's plate 34
+    for (const [x, y] of [[2.2, GY - 6], [6.6, GY - 6], [11, GY - 6], [11, GY - 1.7]]) {
+      columns.lathe([[1.02, 0], [1.0, 3.6], [0.78, 9.9], [0.82, 10.1], [1.3, 10.7], [1.3, 10.8]], [e * x, y, 0], 24);
+      columns.box([e * x, y, 10.8], [2.7, 2.7, 0.7]);
+    }
   }
   mass(b, [0, GY + 4.6], [4.8, 9.8], 5.6, 11.5, 0, { tone: STONE });
   b.color = shade(STONE, 0.7);
   b.quad([-2.4, GY + 9.5, 5.6], [2.4, GY + 9.5, 5.6], [2.4, GY - 0.3, 5.6], [-2.4, GY - 0.3, 5.6]);
   b.color = PALE;
-  b.box([0, GY + 2.7, 11.5], [27, 14, 1.5]);
-  b.box([0, GY - 2.4, 13], [27, 5, 1.5]);
-  b.box([0, GY + 2.6, 13], [25.6, 13, 2.4]);
-  b.box([0, GY - 1, 0], [28, 7.4, 0.25]);
+  b.box([0, GY + 1.2, 11.5], [27, 17, 1.5]);
+  b.box([0, GY - 5.4, 13], [27, 5, 1.5]);
+  b.box([0, GY + 1.1, 13], [25.6, 16, 2.4]);
+  b.box([0, GY - 2.5, 0], [28, 10.4, 0.25]);
   // boulders heaped round the opening
   for (let i = 0; i < 150; i++) {
     const a = rnd(-0.2, Math.PI + 0.2);
@@ -533,7 +536,6 @@ export async function make({ facts }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { diameter: f.size.diameter },
     near: (t) => (t > 13 && t < 48 ? 0.15 : 1),
     orbit: { target: [0, 0, 6], radius: [60, 1300], start: [560, -1.9, 0.6], low: 3, fov: 46 },
     hours: [[0, 6.3], [13, 7.4], [30, 9.4], [36.9, 10], [37.1, 9], [47.9, 9.2], [48.1, 10.4], [60, 13], [78.9, 16], [79.1, 16.6], [91, 17.3], [102, 18.5]],

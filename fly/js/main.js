@@ -4,7 +4,7 @@ import * as T from "../vendor/three.module.min.js";
 import { clear } from "./air.js";
 import { Stage, smooth } from "./stage.js";
 
-// In catalog order.
+// In catalog order, and then the ones with several buildings in them.
 const FLIGHTS = {
   babel: { file: "./babel.js", need: [], minutes: "2 min" },
   sforzinda: { file: "./sforzinda.js", need: [], minutes: "1½ min" },
@@ -31,6 +31,7 @@ const FLIGHTS = {
   "mega-city-pyramid": { file: "./pyramid.js", need: ["tokyobay.json"], minutes: "2 min" },
   "cardiff-opera": { file: "./cardiff.js", need: ["cardiff.json"], minutes: "2 min" },
   "crystal-island": { file: "./crystal.js", need: ["nagatino.json"], minutes: "2 min" },
+  "new-york": { file: "./skyline.js", need: ["midtown.json", "lower.json"], minutes: "2 min" },
 };
 const ORDER = Object.keys(FLIGHTS);
 const $ = (id) => document.getElementById(id);
@@ -110,9 +111,10 @@ class Flight {
     this.start().catch((e) => {
       console.error(e);
       if (this.gone) return;
+      $("entry").href += "#tour"; // where the captions are in print
       wait.classList.add("failed");
       wait.classList.remove("done");
-      wait.querySelector("p").textContent = /WebGL|context/i.test(String(e)) ? "This browser cannot draw 3D (WebGL 2) at the moment. The catalog entry has drawings of the building." : "The flight could not be loaded. Check the connection and try again.";
+      wait.querySelector("p").textContent = /WebGL|context/i.test(String(e)) ? "This browser cannot draw 3D (WebGL 2) at the moment. The catalog entry has drawings of the building, and the words of this flight." : "The flight could not be loaded. Check the connection and try again.";
     });
   }
 
@@ -149,7 +151,7 @@ class Flight {
     clear();
     this.tour = await module.make({ facts: await facts, load, stage: this.stage });
     if (this.gone) return this.stage.dispose();
-    this.stops = module.stops.map((s) => ({ ...s, text: s.text.replace(/\{(\w+)\}/g, (_, k) => this.tour.fill[k]) }));
+    this.stops = module.stops.map((s) => ({ ...s, text: s.text.replace(/\{(\w+)\}/g, (_, k) => f.words[k]) }));
     bar(0.8);
     await new Promise((r) => setTimeout(r, 30));
     this.pose();

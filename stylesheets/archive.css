@@ -223,6 +223,37 @@
   opacity: 1;
 }
 
+.md-typeset details.tour {
+  margin: -1rem 0 2rem;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--md-default-fg-color--lightest);
+  background: none;
+  box-shadow: none;
+  font-size: inherit;
+}
+.md-typeset details.tour summary {
+  margin: 0;
+  padding: 0.5rem 0;
+  background: none;
+  color: var(--md-typeset-a-color);
+  font-weight: 400;
+}
+.md-typeset details.tour summary::before {
+  display: none;
+}
+.md-typeset details.tour summary::after {
+  position: static;
+  display: inline-block;
+  vertical-align: -0.25em;
+}
+.md-typeset details.tour p {
+  margin: 0 0 0.9rem;
+}
+.md-typeset details.tour b {
+  display: block;
+  font-weight: 700;
+}
 .flights {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));

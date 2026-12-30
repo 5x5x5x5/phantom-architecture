@@ -6,6 +6,7 @@
 import { Air, air } from "./air.js";
 import { Builder, TAU, cross, dice, unit } from "./build.js";
 import { BARE, DRESS, LAMP, T, beacon, car, flight, flock, ground, group, hills, houses, person, ramp, shade, shader, smooth, strollers, stuff, traffic, trees } from "./kit.js";
+import { plainer } from "./herd.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -13,9 +14,9 @@ export const stops = [
   { t: 12, title: "What the tubes carry", text: "The tubes are hollow. Of every four, one holds a fast lift, one a slow lift, one is for escape, and one takes goods and services. We have cut these open." },
   { t: 24, title: "Homes by the thousand", text: "Homes are capsules hooked to the outside of funnel-shaped towers. The first difficulty is money: the frame has to be paid for before a single capsule can be sold." },
   { t: 36, title: "Plugged in", text: "The cranes are permanent, because the city is never finished. When a part wears out or goes out of fashion, a crane lifts it off and puts a new one in." },
-  { t: 48, title: "Up the slope", text: "Other homes are stacked up the slope of the frame. Shops, offices and car parks hang inside it, and we have hung a plaza there too." },
-  { t: 60, title: "Expiry dates", text: "Cook’s most original drawing may be a table. It gives a shop six months, a kitchen three years, a bedroom five to eight, the place of a house fifteen, and the frame forty. Here a year takes a second." },
-  { t: 77, title: "Nearest the crane", text: "The city is arranged to suit. What changes soonest is nearest the crane, so we have put the shops along the top." },
+  { t: 48, title: "Up the slope", text: "Other homes are stacked up the slope of the frame. Shops, offices, car parks and a plaza hang inside it." },
+  { t: 60, title: "Expiry dates", text: "Cook’s most original drawing may be a table. It gives the sales space in a shop six months, a kitchen three years, a bedroom five to eight, the place of a house fifteen, and the frame forty. Here a year takes a second." },
+  { t: 77, title: "Nearest the crane", text: "The city is arranged to suit. What changes soonest is nearest the crane, so we have put the shops along the top. Cook has them lower down." },
   { t: 88, title: "It was tried", text: "Kisho Kurokawa’s Nakagin tower in Tokyo, finished in 1972, had 140 rooms bolted to two cores, each to be exchanged after 25 years. None ever was, and it came down in 2022." },
   { t: 99, title: "The other crane", text: "The drawings show the new capsule arriving. A city that replaces every kitchen in three years needs another crane, somewhere at the back, with a queue of lorries under it." },
   { t: 110, title: "Towards Paris", text: "No site was fixed. One version crosses the Channel towards Paris." },
@@ -81,6 +82,7 @@ function plugs(geometry, paint, list, { way = [0, -1, 0], reach = 9 } = {}) {
   fit(paint, true);
   m.customDepthMaterial = fit(new T.MeshDepthMaterial(), false);
   m.frustumCulled = false;
+  m.userData.stirs = 130; // they come down from 90 m up, or in from 24 m out
   return m;
 }
 /** What a plugged-in thing is made of: glass where aux.z is 5, a third of it lit after dark. */
@@ -116,6 +118,27 @@ function capsule(back = false) {
   n = b.a.length;
   b.color = [1, 1, 1]; // the kitchen, which goes first
   b.box([1.42, y2 - 0.25, 0.75], [1.25, 0.9, 2.5]);
+  mark(b, n, -1, 1);
+  return b.geometry();
+}
+
+/** The same across the street: a box, its window and its kitchen. */
+function plainCapsule() {
+  const b = new Builder();
+  const y = -CD / 2;
+  b.color = [1, 1, 1];
+  b.box([0, 0, 0.1], [CW - 0.3, CD, CH - 0.2]);
+  mark(b, 0, -1);
+  let n = b.a.length;
+  b.color = [0.035, 0.042, 0.05];
+  b.quad([-1.97, y - 0.04, 1.35], [0.73, y - 0.04, 1.35], [0.73, y - 0.04, 3.1], [-1.97, y - 0.04, 3.1]);
+  mark(b, n, 5);
+  n = b.a.length;
+  b.color = [1, 1, 1];
+  const [x0, x1, y1] = [0.8, 2.04, y - 0.7];
+  b.quad([x0, y1, 0.75], [x1, y1, 0.75], [x1, y1, 3.25], [x0, y1, 3.25]);
+  b.quad([x0, y, 0.75], [x0, y1, 0.75], [x0, y1, 3.25], [x0, y, 3.25]);
+  b.quad([x1, y1, 0.75], [x1, y, 0.75], [x1, y, 3.25], [x1, y1, 3.25]);
   mark(b, n, -1, 1);
   return b.geometry();
 }
@@ -389,7 +412,7 @@ export async function make({ facts, stage }) {
       for (let i = 0; i < 3; i++) for (const e of [-1, 1]) homes.push({ at: [x + e * (13 - CD / 2), y + (i - 1) * 6.4, z + h], turn: e > 0 ? Math.PI / 2 : -Math.PI / 2, life: life(), born: [30.5 + q * 0.3 + rnd(), 1.2] });
     }
   }
-  const [small, closed] = [capsule(), capsule(true)];
+  const [small, closed] = [plainer(capsule(), [plainCapsule(), 0.028]), capsule(true)];
   const pods = plugs(small, shell("pod"), homes);
   const near = group(...[0, 1, 2].map((k) => plugs(home(k), shell("home", { side: T.DoubleSide }), fine.filter((_, i) => i % 3 === k))));
   here.add(pods, near);
@@ -750,7 +773,6 @@ export async function make({ facts, stage }) {
 
   return flight({
     f, scene, sky, shots, water: sea,
-    fill: { joint: G },
     near: (t) => ((t >= 12 && t < 24) || (t >= 36 && t < 48) ? 0.5 : t >= 77 && t < 99 ? 0.6 : 3),
     orbit: { target: [0, 60, 150], radius: [90, 3200], start: [760, -2.1, 0.22], low: 4, fov: 50 },
     hours: [[0, 7.2], [12, 9], [12.1, 11], [24, 11.6], [24.1, 13], [36, 14.4], [36.1, 14.6], [48, 15.2], [48.1, 10], [60, 11.2], [60.1, 12.6], [77, 15.4], [77.1, 19.55], [88, 20.1], [88.1, 9.6], [99, 12.6], [99.1, 16.6], [110, 17.4], [110.1, 17.6], [122, 18.9]],

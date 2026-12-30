@@ -3,6 +3,7 @@
 import { Air, air } from "./air.js";
 import { Builder, TAU, dice } from "./build.js";
 import { BARE, DRESS, LAMP, T, Works, car, flight, flock, ground, group, hills, houses, person, ramp, smooth, strollers, stuff, traffic, trees } from "./kit.js";
+import { plainer } from "./herd.js";
 import { Water } from "./water.js";
 
 export const stops = [
@@ -11,10 +12,10 @@ export const stops = [
   { t: 23, title: "The arterial road", text: "It runs along one edge and takes the place of the railway. There are twelve lanes with a monorail down the middle, and lorries underneath." },
   { t: 36, title: "One car to five", text: "Wright graded the houses by the number of cars that the family owned. Each family was to raise part of what it ate, and would be harder to dismiss or evict because of it." },
   { t: 49, title: "The school at the centre", text: "He put the schools in the middle, where children could reach them without crossing traffic." },
-  { t: 60, title: "One tall building", text: "Local government has a tower by the lake. The county architect decides a great deal, and Wright did not explain how that official is chosen." },
+  { t: 60, title: "One tall building", text: "Local government has a tower by the lake. The county architect decides a great deal, and Wright says only that the county chooses its architect." },
   { t: 72, title: "The aerotor", text: "He gave the city a field for personal aircraft that rise straight up. Their shape here is a guess from his later drawings." },
   { t: 85, title: "What was built", text: "A new American house now stands on about a fifth of an acre. That is too much ground to walk across and too little to grow food on, and the land had been the point." },
-  { t: 98, title: "The model", text: "His apprentices made it in Arizona in the winter of 1934. It was about twelve feet square, and it was shown first at Rockefeller Center in New York. He kept it, and went on revising the idea until he died." },
+  { t: 98, title: "The model", text: "His apprentices made it in Arizona in the winter of 1934–35. It was about twelve feet square, and it was shown first at Rockefeller Center in New York. He kept it, and went on revising the idea until he died." },
 ];
 
 const [COLS, ROWS] = [40, 64]; // acres of 264 by 165 ft
@@ -66,6 +67,38 @@ function usonian(n) {
   }
   b.color = [0.13, 0.155, 0.06];
   for (let i = 0; i < 9; i++) b.lathe([[0.8, 0], [0.9, 0.5], [0, 1.1]], [-L / 2 + rnd(0, L), -5.4 - rnd(0, 1.4), 0], 5);
+  return b.geometry();
+}
+
+/** The same from across the fields: its roofs, its walls and the long window. */
+function plainUsonian(n) {
+  const b = new Builder();
+  const [L, W, P] = [11 + n * 1.6, 8 + n * 3.2, 3 * n + 0.6];
+  const lid = (x, y, z, dx, dy) => { // a roof and the edge of it
+    const q = [[x - dx / 2, y - dy / 2], [x + dx / 2, y - dy / 2], [x + dx / 2, y + dy / 2], [x - dx / 2, y + dy / 2]];
+    b.color = [0.42, 0.355, 0.265];
+    b.quad(...q.map((p) => [...p, z]));
+    for (let k = 0; k < 4; k++) b.quad([...q[k], z - 0.4], [...q[(k + 1) % 4], z - 0.4], [...q[(k + 1) % 4], z], [...q[k], z]);
+  };
+  const walls_ = (x0, y0, x1, y1, z0, z1, sides) => { const q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; for (const k of sides) b.quad([...q[k], z0], [...q[(k + 1) % 4], z0], [...q[(k + 1) % 4], z1], [...q[k], z1]); };
+  b.color = [0.33, 0.13, 0.085];
+  b.quad([-L / 2 - 3.5, -6.5, 0.18], [L / 2 + 1.5, -6.5, 0.18], [L / 2 + 1.5, 4.5, 0.18], [-L / 2 - 3.5, 4.5, 0.18]);
+  b.color = [0.38, 0.17, 0.105];
+  walls_(-L / 2, -3.2, L / 2, 3.3, 0, 3.1, [1, 2, 3]);
+  b.color = [0.05, 0.06, 0.065];
+  b.quad([-L / 2, -3.2, 0], [L / 2, -3.2, 0], [L / 2, -3.2, 3], [-L / 2, -3.2, 3], Array(4).fill(LAMP));
+  lid(-0.6, -0.4, 3.42, L + 3.4, 9.6);
+  b.color = [0.40, 0.235, 0.12];
+  walls_(L / 2 - 3.2, 3.2, L / 2 + 2.4, 3.2 + W, 0, 2.35, [1, 2, 3]);
+  lid(L / 2 - 0.4, 3.2 + W / 2, 2.77, 7.8, W + 2);
+  b.color = [0.38, 0.17, 0.105];
+  b.box([L / 2 - 3.6, 2.6, 0], [2.7, 2, 5.1]);
+  if (n > 3) {
+    b.color = [0.40, 0.235, 0.12];
+    walls_(L / 2 - 9.6, -2.1, L / 2 - 1.6, 3.3, 3.42, 5.82, [0, 1, 2, 3]);
+    lid(L / 2 - 5.6, 0.3, 6.14, 10.6, 8);
+  }
+  lid(-L / 2 - P / 2 - 0.6, 1.4, 2.77, P + 1.6, 6.4);
   return b.geometry();
 }
 
@@ -140,7 +173,7 @@ export async function make({ facts, stage }) {
     };
     wrap(m.material);
     m.customDepthMaterial = wrap(new T.MeshDepthMaterial());
-    m.frustumCulled = false;
+    m.userData.stirs = 1; // it only ever grows up from its place
     return m;
   };
 
@@ -213,7 +246,7 @@ export async function make({ facts, stage }) {
   // --- the houses -----------------------------------------------------------------------------------------------------
 
   const wall = () => stuff({ key: "usonian", rough: 0.2, grain: 0.8, side: T.DoubleSide, lamp: [2.6, 1.5, 0.65], color: "if (vAux.z < -1.5) { pane = 0.9; }" });
-  const homes_ = list.map((l, i) => arrive(flock(usonian(i + 1), wall(), l)));
+  const homes_ = list.map((l, i) => arrive(flock(plainer(usonian(i + 1), [plainUsonian(i + 1), 0.03]), wall(), l)));
   scene.add(...homes_);
 
   const shade_ = [];
@@ -495,7 +528,6 @@ export async function make({ facts, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { families: A.families.toLocaleString("en") },
     near: (t) => (t > 97.9 ? 20 : (t > 23 && t < 85) ? 0.5 : 4),
     orbit: { target: [0, 0, 10], radius: [60, 3600], start: [1700, -2.2, 0.4], low: 4, fov: 50 },
     hours: [[0, 6.3], [11, 8.2], [22.9, 9.6], [23, 9.0], [36, 9.6], [36.1, 15.2], [49, 15.8], [49.1, 10.2], [60, 10.7], [60.1, 16.6], [72, 17.2], [72.1, 8.6], [85, 9.4], [85.1, 14.4], [97.9, 15], [98, 10.6], [112, 11.2]],

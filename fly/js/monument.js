@@ -14,9 +14,9 @@ export const stops = [
   { t: 0, title: "On the rocky coast", text: "Superstudio was a group of young architects in Florence. In 1969 they began a series of collages. Each took a photograph of a place and put the same building in it." },
   { t: 13, title: "No doors, no windows", text: "The building is white or pale blue and covered by a square black grid. It has no windows, doors or joints. Here it runs along a clifftop and sends legs down into the sea." },
   { t: 24, title: "A white line in the desert", text: "The text that went with the pictures begins with dolmens, menhirs and pyramids and ends with “a white line in the desert”. In the Sahara it is a low slab that runs to the horizon." },
-  { t: 36, title: "Across a river", text: "Where there is water in the way, it goes over as a row of blocks." },
+  { t: 36, title: "Across a river", text: "In the picture of a river it is a wall along the far bank, with blocks that step out into the water. We have taken the blocks across." },
   { t: 45, title: "New York", text: "In New York it takes the outline of the blocks of Midtown and pulls it sideways across Manhattan." },
-  { t: 57, title: "In memory", text: "A few old skyscrapers are left standing in a gap, in memory of a time when cities had no single plan. The method was called demonstratio per absurdum: accept the premise, follow it carefully, and let the result speak." },
+  { t: 57, title: "In memory", text: "In another collage, at the tip of the island, a few old skyscrapers stand in a gap, in memory of a time when cities had no single plan. We have put the gap in Midtown. The method was called demonstratio per absurdum: accept the premise, follow it carefully, and let the result speak." },
   { t: 69, title: "How big is a square?", text: "“The squares didn’t have concrete dimensions,” Gian Piero Frassinelli recalled. “3 cm and you had furniture; 3 mm and you had jewels; 30 m and you had a city.”" },
   { t: 84, title: "Nobody about", text: "The images were made as a warning, and students pin them up because they would like to go there. The sea is flat, the light is even, and there is nobody about." },
   { t: 95, title: "Only the grid", text: "In the work that followed, Superstudio took the building away and left the grid lying on the ground, with people camping on it." },
@@ -27,7 +27,7 @@ const GRID_GLSL = /* glsl */ `{ vec2 g = vAux.xy, fw = max(fwidth(g), vec2(1e-4)
 const WHITE = [0.70, 0.745, 0.765];
 
 /** A box ruled in squares of side u, `n` squares each way, from a corner. Long ones go down in lengths. */
-function ruled(b, u, [x, y, z], [nx, ny, nz], turn = 0, place = null) {
+export function ruled(b, u, [x, y, z], [nx, ny, nz], turn = 0, place = null) {
   b.color = WHITE;
   const LONG = 40;
   for (let i = 0; i < nx; i += LONG) for (let j = 0; j < ny; j += LONG) {
@@ -38,7 +38,7 @@ function ruled(b, u, [x, y, z], [nx, ny, nz], turn = 0, place = null) {
     for (let k = n; k < b.a.length; k += 4) { b.a[k] /= u; b.a[k + 1] /= u; b.a[k + 2] = 0; }
   }
 }
-const marble = (o = {}) => stuff({ key: "monument", rough: 0.025, grain: 0.03, gloss: 0.16, ...o, color: `${o.color ?? ""} ${GRID_GLSL}` });
+export const marble = (o = {}) => stuff({ key: "monument", rough: 0.025, grain: 0.03, gloss: 0.16, ...o, color: `${o.color ?? ""} ${GRID_GLSL}` });
 
 /** Something in nx by ny patches, shaded as one curved sheet. */
 function sheet(nx, ny, at, material) {
@@ -374,7 +374,6 @@ export async function make({ facts, load, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { square: u },
     near: (t) => (t >= 101 || (t >= 57 && t < 79) ? 0.6 : t >= 45 && t < 57 ? 300 : 4),
     orbit: { target: [60, 420, 140], radius: [120, 4000], start: [760, -0.9, 0.18], low: 4, fov: 50 },
     hours: [[0, 9.2], [13, 9.9], [13.1, 11.0], [24, 11.6], [24.1, 8.3], [36, 8.9], [36.1, 9.0], [45, 9.8], [45.1, 9.6], [57, 11], [57.1, 13], [69, 14.2], [69.1, 13.4], [84, 14.4], [84.1, 17.6], [95, 18.5], [95.1, 16.2], [101, 17], [101.1, 18.1], [112, 19.1]],

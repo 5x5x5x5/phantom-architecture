@@ -16,7 +16,7 @@ export const stops = [
   { t: 61, title: "The argument", text: "Every building loses heat through its own walls. Under the dome only the dome would. Fuller gave its surface as one eighty-fifth of theirs. By our count of the city’s survey it is about half." },
   { t: 74, title: "Air", text: "A volume this large makes its own weather. In 1960 the buildings below burned oil and coal and their own rubbish, and the streets were full of cars. All of that would have had to go somewhere." },
   { t: 85, title: "Nobody to ask", text: "The edge crosses streets, piers, two rivers and a park. No office in New York could have ordered it, paid for it or answered for it." },
-  { t: 96, title: "The one that was built", text: "Fuller’s largest finished dome was the American pavilion at Montreal in 1967, {small} m across. We have set it down in Central Park. In 1976 its plastic skin burned away in minutes. The frame still stands." },
+  { t: 96, title: "The one that was built", text: "Fuller’s best known finished dome was the American pavilion at Montreal in 1967, {small} m across. We have set it down in Central Park. In 1976 its plastic skin burned away in minutes. The frame still stands." },
   { t: 109, title: "One at a time", text: "The point about surface was a good one. Cities now deal with it by district heating, thicker walls and better windows, which can be fitted one building at a time." },
 ];
 
@@ -41,18 +41,8 @@ export function geodesic(n) {
 
 const HEAT = /* glsl */ `vec3 heat(float t){ t = clamp(t, 0.0, 1.0); vec3 c = mix(vec3(0.006, 0.004, 0.035), vec3(0.10, 0.004, 0.20), ss(0.0, 0.3, t)); c = mix(c, vec3(0.62, 0.07, 0.10), ss(0.25, 0.55, t)); c = mix(c, vec3(1.25, 0.45, 0.02), ss(0.5, 0.78, t)); return mix(c, vec3(1.9, 1.6, 0.8), ss(0.76, 1.0, t)); }`;
 
-export async function make({ facts, load, stage }) {
-  const f = facts["dome-over-manhattan"];
-  const R = f.size.height;
-  const plan = await load("midtown.json");
-  stage.camera.far = 26000;
-  const scene = new T.Scene();
-  const sky = new Air(scene, { ground: [0.30, 0.28, 0.25], shadow: 1500, map: 3072 });
-  const rnd = dice(1960);
-  const P = midtown;
-  const water = new Water({ size: 26000, height: 0, deep: [0.018, 0.034, 0.036], swell: 0.5 });
-  scene.add(water.mesh);
-
+/** Snow outside the dome, and the heat the city loses: what every material here has to know. */
+export function weather(R) {
   const uWinter = { value: 0 }; // snow, outside the dome
   const uHeat = { value: 0 }; // the city as a map of the heat it loses
   const uShut = { value: 0 }; // how far the dome has closed over it, 0 to 1
@@ -60,56 +50,11 @@ export async function make({ facts, load, stage }) {
   const HEAD = `uniform float uWinter, uHeat, uShut; ${HEAT} float hot_ = 0.12; float out_(vec3 p){ return step(${R.toFixed(1)}, length(p)); }`;
   // under the finished part of the dome a wall no longer loses anything to the sky
   const GLOW = `if (uHeat > 0.0) { float under = (1.0 - out_(vWorld)) * ss(0.0, 0.25, uShut * 1.25 - vWorld.z / 1600.0 - 0.25 * length(vWorld.xy) / ${R.toFixed(1)} * 0.0); reflectedLight.directDiffuse *= 1.0 - uHeat; reflectedLight.indirectDiffuse = mix(reflectedLight.indirectDiffuse, heat(mix(hot_, 0.13 + 0.10 * hot_, under)), uHeat); }`;
+  return { shared, HEAD, GLOW };
+}
 
-  // --- the city ---------------------------------------------------------------------------------------
-
-  const { skin } = midtown1960(scene, plan, rnd, {
-    uniforms: shared, head: HEAD, light: GLOW,
-    wall: "lit *= 1.0 - uHeat; hot_ = mix(0.40 + 0.24 * fract(vAux.z * 9.7) + 0.08 * ss(12.0, 0.0, vAux.y), 0.98, pane * 0.9);",
-    cap: "{ float s_ = uWinter * out_(vWorld) * ss(0.24, 0.40, n + 0.2 * vFlat.z - 0.08); c = mix(c, vec3(0.74, 0.77, 0.82), s_); hot_ = 0.34 + 0.22 * fract(vAux.z * 23.0); }",
-    tall: "lit *= 1.0 - uHeat; hot_ = mix(0.5, 0.98, pane * 0.9);",
-    plain: "lit *= 1.0 - uHeat; hot_ = lies ? 0.4 : 0.62;",
-    earth: `{ float s_ = uWinter * step(${R.toFixed(1)}, length(w)) * ss(0.20, 0.42, fbm(w * 0.06) + 0.18); c = mix(c, vec3(0.74, 0.77, 0.83) * (0.94 + 0.08 * vnoise(w * 0.25)), s_); } hot_ = 0.10 + 0.05 * vnoise(w * 0.01);`,
-    dock: "hot_ = 0.3;", hull: "hot_ = 0.45;", snow: "uWinter", white: "uWinter * step(1609.0, length(vWorld))",
-  });
-  const near = (o) => { const d = o.rings[0].map((p) => Math.hypot(...p)); return Math.min(...d) < R + 9 && Math.max(...d) > R - 9; };
-  const all = buildings(plan);
-  const rim = all.filter(near);
-  scene.add(city(all.filter((o) => !near(o)), skin, { base: BASE, tile: 700 }));
-  const removed = city(rim, skin, { base: BASE, tile: 1600 });
-  scene.add(removed);
-
-
-  // cars and people, near the places the camera goes
-  const CABS = [[0.62, 0.40, 0.04], [0.62, 0.40, 0.04], [0.05, 0.05, 0.055], [0.10, 0.16, 0.24], [0.40, 0.09, 0.06], [0.50, 0.48, 0.43], [0.13, 0.22, 0.18]];
-  const jam = [];
-  for (const a of AVENUES) for (const v of [-7, -3.4, 3.4, 7]) for (let b = -2200; b < 1370; b += rnd(16, 60)) {
-    if (a === 338 ? false : a === 26 ? b > -1200 && rnd() < 0.6 : rnd() < 0.75) continue;
-    const s = v > 0 ? 1 : -1;
-    const L = 420;
-    const from = [...P(a + v, Math.max(-2300, Math.min(1370, b - s * L / 2))), BASE];
-    const to = [...P(a + v, Math.max(-2300, Math.min(1370, b + s * L / 2))), BASE];
-    jam.push({ from, to, speed: 9, phase: rnd(), tint: CABS[Math.floor(rnd() * CABS.length)] });
-  }
-  const cars = traffic(car({ long: 5.2 }), jam, { shade: BASE });
-  const walkers = strollers(1300, (r) => { const k = r(); if (k < 0.62) return [...P(338 + (r() < 0.5 ? -1 : 1) * r(11.4, 14.6), r(-640, 10)), BASE]; if (k < 0.8) return [...P(26 + (r() < 0.5 ? -1 : 1) * r(11.4, 14.4), r(-1860, -1480)), BASE]; const q = P(r(-300, 200), r(1405, 1590)); return Math.hypot(...q) < R - 12 ? [...q, BASE] : null; }, { seed: 12, era: "hat", tones: [...DRESS.dark, ...DRESS.bright], stride: 14, still: 0.25 });
-  scene.add(cars, walkers);
-  const LEAF = [[0.095, 0.145, 0.04], [0.13, 0.17, 0.05], [0.08, 0.12, 0.035]];
-  const [grove, wood] = [[], []];
-  const M = P(-60, 1500); // where the Montreal dome is set down
-  for (let i = 0; i < 5200; i++) {
-    const [a, b] = [rnd(-470, 302), rnd(1398, 3300)];
-    const p = P(a, b);
-    const r = Math.hypot(...p);
-    if (Math.abs(r - R) < 16 || Math.hypot(p[0] - M[0], p[1] - M[1]) < 62 || (r < R && rnd() < 0.55) || (Math.abs(a + 190) < 26 && b < 1520) || (Math.abs(a - 10) < 34 && b < 1800)) continue;
-    if (r > R && r < R + 300 && Math.abs(a) < 60 && rnd() < 0.7) continue;
-    (b < 1760 ? grove : wood).push([...p, rnd(9, 17), BASE]);
-  }
-  const white = { uniforms: { uWinter }, head: "uniform float uWinter;", snow: "uWinter * step(1609.0, length(vWorld)) * 1.3" };
-  scene.add(trees(grove, { tones: LEAF, fine: true, ...white }), trees(wood, { kind: "far", tones: LEAF, ...white }));
-
-  // --- the dome -------------------------------------------------------------------------------------------------
-
+/** Fuller's dome, a pane at a time, on its foot. It rises as uBuilt goes from 0 to 1. */
+export function bubble(R, rnd, { shared, HEAD, GLOW } = weather(R)) {
   const N = 30;
   const EDGE = (R * 1.1071) / N;
   const pos = [], nor = [], grid = [], born = [];
@@ -182,6 +127,73 @@ export async function make({ facts, load, stage }) {
     foot.box([x, y, -4], [24, 6, 7.4], a + Math.PI / 2);
   }
   const edge = foot.mesh(stuff({ key: "foot", rough: 0.12, uniforms: shared, head: HEAD, light: GLOW }));
+  return { EDGE, back, front, edge, uBuilt, uMirror, uLine };
+}
+
+export async function make({ facts, load, stage }) {
+  const f = facts["dome-over-manhattan"];
+  const R = f.size.height;
+  const plan = await load("midtown.json");
+  stage.camera.far = 26000;
+  const scene = new T.Scene();
+  const sky = new Air(scene, { ground: [0.30, 0.28, 0.25], shadow: 1500, map: 3072 });
+  const rnd = dice(1960);
+  const P = midtown;
+  const water = new Water({ size: 26000, height: 0, deep: [0.018, 0.034, 0.036], swell: 0.5 });
+  scene.add(water.mesh);
+
+  const state = weather(R);
+  const { shared, HEAD, GLOW } = state;
+  const { uWinter, uHeat, uShut } = shared;
+
+  // --- the city ---------------------------------------------------------------------------------------
+
+  const { skin } = midtown1960(scene, plan, rnd, {
+    uniforms: shared, head: HEAD, light: GLOW,
+    wall: "lit *= 1.0 - uHeat; hot_ = mix(0.40 + 0.24 * fract(vAux.z * 9.7) + 0.08 * ss(12.0, 0.0, vAux.y), 0.98, pane * 0.9);",
+    cap: "{ float s_ = uWinter * out_(vWorld) * ss(0.24, 0.40, n + 0.2 * vFlat.z - 0.08); c = mix(c, vec3(0.74, 0.77, 0.82), s_); hot_ = 0.34 + 0.22 * fract(vAux.z * 23.0); }",
+    tall: "lit *= 1.0 - uHeat; hot_ = mix(0.5, 0.98, pane * 0.9);",
+    plain: "lit *= 1.0 - uHeat; hot_ = lies ? 0.4 : 0.62;",
+    earth: `{ float s_ = uWinter * step(${R.toFixed(1)}, length(w)) * ss(0.20, 0.42, fbm(w * 0.06) + 0.18); c = mix(c, vec3(0.74, 0.77, 0.83) * (0.94 + 0.08 * vnoise(w * 0.25)), s_); } hot_ = 0.10 + 0.05 * vnoise(w * 0.01);`,
+    dock: "hot_ = 0.3;", hull: "hot_ = 0.45;", snow: "uWinter", white: "uWinter * step(1609.0, length(vWorld))",
+  });
+  const near = (o) => { const d = o.rings[0].map((p) => Math.hypot(...p)); return Math.min(...d) < R + 9 && Math.max(...d) > R - 9; };
+  const all = buildings(plan);
+  const rim = all.filter(near);
+  scene.add(city(all.filter((o) => !near(o)), skin, { base: BASE, tile: 700 }));
+  const removed = city(rim, skin, { base: BASE, tile: 1600 });
+  scene.add(removed);
+
+
+  // cars and people, near the places the camera goes
+  const CABS = [[0.62, 0.40, 0.04], [0.62, 0.40, 0.04], [0.05, 0.05, 0.055], [0.10, 0.16, 0.24], [0.40, 0.09, 0.06], [0.50, 0.48, 0.43], [0.13, 0.22, 0.18]];
+  const jam = [];
+  for (const a of AVENUES) for (const v of [-7, -3.4, 3.4, 7]) for (let b = -2200; b < 1370; b += rnd(16, 60)) {
+    if (a === 338 ? false : a === 26 ? b > -1200 && rnd() < 0.6 : rnd() < 0.75) continue;
+    const s = v > 0 ? 1 : -1;
+    const L = 420;
+    const from = [...P(a + v, Math.max(-2300, Math.min(1370, b - s * L / 2))), BASE];
+    const to = [...P(a + v, Math.max(-2300, Math.min(1370, b + s * L / 2))), BASE];
+    jam.push({ from, to, speed: 9, phase: rnd(), tint: CABS[Math.floor(rnd() * CABS.length)] });
+  }
+  const cars = traffic(car({ long: 5.2 }), jam, { shade: BASE });
+  const walkers = strollers(1300, (r) => { const k = r(); if (k < 0.62) return [...P(338 + (r() < 0.5 ? -1 : 1) * r(11.4, 14.6), r(-640, 10)), BASE]; if (k < 0.8) return [...P(26 + (r() < 0.5 ? -1 : 1) * r(11.4, 14.4), r(-1860, -1480)), BASE]; const q = P(r(-300, 200), r(1405, 1590)); return Math.hypot(...q) < R - 12 ? [...q, BASE] : null; }, { seed: 12, era: "hat", tones: [...DRESS.dark, ...DRESS.bright], stride: 14, still: 0.25 });
+  scene.add(cars, walkers);
+  const LEAF = [[0.095, 0.145, 0.04], [0.13, 0.17, 0.05], [0.08, 0.12, 0.035]];
+  const [grove, wood] = [[], []];
+  const M = P(-60, 1500); // where the Montreal dome is set down
+  for (let i = 0; i < 5200; i++) {
+    const [a, b] = [rnd(-470, 302), rnd(1398, 3300)];
+    const p = P(a, b);
+    const r = Math.hypot(...p);
+    if (Math.abs(r - R) < 16 || Math.hypot(p[0] - M[0], p[1] - M[1]) < 62 || (r < R && rnd() < 0.55) || (Math.abs(a + 190) < 26 && b < 1520) || (Math.abs(a - 10) < 34 && b < 1800)) continue;
+    if (r > R && r < R + 300 && Math.abs(a) < 60 && rnd() < 0.7) continue;
+    (b < 1760 ? grove : wood).push([...p, rnd(9, 17), BASE]);
+  }
+  const white = { uniforms: { uWinter }, head: "uniform float uWinter;", snow: "uWinter * step(1609.0, length(vWorld)) * 1.3" };
+  scene.add(trees(grove, { tones: LEAF, fine: true, ...white }), trees(wood, { kind: "far", tones: LEAF, ...white }));
+
+  const { EDGE, back, front, edge, uBuilt, uMirror, uLine } = bubble(R, rnd, state);
   scene.add(back, front, edge);
 
   // helicopters, each with a triangle of the frame
@@ -309,7 +321,6 @@ export async function make({ facts, load, stage }) {
 
   return flight({
     f, scene, sky, shots, water,
-    fill: { small: f.size.small },
     near: (t) => ((t > 37 && t < 61) || (t > 85 && t < 109) ? 0.6 : 8),
     orbit: { target: [0, 0, 500], radius: [260, 6500], start: [4600, -2.3, 0.28], low: 8, fov: 50 },
     hours: [[0, 8.6], [11, 9.4], [11.1, 10], [26, 11.6], [26.1, 16.4], [37, 17], [37.1, 13.6], [49, 14.2], [49.1, 13.4], [61, 14.4], [61.1, 1.6], [74, 2.2], [74.1, 9.3], [85, 10.4], [85.1, 15.2], [96, 15.8], [96.1, 14.4], [109, 15.4], [109.1, 18.9], [122, 20.4]],
