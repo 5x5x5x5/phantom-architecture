@@ -37,6 +37,8 @@ A drawing can be exact and still be wrong, so it matters what each model rests o
 
 Captions say which parts are conjecture. Dimensions written on a sheet are checked against the model when it is drawn, so a drawing that disagreed with its own figures would not be made. That says nothing about whether the figures are right, which is what the sources are for.
 
+The drawings have been made three times over. [Six of them are set beside their earlier versions](drawings-compared.html).
+
 Familiar buildings drawn beside the phantoms are simplified, and are shown at the height they have now or had when they were finished.
 
 ## The fly-throughs
