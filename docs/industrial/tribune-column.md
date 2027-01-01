@@ -1,21 +1,27 @@
 ## What it was
 
-In 1922 the *Chicago Tribune* offered $50,000 for the design of "the most beautiful and distinctive office building in the world". There were 263 entries from twenty-three countries. The winners, John Mead Howells and Raymond Hood, sent a tower crowned with flying buttresses after the Butter Tower at Rouen. Eliel Saarinen came second, with a stepped tower that other architects studied for years, and Holabird and Roche third. Entry no. 206 came from Adolf Loos, who gave his address as Nice.
+Entry no. 206 in the *Chicago Tribune* competition of 1922 bears the name of Adolf Loos and an address in Nice. Two Doric columns of ordinary size stand in the doorway of a third, 400 feet high, the full height allowed under the rules.
 
-It is a Doric column. A nearly cubic block of eleven storeys makes the base. On it stands a fluted, tapering shaft of twenty-one storeys, with a window for each floor in every flute, and on that a plain capital with a square slab. The whole is faced in polished black granite and is exactly 400 feet high, which was the most the rules allowed. Two more Doric columns, of ordinary size, stand in the doorway.
+To mark its seventy-fifth anniversary the newspaper had offered $50,000 for the design of "the most beautiful and distinctive office building in the world". There were 263 entries from twenty-three countries. John Mead Howells and Raymond Hood won with a tower clad in Indiana limestone, crowned with flying buttresses after the Butter Tower of Rouen Cathedral. Eliel Saarinen came second with a stepped tower that other architects studied for years, and Holabird and Roche third.
 
-Loos was best known for an essay against ornament, and he seems to have expected the objection. The building, he wrote, was "a gigantic demonstration of my doctrine that we replace the ornamentation of antiquity with the quality of our materials". He cited Trajan's Column and the one in the Place Vendôme. He wanted something that could not be forgotten once it had been seen, and he did not sound like a man making a joke:
+Loos's column stands on a nearly cubic block of eleven storeys. The shaft is fluted and tapering, twenty-one storeys high, with a window for each floor in every flute, and it carries a plain capital with a square slab. The whole is faced in polished black granite.
 
-> This huge, Greek Doric column will be built. If not in Chicago, then in another city. If not for the Chicago Tribune, then for someone else. If not by me, then by another architect.
+Loos, best known for an essay against ornament, based his defence of the design on the stone. The building, he wrote, was "a gigantic demonstration of my doctrine that we replace the ornamentation of antiquity with the quality of our materials". He cited Trajan's Column and the one in the Place Vendôme. The new forms of Germany, Austria and France, he argued, were already so common in American cities that one more would not stand out, whereas a column would belong to Chicago as the Leaning Tower belongs to Pisa.
+
+Ludwig Münz and Gustav Künstler detected a newspaper pun in the title of his pamphlet, "The Chicago Tribune Column".
 
 ## Why it failed
 
-It probably came too late. The *Tribune*'s own account says that 204 designs had arrived by the closing date, 1 December 1922, and fifty-nine after it. An entry numbered 206 would have just missed. It received no prize and no mention, and no comment by the jury is recorded.
+The *Tribune* recorded 204 designs received by the closing date of 1 December 1922 and fifty-nine more afterwards. If the designs were numbered in order of arrival, Loos missed the deadline by two places. He received no prize and none of the fifty honourable mentions. No comment by the jury is recorded.
 
-It would not have been a good office building either. By our reckoning the floors in the shaft are discs of nineteen to twenty-four metres across, with the lifts and stairs in the middle and a ring of wedge-shaped rooms round them.
+Loos himself anticipated practical objections. Scaled from the drawing, the floors in the shaft are discs nineteen to twenty-four metres across. Lifts and stairs in the middle would have left a ring of wedge-shaped offices. If the lift shafts occupied the same area on every floor, the taper would have eaten into the space available for letting towards the top.
 
 ## What-if
 
-Loos was not the only one to think of it. Paul Gerhardt and Mathew Freeman sent columns to the same competition. His is the one that is remembered, perhaps because it is the hardest to dismiss. The others put a column on a building or made a building resemble one. Loos took the old textbook division of the skyscraper into base, shaft and capital, which architects had repeated for thirty years as a figure of speech, and drew it.
+The black granite column would have stood across North Michigan Avenue from the headquarters the Wrigley Company was then putting up. Paul Gerhardt and Mathew Freeman also submitted columns to the competition. For thirty years, since the days of Louis Sullivan, architects had described the skyscraper in terms of base, shaft and capital. In Loos's design the analogy governs the shape of every office in the shaft.
 
-Whether he meant it has been debated ever since. That is our reading as much as anyone's: the design is serious about the doctrine and knows that the result is absurd. Later architects kept returning to the question. When the competition book was reissued in 1980, a second volume of *Late Entries* came with it, nearly sixty years after the closing date. If the numbering means what it seems to, Loos's had been one of the first.
+The design has been read as a joke, as a piece of Dada and as a misjudgement of what American businessmen wanted. Loos ended his pamphlet with a prediction.
+
+> This huge, Greek Doric column will be built. If not in Chicago, then in another city. If not for the Chicago Tribune, then for someone else. If not by me, then by another architect.
+
+Architects were still proposing alternatives to the winning tower in 1980, when the competition book was reissued with a companion volume of *Late Entries*, nearly sixty years after the deadline.

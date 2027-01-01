@@ -1,23 +1,27 @@
 ## What it was
 
-In 1960 Buckminster Fuller and his partner Shoji Sadao published an aerial photograph of Manhattan with a transparent bubble over the middle of it. The bubble runs from river to river and from about 22nd Street to 62nd. Fuller gave the figures in words: two miles across, one mile high. That is a hemisphere, though the one in the picture is a good deal flatter.
+Buckminster Fuller could enclose eight times the volume of air by doubling the diameter of a geodesic dome. He needed only four times the area of skin. His domes sheltered US Marines, radar aerials along the DEW line and American exhibits at trade fairs abroad. In 1960 Fuller and his partner Shoji Sadao published an aerial photograph of Manhattan with a transparent bubble drawn over Midtown.
 
-He had been putting up geodesic domes for ten years by then, for the Marines and for trade fairs, and had satisfied himself that they improved with size. Doubling the diameter of a dome gives four times the skin and eight times the volume of air, so that less of what is inside is near an edge. Over a city the gain would be greater still. The dome's surface, he said, was one eighty-fifth of the surface of the buildings it covered. (By our count, from the city's survey of what stood there, it is nearer one half.) All of those buildings were losing heat through their own walls in winter and pumping it out through their own windows in summer. Under the dome they could stop. The money that the city spent on clearing snow, he said, would pay for the structure in ten years.
+The bubble stretches from the Hudson to the East River and from about 22nd Street to 62nd. Fuller gave its dimensions as two miles across and one mile high. The hemisphere he described would have risen to about four times the height of the Empire State Building. In the photograph the bubble is considerably flatter.
 
-He specified a skin of wire-reinforced glass, thinly plated with aluminium on the outside to turn the sun. From New Jersey it would have looked like a mirror. From inside it was meant to be clear.
+Over a city Fuller expected a further economy. Thousands of buildings lost heat through their walls in winter and pumped it out through their windows in summer. A single surface would now be exposed to the weather. Fuller put its area at one eighty-fifth of the surface of the buildings beneath it. He reckoned that ten years' expenditure on clearing snow in New York would pay for the dome.
+
+The skin was to be wire-reinforced glass with a fine mist of aluminium plated on the outside to reflect the sun. The dome would look like a mirror from outside and be clear from within. Electric heating would melt the snow on the glass and gutters would conduct rainwater to reservoirs.
 
 <!-- sheet: dome-over-manhattan-section -->
 
 ## Why it failed
 
-Nobody had asked for it, and there was nobody to ask. The bubble covers two thousand acres of private property, public street and river, and no office in New York could have ordered it, paid for it or answered for it.
+The dome had no client. Its rim encloses some two thousand acres of private property, public streets and water. No single authority in New York could have commissioned it and met the bill. A smaller Fuller dome, about a mile across, was proposed for the 646 acres of the New York World's Fair of 1964. Robert Moses, the fair's president, vetoed it.
 
-The questions that engineers raise are mostly about air. A volume that large makes its own weather. Warm air would collect under the crown and press upward, and Fuller expected to have to hold his dome down. In 1960 the buildings inside burned oil and coal, their incinerators burned the rubbish, and the streets were full of cars. All of that would have had to go somewhere.
+The city's survey identifies some nine thousand buildings standing there in 1960. A rough count of their walls and roofs gives about 31 square kilometres, against 16 for the dome. The count omits light wells and setbacks. It puts the buildings at about twice the surface of the dome.
+
+Fuller expected the warm air inside to lift the dome and proposed tethering it to the ground. In 1960 the buildings beneath it burnt oil and coal, incinerators burnt the rubbish and the streets were full of cars. The smoke and exhaust would have needed a way out.
 
 ## What-if
 
-A smaller version came close to an official hearing. In 1979, after the second oil shock, the town of Winooski in Vermont asked the federal government for $55,000 to study a dome over the whole town. Fuller, who was eighty-four, came to a conference there the next March. The grant did not come, and in time oil became cheaper.
+Much of a city's fuel goes to keep each building at the same temperature as its neighbour. District heating allows a neighbourhood to share a source of heat. Thicker walls and better windows can reduce the losses one building at a time.
 
-The best known of his domes that did get built was the American pavilion at the Montreal exposition of 1967, seventy-six metres across. It had automatic blinds to manage the sun, and they jammed. In 1976 the plastic skin caught fire during repairs and burned away in minutes. The frame was unharmed and still stands, open to the weather, with a museum inside it.
+Fuller and Sadao's American pavilion at the Montreal exposition of 1967 was a geodesic dome seventy-six metres across. Its automatic sun blinds jammed. During repairs in 1976 the plastic skin caught fire and burnt away in minutes. The frame survived intact and stands open to the weather above a museum.
 
-The argument about surface has worn better than the dome. A great deal of a city's fuel does go to keep each building separately at the same temperature as its neighbour. The remedies in use now are district heating, thicker walls and better windows, which have the advantage that they can be fitted one at a time.
+After the second oil shock in 1979, Winooski in Vermont applied for $55,000 in federal funds to study a dome over the town. The grant never came and oil grew cheaper. While the application was pending, residents raised questions about cooking fumes, car exhausts and even birds staying through the winter. In March 1980 Fuller, aged eighty-four, flew in from Brazil for a symposium. He told the town the scheme was feasible and suggested several geodesic domes in place of one.

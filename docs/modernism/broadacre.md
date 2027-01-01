@@ -1,21 +1,23 @@
 ## What it was
 
-Frank Lloyd Wright thought that the car, the telephone and electric power had made the big city unnecessary. He said so in a book of 1932, *The Disappearing City*, and in the winter of 1934–35 his apprentices, staying at Chandler in Arizona, made a model to show what would come instead. It was about twelve feet square and represented four square miles. Edgar Kaufmann, who was soon to commission Fallingwater, paid for it.
+Frank Lloyd Wright named three inventions that were, he said, already building Broadacre City: the motor car, electrical communication by radio, telephone and telegraph, and standardised machine production. He had argued in *The Disappearing City* in 1932 that the big city was no longer needed.
 
-The unit is the acre. Every family has at least one, held for as long as it is used, and larger families have more. About 1,400 families live on the four square miles. Their houses are graded by the number of cars they own, from one to five. Between the houses lie small farms, small factories and workshops. Along one edge runs the arterial road, twelve lanes wide with a monorail down the middle and lorries underneath, and it takes the place of the railway. Schools stand at the centre, where children can reach them without crossing traffic. Local government has a single tall building beside a lake. There is a stadium, a temple for all faiths, and a field for "aerotors", which are personal aircraft that rise straight up.
+In the autumn of 1934 Edgar Kaufmann, who was soon to commission Fallingwater, asked what it would take to put the idea on show. Wright said a thousand dollars, his apprentice Edgar Tafel recalled, and was told to start the next day. That winter the apprentices built a model at Chandler in Arizona, under the entrance roof of a converted polo stable. It is twelve feet square and represents four square miles, with about 1,400 families. Cornelia Brierly, then twenty-two, worked on the small houses with orchards and vineyards behind them. Don Thompson, an engineer, worked with Wright on the road junctions.
 
-The model was shown first at Rockefeller Center in New York in the spring of 1935, and afterwards in Madison, Pittsburgh and Washington.
+The unit is the acre. Every family has at least one and larger families have more, and the land is "held only by use and improvements". Wright sorts the houses by the number of cars, from one to five. Among them lie small farms and little factories.
+
+The arterial road runs along one edge, on the line of the old railway. It has twelve lanes for cars, a monorail down the middle and lorries on lower lanes at the sides, with warehouses inside the structure. No road has a kerb, a ditch, a lamp-post or a signal. Schools stand at the very centre, "where the children can go without crossing traffic", with galleries, gardens, a small zoo and pools. The county seat is a single tall building beside the lake. There is a stadium, a temple with a cemetery, and a port for "aerotors", aircraft that rise straight up.
+
+The model went on show at Rockefeller Center in New York in April 1935 and then in Madison, Pittsburgh and Washington.
 
 ## Why it failed
 
-No one was in a position to carry it out. The plan needs land to be taken from its owners and handed out again by the county, on principles that no American county had ever adopted, and Wright's own politics made it unclear who was to do the taking. He distrusted governments, landlords and banks about equally. The county architect in his scheme decides a great deal. Wright says only that the county chooses its architect.
-
-Nor was the timing helpful. The New Deal had its own programme of small new towns. They were compact and close to existing cities, much as European planners would have built them.
+The plan needs land to be taken from its owners and redistributed. "In the hands of the state, but by way of the county, is all redistribution of land", Wright wrote, and the agent of the state in every such matter "is the architect", chosen by the county. In the hands of this one official Wright was prepared to place much of the authority he distrusted in governments, banks and landlords. No American county had adopted such a system, and he did not say how one would come by the powers. He assumed that landowners would see the folly of denying others the same right to land. The New Deal built its own small new towns compact and close to existing cities.
 
 ## What-if
 
-It is usually said that Broadacre was built after all, by accident, and is called suburbia. There is something in it: detached houses, wide roads, work and shops strung along the arterials, and a car at the root of everything.
+The American suburbs built after 1945 have Broadacre's detached houses and wide roads, its work and shops strung along the arterials, and its dependence on the car. A new American house now stands on about a fifth of an acre. On a full acre the family was to raise part of what it ate, and Wright promised "a subsistence certain". His plan shows flats for factory workers above the factories, with land to cultivate nearby. He put the school at the centre. Subdivisions were laid out by developers who sold houses, and the school came later if it came.
 
-The differences are instructive. A new house in the United States now stands on about a fifth of an acre. That is too much ground to walk across and too little to grow food on. In Broadacre the land was the point. The family was meant to raise part of what it ate, and to be harder to dismiss or evict because of it. The other difference is in the public buildings. Wright put a school at the centre of his four square miles and spread the rest within a short drive. Subdivisions were laid out by developers who sold houses, and the school came later if it came.
+Wright went on altering the model until he died in 1959 and never proposed a site. Brierly remembered him saying that the city "should be everywhere and nowhere".
 
-Wright kept the model and went on revising the idea until he died. He never proposed a site. To anyone who asked where Broadacre was, his answer was that it would be everywhere or nowhere, which turned out to be a fair account of what happened.
+A suburban plot is bought, mortgaged and sold. In Broadacre the family itself was to hold the acre for as long as it used and improved it.

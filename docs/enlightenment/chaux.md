@@ -1,21 +1,23 @@
 ## What it was
 
-In 1775 Claude-Nicolas Ledoux began a royal saltworks between the villages of Arc and Senans in Franche-Comté. The brine rose at Salins, some twenty kilometres away. It was cheaper to bring the salt water to the wood than the wood to the salt water, so a buried double pipe of hollowed tree trunks carried it to the edge of the forest of Chaux, to be boiled there. The works were finished in 1779 and still stand.
+Salt water travelled twenty-one kilometres through hollowed spruce trunks to reach the royal saltworks at Arc-et-Senans. The springs were at Salins in Franche-Comté. The fuel needed to evaporate the brine grew in the forest of Chaux, and the cost of hauling wood made it worth burying a double pipeline, the *saumoduc*, all the way to the forest edge.
 
-The plan is a half-circle 370 metres across. On the straight side is the Director's House, with a portico of six columns whose drums are alternately round and square. A boiling hall eighty metres long stands on either side of it, and at each end a small pavilion for the clerks. Five buildings face it round the arc: two blocks of workers' lodgings, the smithy, the cooperage, and in the middle the entrance, a heavy Doric porch with an artificial grotto behind it. The people who worked there lived there, inside a wall and a ditch.
+Between the villages of Arc and Senans, Claude-Nicolas Ledoux built a semicircle of workshops and lodgings 370 metres across. Begun in 1775 and completed in 1779, the works survive. At the midpoint of the diameter stands the Director's House, its portico carried on six columns built up of alternating round and square drums. An eighty-metre boiling hall extends to either side. At each end stands a small pavilion, one for the clerks and one for the *gabelle*, the royal salt tax.
 
-In a book of 1804 Ledoux published the saltworks as the seed of a city. The half-circle becomes a full ring, its second half the mirror of the first. Around it come houses, a church, a law court and a rampart of trees, and in the country beyond, houses designed for particular lives. The surveyors of the river Loue live in a tube with the river running through it.
+Directly opposite the Director's House a heavy Doric porch leads into an artificial grotto. This entrance building occupies the middle of the arc, flanked along the curve by the smithy, cooperage and two blocks of workers' lodgings. A wall and ditch enclosed the whole working community.
+
+In 1804 Ledoux published a bird's-eye view in which a mirror image of the works completes the circle. Houses, a church and a law court surround the ring, with a rampart of trees beyond. Out in the countryside the occupations of the inhabitants determine the architecture of their houses. The surveyors of the Loue occupy a cylindrical house through which the river flows.
 
 ## Why it failed
 
-The city was never commissioned. Ledoux seems to have thought of it in the early 1780s, when he was among the busiest architects in France, and by the time he published it there was nobody left to ask. He had also designed the tollhouses in the wall round Paris, which made him one of the best-hated architects of the old regime. He was arrested in November 1793 and held in the prison of La Force until January 1795. He spent the years that were left to him on his book.
+The ideal city appears to date from the early 1780s, when Ledoux was among the busiest architects in France. It never received a commission. His tollhouses in the wall around Paris made him one of the most detested architects of the old regime. Arrested in November 1793, he remained in the prison of La Force until January 1795 and devoted his remaining years to his book.
 
-The saltworks closed in 1895. Lightning started a fire in 1918, and the portico was dynamited in 1926. The *département* of the Doubs bought the ruin the next year and restored it. It has been a World Heritage site since 1982.
+The saltworks never reached the 60,000 quintals of salt originally planned for them even after the railway brought coal to replace the wood. By the time production ceased in 1895, leaks from the brine pipes had turned local well water brackish. Lightning caused a fire in 1918 and the portico was dynamited in 1926. The *département* of the Doubs bought the ruin the following year and restored it. The saltworks have been a World Heritage site since 1982.
 
 ## What-if
 
-Chaux is often called the first planned industrial town. The dates allow it to be early: the mills at New Lanark were founded ten years after the first stone at Arc-et-Senans, and Saltaire was begun more than seventy years after. But what stands there is a works with lodgings. The town exists only in the book.
+Chaux has a claim to be the first planned industrial town on the strength of its dates. The mills at New Lanark were founded ten years after work began at Arc-et-Senans, and Saltaire followed more than seventy years after Ledoux began building. The claim depends on counting the streets in the engraving among the buildings on the ground.
 
-The full circle would have settled an argument that the half leaves open. Ledoux wrote of labour reconciled with nature. Michel Foucault, in *Discipline and Punish*, saw a machine for watching people. The half-circle supports both readings: the workers have gardens behind their lodgings, and every door on the arc can be seen from the Director's steps. Closed into a ring, the plan would have put the Director's House at the centre of a whole town, in view of everyone and with everyone in view.
+Ledoux wrote of reconciling labour with nature. Michel Foucault, in *Discipline and Punish*, saw an instrument of surveillance. The workers had gardens behind their lodgings. In front, every door on the arc was visible from the Director's steps. Had the town grown around the works as Ledoux proposed, the Director would have occupied its exact centre with his own house in full view across the circle.
 
-In 2022 the other half was completed after all. The saltworks laid out a semicircle of gardens on the far side of the Director's House, where Ledoux had drawn his streets.
+In 2022 the saltworks laid out a second semicircle on the far side of the Director's House. Gardens now occupy the ground Ledoux allotted to streets.

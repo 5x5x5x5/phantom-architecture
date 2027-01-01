@@ -1,23 +1,29 @@
 ## What it was
 
-In May 1914 a group called Nuove Tendenze held an exhibition at the Famiglia Artistica in Milan. Among the exhibits were sixteen drawings by an architect of twenty-six, Antonio Sant'Elia, who had a small practice, several competition entries for cemeteries, stations and banks, and one small villa near Como to show for his career. The sheets were titled *La Città Nuova*, *Centrali elettriche* and *Case nuove*.
+In Antonio Sant'Elia's drawings for Milan the lifts have a building of their own. The Pinacoteca Civica in Como catalogues the best known sheet as a stepped house with external lifts. The house is a tall slab that leans back from the street like the face of a dam. Eight or nine storeys rise above a deep base. Out in front, a tower of iron and glass carries the lifts straight up. A bridge runs from each landing to the house, and the farther the house recedes the longer the crossing becomes.
 
-The houses are the ones people remember. Each is a slab whose front leans back from the street, storey by storey, like the side of a dam. The lifts do not run inside it. They stand in front in a separate vertical tower of iron and glass, joined to every floor by a bridge, and because the wall leans away each bridge is longer than the one below. At the foot of the tower the streets are stacked: terraces for walkers, decks for motor traffic, and a sunken roadway with rails at the bottom. The power stations are drawn with as much care as the houses.
+Several streets pass the foot of the lift tower at different heights. There are terraces for pedestrians and decks for motor traffic, with rails in a cutting at the very bottom. In the account of the city published in July 1914 even the pavements move.
 
-There were two texts. The catalogue carried an untitled preface, written with help from friends. In July came a leaflet, *L'Architettura futurista*, a version of it reworked by Marinetti, the leader of the Futurists, whom Sant'Elia had joined in between:
+Sant'Elia exhibited sixteen drawings at the Famiglia Artistica in Milan in May 1914 under the titles *La Città Nuova*, *Centrali elettriche* and *Case nuove*. The power stations received as much attention as the houses.
+
+The group Nuove Tendenze organised the exhibition. Sant'Elia, aged twenty-six, had a small practice and had entered competitions for cemeteries, stations and banks. His built work amounted to a small villa near Como.
+
+The untitled preface to the exhibition catalogue became known as the *Messaggio*. Two friends helped Sant'Elia write it. He joined the Futurists and their leader Filippo Tommaso Marinetti reworked the text for a leaflet, *L'Architettura futurista*, printed on 11 July.
 
 > We must invent and rebuild the Futurist city like an immense and tumultuous shipyard, agile, mobile and dynamic in every detail.
 
-How far those words are Sant'Elia's own has been argued over ever since. Recent scholarship holds that both texts speak for him.
+The leaflet likened concealed lifts to tapeworms, proposed abolishing stairwells altogether and called for lifts to climb the façades "like serpents of steel and glass". After long dispute over Marinetti's contribution, recent scholarship accepts both texts as expressions of Sant'Elia's views.
 
 ## Why it failed
 
-There was no site, no client and no dimension, and there was hardly any time. Sant'Elia volunteered in 1915, served with the Lombard cyclists and then as an infantry officer, and was killed near Monfalcone on 10 October 1916, aged twenty-eight. He was buried in a cemetery he had designed for his brigade.
+The drawings give a remarkably full account of the approach to a house and stop at the front door. There are no floor plans or dimensions. The project had no client, and Sant'Elia specified no particular site for the new Milan.
 
-The drawings also leave out what a client would have asked first. There are no plans. A single house of this kind could not have worked, since its lifts would have had only one street to stop at. The scheme begins to function when a whole district has been built, with its tracks, its decks and its bridges, and the drawings do not say who would build that.
+He volunteered in 1915, served with the Lombard cyclists and then as an infantry officer, and was killed near Monfalcone on 10 October 1916, aged twenty-eight. He was buried in a cemetery he had designed for his brigade. At Marinetti's urging, Attilio and Giuseppe Terragni later built the war memorial at Como from a drawing Sant'Elia had made of a tower.
 
 ## What-if
 
-It is often said that the set-back towers of New York come from these sheets. The resemblance is real but no document that we have found shows the descent, and the setbacks have a sufficient cause of their own in the zoning law of 1916, which was about daylight.
+The stepped profile reappears in New York skyscrapers, though direct descent from the Milan sheets remains conjectural. New York's zoning law of 1916, intended to preserve daylight in the streets, accounts for the setbacks there.
 
-Pieces of the Città Nuova do exist. Chicago's Wacker Drive runs on two levels, with service traffic beneath. Tokyo threaded expressways between and over its buildings. In central Hong Kong a walker can go a long way by footbridge without touching the ground. But all of these grew from congestion, one link at a time, and nobody who uses them would call them a composition. Sant'Elia proposed the reverse: to design the connections first, with all the attention that architects give to façades, and let the buildings lean back to make room.
+The complicated street below the houses has closer counterparts. Service traffic runs on the lower level of Chicago's Wacker Drive. Tokyo has threaded expressways between buildings and over their roofs. In central Hong Kong long journeys on foot can be made entirely by footbridge. Congestion gave each city a reason to add another link to an existing route.
+
+A single house built on an ordinary street could have connected with traffic at only one level. To put the other levels into service would have meant agreeing on the height of the roads, tracks and pedestrian decks for a whole district. Sant'Elia drew these connections with the care generally bestowed on a façade, letting the façade itself recede to make room for them.

@@ -1,19 +1,27 @@
 ## What it was
 
-Hugh Ferriss trained as an architect and made his living by drawing other architects' buildings. He was the best known renderer in New York. He worked in crayon and charcoal, and lit his towers from below, so that they came up out of the dark as solid masses with hardly a window showing. In 1929 he put them into a book.
+*The Metropolis of Tomorrow* contains two quite different accounts of the future of city traffic. In one, motor roads run along the setbacks of office buildings, level with the windows as high up as the twentieth floor. In the other the fast traffic runs in cuttings below the street.
 
-*The Metropolis of Tomorrow* has three parts. "Cities of Today" shows towers that had just been built or were about to be, among them the Chrysler, the Chanin and the Bank of the Manhattan Company. "Projected Trends" follows present habits to their conclusions. It contains the most useful drawings Ferriss ever made, four stages done in 1922 with the architect Harvey Wiley Corbett that show how the zoning law of 1916 turns a city block into a stepped mountain.
+Hugh Ferriss published the book in New York in 1929. Trained as an architect, he called himself an architectural delineator. He was New York's best known renderer, drawing other architects' buildings in crayon and charcoal. He lit them from below, picking out great solid masses in the dark with scarcely a window showing.
 
-The third part, "An Imaginary Metropolis", is his own proposal, and it is much more open than its reputation. The tall towers stand at least half a mile apart, where avenues two hundred feet wide cross. Between them the city is about six storeys high, with planted roofs. Express traffic runs in cuttings, local traffic at ground level, and people on foot on a separate plane above. Three centres, for Business, Art and Science, stand round a great circle of open ground, the Civic Circle. The Business Center rises 1,200 feet over a crossing of two highways, with eight flanking towers of 600.
+The first part of the book, "Cities of Today", records the towers just built or going up, among them the Chanin, the Chrysler and the Bank of the Manhattan Company. In "Projected Trends" Ferriss takes some of the forces at work on these buildings and gives them free play.
+
+A sequence of four drawings made with the architect Harvey Wiley Corbett in 1922 begins with the largest mass the New York zoning law of 1916 would allow on a site. Sloping planes admit daylight to the surrounding streets. A tower occupying a quarter of the site can rise indefinitely. Ferriss called this mass the "crude clay" of the architect. In successive drawings light courts are cut into the solid and the slopes squared off into steps.
+
+It is in this part of the book that Ferriss joins up the steps to make motorways and provides shelves on the sides of towers for landing aeroplanes. His comment on the roads is "A paradise, perhaps, for the automobile manufacturer!" The office worker gets the noise of the traffic all the way up the building.
+
+In the final part, "An Imaginary Metropolis", Ferriss lays out a city of his own. Avenues two hundred feet wide run about half a mile apart. Towers stand over their intersections and serve as express stations. At the Business Center the main tower rises 1,200 feet above the crossing. Eight towers of 600 feet and their connecting wings enclose four blocks.
+
+Local traffic keeps to ground level, with pedestrians on a separate plane above it. Between the avenues the buildings average six storeys, about as high as the streets are wide, and the roofs are planted. Ferriss describes "a wide plain, not lacking in vegetation, from which rise, at considerable intervals, towering mountain peaks".
 
 ## Why it failed
 
-It was a book, and it came out in 1929. Within a year or two there was very little building for anyone to direct.
+Within a year or two of publication very little was being built. Ferriss saw "no novel or difficult legal conception" in his proposal. He would increase the minimum area required for a tower and reduce the proportion it could cover.
 
-The proposal had a weakness that Ferriss could see. The zoning law shaped each lot by itself, and a city shaped one lot at a time will put its towers wherever land is dear, which means close together. To hold them half a mile apart somebody would have had to own or govern all the ground between. A perspective drawing can persuade the owners of land. It cannot compel them.
+Even in a boom the half-mile intervals would have been difficult to keep. The zoning law applied to individual plots. Land beside a busy station could be almost as valuable as the site of the tower itself. Keeping the neighbouring buildings low would have required control of the land between stations.
 
 ## What-if
 
-The book is remembered for things it argues against. Motor roads running along the setbacks of the buildings and aeroplanes landing on shelves in a tower are both in it, in the second part, and neither is recommended. "A paradise, perhaps, for the automobile manufacturer!" he says of the roads. Readers who looked at the pictures and skipped the captions took them for the programme, and the world's fairs and the comic strips drew that city for the next thirty years.
+Ferriss's visions of the future influenced Norman Bel Geddes's Futurama at the 1939 New York World's Fair, Disney's Tomorrowland and the television cartoon *The Jetsons*.
 
-The city he did propose would have looked strange to New Yorkers and less so to us. A low, green, walkable carpet with very tall buildings standing far apart over the stations is close to what planners now ask for, and seldom get. The reason has not changed. The land beside a tower is worth nearly as much as the land under it, and it takes a strong authority to insist that six storeys are enough.
+The plan at the end of the book gives the Business Center two neighbours of equal prominence. The centres for Art and Science stand with it round the great open space of the Civic Circle. The most conspicuous avenues on the plan connect the three. Ferriss wondered whether a city laid out like this might eventually give the arts and sciences an equal share with business in its government.

@@ -1,21 +1,27 @@
 ## What it was
 
-Filarete was a Florentine sculptor who had made the bronze doors of St Peter's in Rome. From 1451 he worked in Milan for its new duke, Francesco Sforza, and in 1456 he began the Ospedale Maggiore there. In the early 1460s he wrote a treatise on architecture in twenty-five books, set out as a conversation between an architect and his patron. Its main subject is the founding of a city named after the Duke.
+The valley of the Inda is not on any map. Filarete invented it and the two rivers that water it, the Sforzindo and the Averlo, for a city named after his patron Francesco Sforza, Duke of Milan.
 
-The outline is two squares laid one over the other and turned through forty-five degrees, giving a star of eight points. A round tower stands at each point and a gate in each inner angle, and the drawing puts the whole star in a circle, usually read as a moat. Filarete gives the size: 28 stadia across, roughly six kilometres. Sixteen streets run to the centre, eight from the gates and eight from the towers. Each opens halfway along into a small square, with a market on the gate streets and a church on the others. The central piazza is twice as long as it is wide, with the cathedral at one end and the prince's palace at the other. The merchants' square lies to the north and the food market to the south. Canals run along every other main street.
+The Florentine sculptor Antonio Averlino, known as Filarete, had completed the bronze doors of St Peter's in Rome in 1445. He entered the Duke's service in Milan in 1451 and began the Ospedale Maggiore there in 1456. In the early 1460s he wrote the *Libro architettonico*, a treatise in twenty-five books in which an architect and his prince discuss the founding of Sforzinda.
 
-The book moves without warning between the practical and the dreamed. It prices the walls by the braccio and counts the labourers. Its hospital has latrines flushed with water, like the one Filarete was building. It also has a House of Virtue and Vice, a round tower of ten storeys on a square base, with a brothel and taverns at the bottom and seven floors for the liberal arts above, from Logic up to Astrology. Two doors lead in. Behind one is a steep stair, and behind the other an easy way down.
+Two squares laid one over the other and turned through forty-five degrees give the city the outline of an eight-pointed star. A round tower stands at each point and a gate in each re-entrant angle. The circle enclosing the star is usually read as a moat. Filarete gives the distance across opposite points as 28 stadia, roughly six kilometres.
+
+Sixteen streets run to the centre, eight from the gates and eight from the towers. Halfway along, each opens into a small square, with markets on the gate streets and churches on the others. Canals run along every other main street. The cathedral and the prince's palace face each other across a central piazza twice as long as it is wide. The merchants' square lies to the north and the food market to the south.
+
+Filarete prices the walls by the braccio and counts the labourers. His hospital has water-flushed latrines like those of the Ospedale Maggiore. He takes equal care over the arrangements for a House of Virtue and Vice, a circular tower of ten storeys on a square base.
+
+Two doors open off a small court. Over the *Porta Areti* a painted Virtue tells the visitor that she is won with toil. A steep stair leads up behind her. Over the *Porta Chachia*, Vice invites visitors to a pleasure they will weep for afterwards. A smooth ramp leads down to the brothel, taverns, cookshops and gaming dens. The women lodge on the second floor and guards keep watch on the third. Seven floors above are given over to the liberal arts, from Logic to Astrology.
 
 <!-- sheet: sforzinda-house -->
 
 ## Why it failed
 
-It was hardly a proposal. The valley in which the city stands is invented, along with its two rivers. Francesco Sforza already had a capital, and was spending what he could raise on its castle and its hospital.
+Francesco Sforza already had a capital and was spending what he could raise on its castle and hospital. The dialogue gave Filarete a patron free to devote his attention to the founding of an entire city.
 
-Nor did the book reach many people who might have built from it. It was not printed until the nineteenth century, and circulated in a handful of manuscripts. Vasari, writing a hundred years later, thought it mostly ridiculous.
+The treatise circulated in a handful of manuscripts and was first printed in the nineteenth century. Vasari, writing a century after Filarete, found much of it ridiculous.
 
 ## What-if
 
-The star was built in the end, by others and for another reason. Gunfire had made pointed bastions necessary, and in 1593 the Venetians laid out Palmanova on the plain of Friuli, a nine-pointed fortress with streets running to a central piazza. It is often called Sforzinda's heir. It was a garrison town, and few people who had a choice went to live there.
+Artillery gave military engineers good reason to build pointed bastions. In 1593 the Venetians laid out Palmanova on the plain of Friuli, a nine-pointed fortress with streets radiating from a central piazza. Often described as Sforzinda's heir, the garrison town attracted few voluntary settlers. At Karlsruhe, begun in 1715, thirty-two avenues fan out from the palace.
 
-Radial plans have come back many times since. At Karlsruhe, begun in 1715, thirty-two avenues fan out from the palace. What the later planners took was the figure. The other half of Filarete's idea found no followers: that a city should make deliberate provision for its citizens' vices, house them in the same tower as their education, and leave both doors open.
+Those later plans echoed Sforzinda's geometry, not the House of Virtue and Vice, where even Filarete's own allegory bent to practical sense. A student crossing its court could have attended a lecture on Astrology without climbing the stair to the top of the tower. Filarete put the lecture rooms in the square base to spare the teachers the ascent.

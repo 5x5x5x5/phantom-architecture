@@ -1,10 +1,14 @@
 ## What it was
 
-Between 1962 and 1964 Peter Cook drew a city that was mostly scaffolding. Steel tubes nine feet thick run at forty-five degrees in both directions and meet every 144 feet, making a great diagonal net. The tubes are hollow and carry the circulation. Of every four, one holds a fast lift, one a slow lift, one is for escape, and one takes goods and services.
+Peter Cook drew Plug-in City between 1962 and 1964 and published it in the London magazine *Archigram*. The expected life of its parts ranges from six months for sales space in a shop to forty years for the frame that carries them. One version of the network crossed the Channel towards Paris. In 1965–66 the Archigram group studied how it might fit into Paddington.
 
-Everything else is attached. Homes are capsules, hooked to the outside of tall funnel-shaped towers or stacked up the slope of the frame. Shops, offices and car parks hang inside. Cranes run on rails along the top, and they are permanent, because the city is never finished. When a part wears out or goes out of fashion the crane lifts it off and puts a new one in.
+In the coloured elevation of the *Max Pressure Area* three stacks of yellow apartments rise on the left. Beyond a red car silo the offices climb in orange steps above the railway stops. A green lattice runs diagonally across them all.
 
-Cook's most original drawing may be a table. It gives the life of each element:
+Hollow tubes nine feet in diameter, inclined at forty-five degrees, meet in eight-way joints every 144 feet. Of every four tubes one carries a fast lift and another a local lift. The third provides an escape route and the fourth takes goods and services. The main lifts discharge into a district of squares and shops low down in the frame.
+
+Housing capsules hang from the outside of tall funnel-shaped towers or climb the slope of the lattice. Shops, offices and car parks fit inside it. Travelling cranes run on rails above the roofs, assisted by smaller cranes and mechanical slides. The cranes stay in service for the life of the city, removing units as they wear out or go out of fashion and fitting their successors.
+
+Cook gave the parts of the city the following terms of service.
 
 | Element | Replaced after |
 |---|---|
@@ -17,18 +21,16 @@ Cook's most original drawing may be a table. It gives the life of each element:
 | Roads, car silos | 20 years |
 | The frame | 40 years |
 
-The city is arranged accordingly. What changes soonest is nearest the crane.
+The railway lies at the bottom and the "environmental seal balloons" at the top. The shortest-lived parts tend to occupy the upper levels and outer edges, within easy reach of a crane.
 
 ## Why it failed
 
-It was published in *Archigram*, where the point was to make other architects uncomfortable. No authority was approached. The difficulty anyone would have met first is that the frame has to be paid for before a single capsule can be sold.
+Cook explained that he used "city" as a collective term for several ideas, and that the project did not imply the replacement of existing cities. No authority was approached. A developer would have had to finance the frame before selling the first dwelling.
 
-The table contains a second difficulty. A bathroom that lasts three years must be made, bought, delivered and thrown away on the same terms as a car, and somebody has to go on making bathrooms that fit. The motor industry managed it by having millions of customers. A city has one frame, and its residents would be tied to whoever held the pattern for the sockets.
+A bathroom due for renewal after three years would have to be made, sold and delivered much like a car. Car makers could spread the cost of tooling up over millions of customers. The residents of a city with a single frame would depend on whoever held the pattern for the sockets.
 
 ## What-if
 
-The capsule was tried. Kisho Kurokawa, who came to the idea by way of the Metabolists in Japan and not from London, finished the Nakagin tower in Tokyo in 1972. It had 140 rooms bolted to two concrete cores, each meant to be exchanged after twenty-five years. They were fixed in such an order that one could not be taken out without disturbing those above. None ever was, and the tower came down in 2022.
+In Tokyo the Metabolist architect Kisho Kurokawa arrived independently at the idea of the replaceable capsule. His Nakagin tower of 1972 had 140 rooms bolted to two concrete cores, each room due for exchange after twenty-five years. Removing a lower capsule would disturb those above. None was exchanged before demolition in 2022. Cook's own towers widen towards the top. Once a tower was full, the upper capsules would have obstructed a vertical lift from below.
 
-The table has done better than the city. Offices are routinely designed now with separate lives for structure, skin, services and partitions, and are let on that basis. Shops are refitted on something close to Cook's timetable. The pieces do not travel by crane, and they mostly go to landfill.
-
-That is the part the drawings pass over. They show the new capsule arriving. In a city that replaces every kitchen in three years there is another crane, somewhere at the back, with a queue of lorries under it.
+The structure, cladding, services and partitions of an office building now commonly have separate life expectancies reflected in the lease. Shop interiors are renewed at much the rate Cook proposed and most of the discarded fittings go to landfill. In the fifteen years before a house in Plug-in City was due to move, four kitchens would already have left the same address.

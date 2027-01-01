@@ -1,27 +1,27 @@
 ## What it was
 
-From 1937 Albert Speer planned the rebuilding of Berlin as a capital for the empire Hitler expected to win. An avenue five to seven kilometres long, by different accounts, was to run from a new southern station to a hall at the bend of the Spree. Hitler had sketched the hall himself in 1925. It was his version of the Pantheon.
+The oculus at the crown of Albert Speer's Volkshalle, forty-six metres across, is wider than the entire dome of the Pantheon in Rome. Hitler had sketched the hall in 1925. Speer gave him plans and a model on 20 April 1937, Hitler's birthday. An avenue five to seven kilometres long, by different accounts, was to run through a rebuilt Berlin from a new southern station to the bend of the Spree.
 
-The base is a granite block 315 metres square and 74 high. The dome springs a little above that and is 250 metres across inside, nearly six times the span of the Pantheon or of St Peter's. The hole at its top, 46 metres wide, is larger than the whole of the Pantheon's dome. A lantern was later put over it. On top of the lantern sat an eagle, holding first a swastika and then, on Hitler's instructions, a globe.
+The base is a granite block 315 metres square and 74 high. The dome is 250 metres across inside, nearly six times the span of the Pantheon or St Peter's. Its copper roof would have loomed "like some green mountain", Speer wrote. The lantern later set over the oculus carried an eagle with a swastika in its claws, until Hitler ordered in 1939 that it should stand on a globe.
 
-Inside was one room for 150,000 to 180,000 people, standing. At the north end, in a niche fifty metres high, another gilded eagle was set above the place where Hitler would speak.
+Inside is a single room for 150,000 to 180,000 people, standing. A gallery in three tiers circles a floor 140 metres across. Opposite the entrance a niche fifty metres high, lined with gold mosaic, breaks a ring of a hundred marble pillars. In it a second gilded eagle stands above the place where Hitler was to speak.
 
 <!-- sheet: volkshalle-section -->
 
-The Reichstag was to be kept, as a library. Beside the hall it would have looked like an outbuilding.
+Hitler kept the Reichstag for the deputies' lounges and ordered a new chamber for 1,200 beside it. "For all I care the chamber can be turned into a library", he said of the old one. Beside the hall the Reichstag would have looked like an outbuilding.
 
 ## Why it failed
 
-The war stopped it. Clearance of the site, a built-up district called the Alsenviertel, began before 1939, and work on the plan ended in 1943. The final design was a steel dome with an inner shell hung from it, and a diploma thesis on the engineering concludes that both the dome and its foundation slab could have served.
+The war ended work on the plans in 1943. The final design has a steel dome with an inner shell hung from it, on a slab of reinforced concrete. Matthias Kunze's thesis of 2000–01 concludes that dome and slab could both have served.
 
-The ground was still a worry. In 1941 Speer's office cast a concrete cylinder of more than 12,000 tonnes in the south of Berlin to test the soil for the triumphal arch on the same avenue. It sank nineteen centimetres in two and a half years. It is still there.
+In 1941 Speer's office cast a concrete cylinder of more than 12,000 tonnes in the south of Berlin to test the ground for the triumphal arch on the same avenue. It sank nineteen centimetres in two and a half years and is still there. Told that a dome rising above low cloud would guide enemy bombers, Hitler answered that Göring had promised none would enter Germany.
 
-What was carried out was the clearance. Speer's office decided who lost their homes, and to rehouse tenants from the demolished streets it took flats from Berlin's Jews. The historian Susanne Willems has traced how those evictions led on to the deportations. The granite was to come partly from quarries worked by prisoners of the concentration camps. The hall was never built, and people died for it.
+Clearance of the Alsenviertel, the built-up district on the site, began before 1939. Speer's office decided who lost their homes, and to rehouse tenants from the demolished streets it took flats from Berlin's Jews. The historian Susanne Willems has traced how those evictions led on to the deportations. Part of the granite was to come from quarries worked by prisoners of the concentration camps. The hall was never built, and people died for it.
 
 ## What-if
 
-Speer had a phrase for what happens to a man in such a building. Under the dome, he wrote, Hitler dwindled to an optical zero. He offers it as an irony that he had tried and failed to solve. It is better read as a description of what the room was for. Someone at the back would have been well over a hundred metres from the speaker and would have seen the eagle.
+Speer records that the floor of the interior model made in 1939 could be removed to study the hall at eye level. For all the care taken over the setting of the rostrum, Hitler dwindled under the dome to what Speer called "an optical zero". He presented this as a failure of proportion. From well over a hundred metres away at the back of the hall the most legible feature of the platform would have been the eagle. The dimensions gave the emblem of the regime precedence over the speaker.
 
-It is often repeated that the breath of the crowd would have gathered under the dome and fallen as rain. We have not found this in Speer's memoir, and the volume of air is so great that it seems doubtful.
+A recurring story has the breath of the crowd falling as rain under the dome. It does not appear in Speer's memoirs.
 
-The bend of the Spree is occupied now by the offices of the German parliament and the Chancellery. They stand in a long band laid from east to west, across the line of the avenue. The architects, Axel Schultes and Charlotte Frank, set it at right angles to the axis on purpose. The Reichstag has a dome of glass, and the public walks about on top of the deputies.
+The offices of the German parliament and the Chancellery now occupy the bend of the Spree in a long band laid from east to west. The architects Axel Schultes and Charlotte Frank set it across the line of Speer's avenue on purpose. Beside it the Reichstag carries a glass dome, where the public walks above the deputies.

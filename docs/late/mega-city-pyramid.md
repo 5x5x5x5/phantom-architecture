@@ -1,19 +1,29 @@
 ## What it was
 
-In 1992 an engineer at Shimizu, one of the largest building firms in Japan, published a paper on a pyramid 2,004 metres high to be built in Tokyo Bay.
+In the Mega-City Pyramid the transport map of Tokyo Bay's new city could have been drawn on a diagram of the structure. Transport tubes run inside the struts. At the joints, glass spheres fifty metres across serve as stations where passengers change from one tube to another.
 
-It is not a pyramid in the Egyptian sense, because it has no faces. It is a frame, and the wind blows through it. Eight layers of octahedra, each made of struts about 350 metres long, are stacked to a point over a square nearly three kilometres on a side. Glass spheres fifty metres across sit at the joints and serve as stations, where people change from one travelling tube to another. The buildings are hung inside. Each cell can hold towers, fixed to the joints above and below, so that a block of flats need only carry its own weight and leaves the frame to deal with earthquakes and the wind. The lower layers were for homes and offices, and the upper ones for hotels, leisure and research. The figure most often given is 750,000 residents. Other accounts say a quarter of a million, with working space for many more.
+Kenichi Sugizaki, an engineer at Shimizu Corporation, one of Japan's largest building firms, published the scheme in 1992 under the name TRY 2004. The pyramid was to stand 2,004 metres high. In the design described in *Engineering News-Record* in 2014, thirty-six concrete piers support the open frame. Wind blows freely through the sides.
 
-The struts were to be of a material that did not exist yet, by later accounts one made of carbon nanotubes. The Italian architect Dante Bini, who had made his name by raising concrete domes on inflated balloons, proposed to lift the frame into place in the same way, layer by layer, on bags of air.
+The square base measures about 2.8 kilometres on a side. Eight layers of octahedra diminish to a point, each octahedron made up of two pyramids set base to base. The struts are about 350 metres long.
+
+Inside one of these cells there is room for a tower of a hundred storeys. Fastened to the joints above and below, the tower hangs in the frame, which takes the wind and earthquake loads for the buildings it supports. The lower four layers contain housing and offices. Hotels, leisure facilities and research centres occupy the upper four.
+
+Estimates of the population vary considerably. A frequently quoted figure is 750,000 residents. *Engineering News-Record* gave a quarter of a million permanent residents and a total approaching a million people at full occupancy.
+
+Shimizu worked with David Dimitric and the Italian architect Dante Bini, who had made his name raising concrete domes on inflated balloons. Bini proposed lifting the pyramid frame a layer at a time on bags of air. His firm had used the same principle for much smaller metal frames at the 1992 Seville Expo. In its Binistar system an inflatable membrane could raise the members into position and lock them together in a matter of hours.
 
 ## Why it failed
 
-Japanese contractors published several such schemes in the years around 1990. Taisei had a mountain of 4,000 metres and Takenaka a city of 1,000. They were done partly as research and partly as advertising, when land in Tokyo cost so much that a second Tokyo, stacked, could be made to look like a saving. The price of land collapsed as the paper was going to press.
+Around 1990 the high price of land in Tokyo encouraged Japan's largest building firms to investigate the cost of making more of it overhead. Taisei proposed a mountain 4,000 metres high and Takenaka a city of 1,000 metres. The studies advertised the contractors' abilities as well as serving as research. Land prices were collapsing by the time Sugizaki's paper appeared.
 
-The struts are the technical obstacle. A steel member 350 metres long, lying at a slope, sags under its own weight before anything is hung from it. The frame therefore waits for a material that is much lighter for its strength and can be had by the million tonnes. Carbon fibre, the nearest thing there is, has the strength. It is still made in quantities that suit aircraft and wind turbines.
+"I said I had an idea, but I didn't believe it could be built", Bini recalled. Shimizu's reply, as he remembered it, was "don't worry, that doesn't matter".
+
+A sloping steel strut 350 metres long sags under its own weight even before a building is attached to it. Later accounts specify a material made with carbon nanotubes, still to be invented in the form required. Carbon fibre has the requisite strength for its weight. The difficulty lies in supplying it by the million tonnes for a single job, on a scale far beyond the requirements of aircraft or wind turbines.
 
 ## What-if
 
-The pyramid is sometimes given a timetable, with work starting in 2030 and finishing in 2110. It is hard to know how seriously anyone holds to it. Japan's population has been falling since about 2010 and Tokyo's is expected to follow, so that the crowding which the scheme was meant to relieve may be gone before the foundations are dry.
+The dates sometimes given for construction, 2030 to 2110, allow eighty years for a considerable change in the demand for space. Japan's population has been falling since about 2010 and Tokyo's is expected to follow.
 
-Its best idea does not depend on the size. A building in an earthquake is in trouble because it stands on what is shaking. A building hung in a frame has the frame to shake for it. Engineers have used the principle at smaller scale, with floors suspended from masts and whole towers set on rubber. What Shimizu added was to draw the frame once, for everybody, and let the buildings come and go. That puts it closer to [Plug-in City](../utopias/plug-in-city.md) than to Giza.
+Engineers have already hung floors from masts in individual buildings. Whole towers have been set on rubber bearings to reduce the transmission of movement from the ground. Shimizu proposed a single frame to resist the wind and earthquakes on behalf of an entire city.
+
+The frame could have outlasted successive generations of buildings suspended inside it. Some thirty years earlier Peter Cook had drawn much the same division of labour in [Plug-in City](../utopias/plug-in-city.md), with cranes running along the top of the frame to change the buildings.
